@@ -85,7 +85,7 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
 flutter pub get                                        # 의존성 설치
 dart run build_runner build                              # 코드 생성 (Isar Plus, freezed)
 dart run build_runner watch                              # 개발 중 hot codegen
-flutter run -d "iPhone 15"                             # iOS 시뮬레이터 실행
+flutter run -d 0A689B15-EAC6-40B6-8B9D-0352A2A798ED     # iOS 시뮬레이터 실행 (iPhone 18 Pro)
 flutter analyze                                        # 정적 분석
 flutter test                                           # 전체 테스트
 flutter test test/unit/date_formatter_test.dart        # 단일 테스트 파일
@@ -118,6 +118,16 @@ specs/                 # spec 주도 개발 산출물
 docs/qa/               # QA 런북 + 회차별 리포트(reports/)
 tool/                  # 개발 보조 스크립트 (tool/qa/: Android QA 하네스)
 ```
+
+## iOS 시뮬레이터 규칙
+
+- iOS 시뮬레이터는 아래 두 기준 기기만 사용한다. 새 시뮬레이터를 만들지 않는다(`xcrun simctl create` 금지).
+  - iPhone: iPhone 18 Pro (iOS 27.2) — UDID `0A689B15-EAC6-40B6-8B9D-0352A2A798ED`
+  - iPad: iPad Pro 13-inch (M5) (iOS 27.2) — UDID `5240B4D9-B2E3-40E6-9018-E397630491D7`
+- 실행은 `flutter run -d <UDID>` 또는 `xcodebuild -destination 'id=<UDID>'`로 한다. 앱 데이터 초기화는
+  `xcrun simctl uninstall <UDID> com.closetimo.app`, 기기 전체 초기화는 `xcrun simctl erase <UDID>`.
+- 언어·지역 테스트는 새 기기 대신 앱 실행 인자(`-AppleLanguages "(ko)" -AppleLocale ko_KR`)나 기기 설정 변경으로 한다.
+- 실제 기기(USB 연결 iPhone) 검증은 이 규칙과 별개다.
 
 ## 공통 코드 규칙
 

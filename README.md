@@ -136,7 +136,7 @@ PR 머지 전 모든 항목을 통과한다.
 - **T081 오프라인**: Dart HTTP 경로 차단 상태에서 핵심 5작업 통과, 차단된 요청 0건.
   단, `HttpOverrides`는 Dart HTTP 클라이언트만 막으므로 **OS 비행기 모드 전체
   오프라인과 동일한 증거가 아니다.** 비행기 모드 수동 검증은 별도 과제다.
-- **T083 전체 흐름**: `sh tool/verify_full_flow.sh <simulator-udid>`로 세탁 주기
+- **T083 전체 흐름**: `sh tool/verify_full_flow.sh <simulator-udid>`(기준 iPhone 18 Pro 시뮬레이터 UDID `0A689B15-EAC6-40B6-8B9D-0352A2A798ED`)로 세탁 주기
   도달·세탁 초기화·프로세스 종료 후 데이터와 마지막 탭 복원을 검증한다. SC-006의
   "첫 사용자 성공률 90%"는 E2E 통과로 증명되지 않는다. 실제 사용자 평가가 필요하다.
 

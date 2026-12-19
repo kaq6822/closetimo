@@ -46,8 +46,8 @@ dart run build_runner watch
 ## 3. 실행
 
 ```bash
-# iOS 시뮬레이터 (iPhone 15)
-flutter run -d "iPhone 15"
+# iOS 시뮬레이터 — 기준 기기 iPhone 18 Pro (iOS 27.2). 기준 기기 규칙은 AGENTS.md 참조
+flutter run -d 0A689B15-EAC6-40B6-8B9D-0352A2A798ED
 
 # Android 에뮬레이터
 flutter run -d <android-device-id>
@@ -197,7 +197,7 @@ SC-006(첫 사용자 성공률 90%)은 자동화로 증명할 수 없어 사용�
 전체 흐름의 강제 종료·재실행 검증은 전용 시뮬레이터에서 다음 명령으로 실행한다. 이 명령은 해당 시뮬레이터의 앱 데이터를 초기화한다.
 
 ```bash
-sh tool/verify_full_flow.sh <simulator-udid>
+sh tool/verify_full_flow.sh 0A689B15-EAC6-40B6-8B9D-0352A2A798ED   # 기준 iPhone 18 Pro 시뮬레이터
 ```
 
 첫 실행은 등록→착용 6회→dirty→세탁→설정 변경을 수행하고, 두 번째 프로세스 실행은 마지막 탭·설정·의류·이벤트 복원 후 수정·삭제를 수행한다. 동일 프로세스의 위젯 재생성이나 hot restart를 강제 종료 검증으로 대체하지 않는다.
