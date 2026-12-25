@@ -40,19 +40,21 @@ void main() {
     }
   });
 
-  test('legacy 동적 library는 Isar C API 심볼만 외부에 노출한다', () async {
+  test('legacy 동적 프레임워크는 Isar C API 심볼만 외부에 노출한다', () async {
     final binaries = [
       File(
         '${plugin.path}/ios/isar_flutter_libs/isar_legacy.xcframework/'
-        'ios-arm64/libisar_legacy.dylib',
+        'ios-arm64/IsarLegacy.framework/IsarLegacy',
       ),
       File(
         '${plugin.path}/ios/isar_flutter_libs/isar_legacy.xcframework/'
-        'ios-arm64_x86_64-simulator/libisar_legacy.dylib',
+        'ios-arm64_x86_64-simulator/IsarLegacy.framework/IsarLegacy',
       ),
     ];
 
     for (final binary in binaries) {
+      final info = File('${binary.parent.path}/Info.plist');
+      expect(info.readAsStringSync(), contains('<string>FMWK</string>'));
       expect(binary.existsSync(), isTrue, reason: binary.path);
       final result = await Process.run('nm', ['-gU', binary.path]);
       expect(result.exitCode, 0, reason: '${result.stderr}');
@@ -68,6 +70,20 @@ void main() {
         isTrue,
         reason: binary.path,
       );
+    }
+  });
+
+  test('legacy 프레임워크의 모든 슬라이스가 생성 원본과 같은 privacy manifest를 담는다', () {
+    final source = File(
+      '${plugin.path}/tool/IsarLegacy-PrivacyInfo.xcprivacy',
+    ).readAsStringSync();
+    for (final slice in ['ios-arm64', 'ios-arm64_x86_64-simulator']) {
+      final manifest = File(
+        '${plugin.path}/ios/isar_flutter_libs/isar_legacy.xcframework/'
+        '$slice/IsarLegacy.framework/PrivacyInfo.xcprivacy',
+      );
+      expect(manifest.existsSync(), isTrue, reason: manifest.path);
+      expect(manifest.readAsStringSync(), source, reason: manifest.path);
     }
   });
 

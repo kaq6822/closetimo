@@ -46,7 +46,10 @@ flutter build ios --no-codesign --debug 2>&1 | tee /tmp/closetimo-ios-build.log
 - `Runner.app` 생성
 - `do not support Swift Package Manager` 문구 0건
 - `FlutterGeneratedPluginSwiftPackage`를 통해 두 native core가 링크됨
-- 앱 bundle의 `Frameworks/libisar_legacy.dylib`에서 legacy core를 동적으로 로드함
+- 앱 bundle의 `Frameworks/IsarLegacy.framework/IsarLegacy`에서 legacy core를 동적으로 로드함
+- App Store용 아카이브의 `Runner.app/Runner`에서 `xcrun dyld_info -exports`로 `_isar_plus_version`을 포함한 `_isar_plus_*` FFI 심볼을 확인하고, 동일 빌드를 실물 iPhone에서 실행하여 초기화 게이트 통과를 확인함
+- App Store용 아카이브의 `Runner.app`과 `IsarLegacy.framework`에 각각 `PrivacyInfo.xcprivacy`가 있음
+- `integration_test/legacy_migration_test.dart`를 기기에서 실행하여 legacy 코어 로드와 데이터 이전을 확인함(새로 설치한 앱은 legacy 코어를 열지 않음). 실행 명령은 파일 머리말을 따르고, 실제 옷장 데이터가 있는 기기에서는 실행하지 않음
 
 legacy 동적 XCFramework를 원본 Isar 3 archive에서 다시 만들 때는 생성물 디렉토리 하나만 제거한 뒤 다음 명령을 실행하고 `BINARY_CHECKSUMS.sha256`을 갱신한다.
 
