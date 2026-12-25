@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+
+// Dart FFI가 배포 실행 파일에서 찾는 Isar Plus 외부 심볼을 남긴다.
+STRIP_STYLE = non-global

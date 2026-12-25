@@ -30,6 +30,18 @@ void main() {
     expect(ids, {_appId, '$_appId.RunnerTests'});
   });
 
+  test('iOS의 Debug·Profile·Release 빌드는 iPhone만 지원한다', () {
+    final families = RegExp(r'TARGETED_DEVICE_FAMILY = ([^;]+);')
+        .allMatches(_read('ios/Runner.xcodeproj/project.pbxproj'))
+        .map((match) => match.group(1));
+    expect(families, ['1', '1', '1']);
+  });
+
+  test('iOS 배포 빌드는 Dart FFI가 찾는 외부 심볼을 유지한다', () {
+    final config = _read('ios/Flutter/Release.xcconfig');
+    expect(config, contains('STRIP_STYLE = non-global'));
+  });
+
   test('release 서명은 key.properties의 업로드 키를 쓴다', () {
     expect(gradle, contains('rootProject.file("key.properties")'));
     expect(gradle, contains('create("release")'));
