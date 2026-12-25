@@ -27,7 +27,8 @@ Future<ItemFilter?> showDetailFilterSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _DetailFilterSheet(initial: filter),
+    builder: (_) =>
+        SafeArea(top: false, child: _DetailFilterSheet(initial: filter)),
   );
 }
 

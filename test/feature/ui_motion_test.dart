@@ -17,8 +17,10 @@ import 'package:closetimo/features/add_item/add_item_screen.dart';
 import 'package:closetimo/features/home/widgets/laundry_preview.dart';
 import 'package:closetimo/features/laundry/widgets/basket_list.dart';
 import 'package:closetimo/features/laundry/widgets/laundry_tile.dart';
+import 'package:closetimo/features/wardrobe/selection/bulk_tag_action.dart';
 import 'package:closetimo/features/wardrobe/selection/selection_action_bar.dart';
 import 'package:closetimo/features/wardrobe/widgets/garment_tile.dart';
+import 'package:closetimo/features/wardrobe/widgets/tag_filter_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -304,6 +306,53 @@ void main() {
     expect(find.text('최근 착용순'), findsOneWidget);
   });
 
+  testWidgets('M-04: 옷장 시트의 하단 버튼이 내비게이션 바에 가리지 않는다', (tester) async {
+    phoneViewport(tester);
+    const bar = 48.0;
+    tester.view.padding = FakeViewPadding(
+      bottom: bar * tester.view.devicePixelRatio,
+    );
+    tester.view.viewPadding = tester.view.padding;
+    await tester.pumpWidget(
+      testApp(
+        items: FakeItemRepo(_items(4)),
+        prefs: _startAt(BottomNavTab.wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final limit =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio - bar;
+    final apply = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(PrimaryButton),
+    );
+
+    await tester.tap(find.byTooltip('상세 필터'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(apply).bottom, lessThanOrEqualTo(limit));
+    await _back(tester);
+
+    unawaited(
+      showTagFilterSheet(
+        tester.element(_tile('옷 1')),
+        usages: const [],
+        selected: {'회사'},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(apply).bottom, lessThanOrEqualTo(limit));
+    await _back(tester);
+
+    await tester.longPress(_tile('옷 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('태그').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(BulkTagSheet)).bottom,
+      lessThanOrEqualTo(limit),
+    );
+  });
+
   testWidgets('M-05: 화면 아래쪽 옷을 길게 눌러도 고른 옷이 계속 보인다', (tester) async {
     phoneViewport(tester);
     await tester.pumpWidget(
@@ -415,6 +464,29 @@ void main() {
     expect(find.byType(AddItemScreen), findsOneWidget);
     expect(find.text('실행 취소'), findsNothing);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('M-06: 실행 취소 토스트는 탭을 바꾸면 닫힌다', (tester) async {
+    phoneViewport(tester);
+    await tester.pumpWidget(
+      testApp(
+        items: FakeItemRepo(_items(4)),
+        events: RecordingEventRepo(),
+        prefs: _startAt(BottomNavTab.wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('옷 1 빠른 동작'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('착용 기록'));
+    await tester.pumpAndSettle();
+    expect(find.text('실행 취소'), findsOneWidget);
+    await tester.tap(_tab(BottomNavTab.settings));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('실행 취소'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(currentLocation(tester).path, BottomNavTab.settings.path);
   });
 
   group('M-07 내용 변화가 이어진다', () {

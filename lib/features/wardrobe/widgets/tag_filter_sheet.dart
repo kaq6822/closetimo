@@ -21,7 +21,10 @@ Future<Set<String>?> showTagFilterSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _TagFilterSheet(usages: usages, initial: selected),
+    builder: (_) => SafeArea(
+      top: false,
+      child: _TagFilterSheet(usages: usages, initial: selected),
+    ),
   );
 }
 

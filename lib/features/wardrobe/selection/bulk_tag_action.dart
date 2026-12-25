@@ -51,9 +51,12 @@ Future<void> _run(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => BulkTagSheet(
-      selected: selected,
-      suggestions: [for (final u in usages) u.name],
+    builder: (_) => SafeArea(
+      top: false,
+      child: BulkTagSheet(
+        selected: selected,
+        suggestions: [for (final u in usages) u.name],
+      ),
     ),
   );
   if (command == null || !context.mounted) return;

@@ -43,25 +43,27 @@ OverlayEntry? _current;
 /// [_current]에 액션 버튼이 있는지. 있으면 탭을 받으므로 아래 화면을 가린다.
 bool _currentHasAction = false;
 
-/// 루트 Navigator에 새 화면·시트·메뉴가 열리면 액션 토스트를 닫는다.
+/// 액션 토스트를 바로 닫는다. 화면이 바뀔 때 부른다.
 ///
-/// 루트 Overlay의 토스트는 새 라우트보다 위에 남아 그 화면의 버튼을 막는다.
+/// 루트 Overlay의 토스트는 바뀐 화면 위에 남아 그 화면의 버튼을 막는다.
 /// 액션이 없는 토스트는 탭을 통과시키므로 그대로 둔다.
-class ActionToastDismisser extends NavigatorObserver {
-  void _dismiss() {
-    if (!_currentHasAction) return;
-    if (_current case final toast? when toast.mounted) toast.remove();
-    _current = null;
-    _currentHasAction = false;
-  }
+void dismissActionToast() {
+  if (!_currentHasAction) return;
+  if (_current case final toast? when toast.mounted) toast.remove();
+  _current = null;
+  _currentHasAction = false;
+}
 
+/// 루트 Navigator에 새 화면·시트·메뉴가 열리면 액션 토스트를 닫는다.
+/// 하단 탭 전환은 라우트를 쌓지 않으므로 셸이 [dismissActionToast]를 부른다.
+class ActionToastDismisser extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _dismiss();
+      dismissActionToast();
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
-      _dismiss();
+      dismissActionToast();
 }
 
 void showClosetimoToast(

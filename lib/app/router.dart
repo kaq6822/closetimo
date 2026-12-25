@@ -305,11 +305,28 @@ class _MainShellState extends ConsumerState<_MainShell> {
   ];
 
   @override
+  void didUpdateWidget(_MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 하단 탭·홈 카드 어느 쪽으로든 탭이 바뀌면 이전 탭의 실행 취소를 거둔다.
+    if (_shownTab == widget.navShell.currentIndex) return;
+    _shownTab = widget.navShell.currentIndex;
+    dismissActionToast();
+  }
+
+  @override
   void dispose() {
     for (final c in _scrolls) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  late int _shownTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _shownTab = widget.navShell.currentIndex;
   }
 
   void _scrollToTop(ScrollController scroll) {

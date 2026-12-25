@@ -41,9 +41,10 @@ core/
   primary 배경 위의 `InkWell`에는 `splashColor: ClosetimoColors.pressedOnPrimary`를 준다.
 - **시간·곡선**은 `ClosetimoMotion`만 쓰고, 자리 이동은 `utils/motion.dart`의 `reduceMotionOf`·`motionDuration`으로 동작 줄이기를 반영한다.
 - 조건부로 나타나 아래 내용을 미는 위젯은 `widgets/animated_reveal.dart`의 `AnimatedReveal`로 감싼다.
-- **토스트**는 루트 Overlay에 하나만 뜬다. 버튼이 있는 토스트는 루트에 새 라우트가 열리면 `ActionToastDismisser`가 닫는다. 비동기 작업 중 호출한 위젯이 사라질 수 있으면 `showClosetimoToastOn`을 쓴다.
+- **토스트**는 루트 Overlay에 하나만 뜬다. 버튼이 있는 토스트는 루트에 새 라우트가 열리거나(`ActionToastDismisser`) 탭이 바뀌면(셸) 닫힌다. 비동기 작업 중 호출한 위젯이 사라질 수 있으면 `showClosetimoToastOn`을 쓴다.
 - **시트**는 `showModalBottomSheet(useRootNavigator: true)`로 연다. 빼면 하단 탭이 덮이지 않아 시트를 둔 채 탭이 바뀐다.
   메뉴도 같은 이유로 `DropdownButton` 대신 `PopupMenuButton(useRootNavigator: true)`를 쓴다.
+  시트 내용은 `SafeArea(top: false)`로 감싼다. `useSafeArea`는 아래쪽(내비게이션 바·홈 인디케이터)을 비워 주지 않는다.
 
 ## 접근성 컨벤션 (#49, spec FR-024a·SC-007a)
 
