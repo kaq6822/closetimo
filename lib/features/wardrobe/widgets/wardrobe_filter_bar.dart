@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/widgets/animated_reveal.dart';
 import '../../../core/widgets/chip_filter.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_filter.dart';
@@ -58,6 +59,13 @@ class WardrobeFilterBar extends StatelessWidget {
 
   /// 005 FR-509 — 상세 필터 시트를 연다(결과 수 계산에 화면의 전체 조건이 필요하다).
   final VoidCallback onOpenDetail;
+
+  /// 버튼에 보이는 짧은 이름. 메뉴에서는 [_sortLabel]로 설명까지 보인다.
+  String _sortShortLabel(WardrobeSort s) => switch (s) {
+    WardrobeSort.statusCleanFirst => '상태순',
+    WardrobeSort.recentlyWorn => '최근 착용순',
+    WardrobeSort.mostWorn => '착용 빈도순',
+  };
 
   String _sortLabel(WardrobeSort s) => switch (s) {
     WardrobeSort.statusCleanFirst => '정렬: 상태순 (깨끗한 옷 먼저)',
@@ -139,13 +147,26 @@ class WardrobeFilterBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: ClosetimoSpacing.md,
+                  horizontal: ClosetimoSpacing.space12,
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<WardrobeSort>(
                     value: sort,
                     isExpanded: true,
                     isDense: true,
+                    menuWidth: ClosetimoSize.sortMenuWidth,
+                    selectedItemBuilder: (_) => [
+                      for (final s in WardrobeSort.values)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _sortShortLabel(s),
+                            semanticsLabel: '정렬: ${_sortShortLabel(s)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: ClosetimoColors.muted,
@@ -176,40 +197,46 @@ class WardrobeFilterBar extends StatelessWidget {
             ),
           ],
         ),
-        if (seasonOnly)
-          Padding(
-            padding: const EdgeInsets.only(
-              top: ClosetimoSpacing.sm,
-              left: ClosetimoSpacing.space4,
-            ),
-            child: Text(
-              '계절에 ${currentSeason.label}이 있거나 계절을 정하지 않은 옷이에요.',
-              style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 12,
-                color: ClosetimoColors.muted,
-                height: 1.4,
-              ),
-            ),
-          ),
+        AnimatedReveal(
+          child: !seasonOnly
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(
+                    top: ClosetimoSpacing.sm,
+                    left: ClosetimoSpacing.space4,
+                  ),
+                  child: Text(
+                    '계절에 ${currentSeason.label}이 있거나 계절을 정하지 않은 옷이에요.',
+                    style: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 12,
+                      color: ClosetimoColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+        ),
         // #43 — 앱은 실제 오염을 감지하지 않는다. 기록된 상태 기준임을 밝힌다.
-        if (readyToWear)
-          const Padding(
-            padding: EdgeInsets.only(
-              top: ClosetimoSpacing.sm,
-              left: ClosetimoSpacing.space4,
-            ),
-            child: Text(
-              '관리 권장(세탁 필요) 전이고 세탁 바구니에 없는 옷이에요. '
-              '기록된 상태 기준이니 실제 상태는 직접 확인해 주세요.',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 12,
-                color: ClosetimoColors.muted,
-                height: 1.4,
-              ),
-            ),
-          ),
+        AnimatedReveal(
+          child: !readyToWear
+              ? null
+              : const Padding(
+                  padding: EdgeInsets.only(
+                    top: ClosetimoSpacing.sm,
+                    left: ClosetimoSpacing.space4,
+                  ),
+                  child: Text(
+                    '관리 권장(세탁 필요) 전이고 세탁 바구니에 없는 옷이에요. '
+                    '기록된 상태 기준이니 실제 상태는 직접 확인해 주세요.',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 12,
+                      color: ClosetimoColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+        ),
       ],
     );
   }

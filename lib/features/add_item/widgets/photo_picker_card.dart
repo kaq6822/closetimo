@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/widgets/press_overlay.dart';
 
 class PhotoPickerCard extends StatelessWidget {
   const PhotoPickerCard({
@@ -129,7 +130,7 @@ class PhotoPickerCard extends StatelessWidget {
           label: _hasPhoto ? '의류 사진 변경' : '의류 사진 등록',
           excludeSemantics: true,
           onTap: () => _showSourceSheet(context),
-          child: InkWell(
+          child: PressOverlay(
             onTap: () => _showSourceSheet(context),
             child: Stack(
               fit: StackFit.expand,

@@ -47,6 +47,8 @@ Future<void> _run(
   final usages = ref.read(tagUsageProvider).valueOrNull ?? const <TagUsage>[];
   final command = await showModalBottomSheet<BulkTagCommand>(
     context: context,
+    // 하단 탭까지 덮어 시트를 둔 채 탭이 바뀌지 않게 한다.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => BulkTagSheet(

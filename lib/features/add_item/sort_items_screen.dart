@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/tokens.dart';
+import '../../core/utils/motion.dart';
 import '../../core/widgets/action_guard.dart';
 import '../../core/widgets/item_photo.dart';
 import '../../core/widgets/primary_button.dart';
@@ -71,8 +72,6 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
   /// 종류·세부 종류를 여러 장 등록의 사진 제안으로 미리 골랐는지(사용자가 바꾸면 false).
   bool _photoHint = false;
 
-  final ScrollController _scroll = ScrollController();
-
   /// 화면을 닫는 중인지. 저장 완료와 뒤로 가기가 겹쳐 두 번 pop하지 않게 한다.
   bool _closing = false;
 
@@ -80,12 +79,6 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
   void initState() {
     super.initState();
     _loadQueue();
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   Future<void> _loadQueue() async {
@@ -178,7 +171,6 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
       _seasons = found.seasons;
       _purposes = found.purposes;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   bool get _isLast => _queue != null && _index >= _queue!.length - 1;
@@ -289,7 +281,7 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
                     ? const Center(child: CircularProgressIndicator.adaptive())
                     : total == 0
                     ? const _EmptyQueue()
-                    : _buildCard(context, item!),
+                    : _CardSwitcher(child: _buildCard(context, item!)),
               ),
               if (item != null) _buildActions(),
             ],
@@ -304,7 +296,7 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
     final suggestedSeasons =
         ItemAttributes.subType(_subType)?.seasons ?? const <Season>{};
     return SingleChildScrollView(
-      controller: _scroll,
+      key: ValueKey('sort-card-${item.id}'),
       padding: const EdgeInsets.fromLTRB(
         ClosetimoSpacing.lg,
         ClosetimoSpacing.sm,
@@ -422,6 +414,48 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 다음 옷으로 넘어갈 때 카드를 왼쪽으로 보내고 새 카드를 오른쪽에서 들인다.
+/// 카드마다 스크롤이 따로라 새 카드는 맨 위에서 시작한다.
+class _CardSwitcher extends StatelessWidget {
+  const _CardSwitcher({required this.child});
+
+  /// 옷마다 다른 key를 가진 카드.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = reduceMotionOf(context);
+    return AnimatedSwitcher(
+      duration: ClosetimoMotion.standard,
+      switchInCurve: ClosetimoMotion.curve,
+      switchOutCurve: ClosetimoMotion.curve.flipped,
+      layoutBuilder: (current, previous) =>
+          Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      transitionBuilder: (card, animation) {
+        final leaving = card.key != child.key;
+        final shift = reduced ? 0.0 : (leaving ? -0.2 : 0.2);
+        return IgnorePointer(
+          ignoring: leaving,
+          child: ExcludeSemantics(
+            excluding: leaving,
+            child: FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(shift, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: card,
+              ),
+            ),
+          ),
+        );
+      },
+      child: child,
     );
   }
 }

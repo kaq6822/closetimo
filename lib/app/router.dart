@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/utils/motion.dart';
 import '../core/widgets/bottom_nav.dart';
 import '../core/widgets/top_bar.dart';
 import '../data/models/item.dart';
@@ -23,6 +24,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/tags/tag_manage_screen.dart';
 import '../features/wardrobe/wardrobe_screen.dart';
 import '../data/providers/app_providers.dart';
+import 'theme/tokens.dart';
 
 /// 라우트 이름 상수. UI 코드는 문자열 리터럴 대신 본 상수만 사용한다.
 abstract final class Routes {
@@ -68,7 +70,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: BottomNavTab.home.path,
                 name: Routes.home,
-                builder: (ctx, st) => const HomeScreen(),
+                builder: (ctx, st) =>
+                    const _TabPage(tab: BottomNavTab.home, child: HomeScreen()),
               ),
             ],
           ),
@@ -78,9 +81,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: BottomNavTab.wardrobe.path,
                 name: Routes.wardrobe,
-                builder: (ctx, st) => WardrobeScreen(
-                  initialFilter: wardrobeFilterFromQuery(
-                    st.uri.queryParameters,
+                builder: (ctx, st) => _TabPage(
+                  tab: BottomNavTab.wardrobe,
+                  child: WardrobeScreen(
+                    initialFilter: wardrobeFilterFromQuery(
+                      st.uri.queryParameters,
+                    ),
                   ),
                 ),
               ),
@@ -92,7 +98,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: BottomNavTab.laundry.path,
                 name: Routes.laundry,
-                builder: (ctx, st) => const LaundryScreen(),
+                builder: (ctx, st) => const _TabPage(
+                  tab: BottomNavTab.laundry,
+                  child: LaundryScreen(),
+                ),
               ),
             ],
           ),
@@ -102,7 +111,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: BottomNavTab.settings.path,
                 name: Routes.settings,
-                builder: (ctx, st) => const SettingsScreen(),
+                builder: (ctx, st) => const _TabPage(
+                  tab: BottomNavTab.settings,
+                  child: SettingsScreen(),
+                ),
               ),
             ],
           ),
@@ -253,43 +265,117 @@ String initialLocationForLastTab(String? lastTab) {
 }
 
 /// 하단에서 밀려 올라오는 slide-up transition 페이지(등록·수정 모달 공용).
+/// "동작 줄이기"에서는 이동 없이 페이드로 나타난다.
 CustomTransitionPage<void> _slideUpPage(Widget child) {
   return CustomTransitionPage<void>(
     child: child,
+    transitionDuration: ClosetimoMotion.page,
+    reverseTransitionDuration: ClosetimoMotion.page,
     transitionsBuilder: (context, anim, secondaryAnim, child) {
+      if (reduceMotionOf(context)) {
+        return FadeTransition(opacity: anim, child: child);
+      }
       return SlideTransition(
         position: Tween<Offset>(
           begin: const Offset(0, 1),
           end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        ).animate(CurvedAnimation(parent: anim, curve: ClosetimoMotion.curve)),
         child: child,
       );
     },
   );
 }
 
-class _MainShell extends ConsumerWidget {
+class _MainShell extends ConsumerStatefulWidget {
   const _MainShell({required this.navShell});
 
   final StatefulNavigationShell navShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      body: SafeArea(child: navShell),
-      bottomNavigationBar: BottomNav(
-        current: BottomNavTab.values[navShell.currentIndex],
-        onTap: (t) {
-          navShell.goBranch(
-            t.index,
-            initialLocation: t.index == navShell.currentIndex,
-          );
-          // 탭 전환 시 FR-022에 따라 lastTab을 영속화.
-          unawaited(ref.read(preferencesRepositoryProvider).setLastTab(t.path));
-        },
+  ConsumerState<_MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<_MainShell> {
+  /// 탭별 기본 스크롤. 셸 Scaffold와 탭 화면이 같은 것을 써야 iOS 상태바 탭과
+  /// 현재 탭 다시 누르기로 맨 위에 돌아간다.
+  final List<ScrollController> _scrolls = [
+    for (final _ in BottomNavTab.values) ScrollController(),
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _scrolls) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scrollToTop(ScrollController scroll) {
+    if (!scroll.hasClients) return;
+    if (reduceMotionOf(context)) {
+      scroll.jumpTo(0);
+    } else {
+      scroll.animateTo(
+        0,
+        duration: ClosetimoMotion.page,
+        curve: ClosetimoMotion.curve,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navShell = widget.navShell;
+    return _TabScrollScope(
+      controllers: _scrolls,
+      child: PrimaryScrollController(
+        controller: _scrolls[navShell.currentIndex],
+        child: Scaffold(
+          body: SafeArea(child: navShell),
+          bottomNavigationBar: BottomNav(
+            current: BottomNavTab.values[navShell.currentIndex],
+            onTap: (t) {
+              final again = t.index == navShell.currentIndex;
+              navShell.goBranch(t.index, initialLocation: again);
+              if (again) _scrollToTop(_scrolls[t.index]);
+              // 탭 전환 시 FR-022에 따라 lastTab을 영속화.
+              unawaited(
+                ref.read(preferencesRepositoryProvider).setLastTab(t.path),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
+}
+
+class _TabScrollScope extends InheritedWidget {
+  const _TabScrollScope({required this.controllers, required super.child});
+
+  final List<ScrollController> controllers;
+
+  static ScrollController of(BuildContext context, BottomNavTab tab) => context
+      .dependOnInheritedWidgetOfExactType<_TabScrollScope>()!
+      .controllers[tab.index];
+
+  @override
+  bool updateShouldNotify(_TabScrollScope oldWidget) =>
+      controllers != oldWidget.controllers;
+}
+
+/// 탭 화면. 브랜치 라우트가 만드는 기본 스크롤 대신 셸의 것을 물려준다.
+class _TabPage extends StatelessWidget {
+  const _TabPage({required this.tab, required this.child});
+
+  final BottomNavTab tab;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: _TabScrollScope.of(context, tab),
+    child: child,
+  );
 }
 
 class _PlaceholderModal extends StatelessWidget {

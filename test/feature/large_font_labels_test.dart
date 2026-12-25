@@ -7,6 +7,7 @@ import 'package:closetimo/core/widgets/chip_filter.dart';
 import 'package:closetimo/core/widgets/status_label.dart';
 import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/features/add_item/widgets/care_method_picker.dart';
+import 'package:closetimo/features/wardrobe/selection/selection_action_bar.dart';
 import 'package:closetimo/features/wardrobe/widgets/garment_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -99,6 +100,44 @@ void main() {
     );
     expect(_lineCount(tester, '착용 횟수'), 1);
     expect(_lineCount(tester, '마지막 세탁'), 1);
+  });
+
+  testWidgets('선택 바는 320dp·큰 글꼴에서도 넘치지 않고 액션이 한 줄이다', (tester) async {
+    await _pumpLarge(
+      tester,
+      const Align(
+        alignment: Alignment.bottomCenter,
+        child: SelectionActionBar(
+          count: 12,
+          filterSummary: '상의 · 입을 수 있음',
+          onSelectAll: _noop,
+          onClear: _noop,
+          onExit: _noop,
+          actions: [
+            SelectionAction(
+              label: '바구니에 담기',
+              icon: Icons.local_laundry_service_outlined,
+              onPressed: _noop,
+            ),
+            SelectionAction(
+              label: '착용 기록',
+              icon: Icons.checkroom_rounded,
+              onPressed: _noop,
+            ),
+            SelectionAction(
+              label: '태그',
+              icon: Icons.sell_outlined,
+              onPressed: _noop,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getCenter(find.text('바구니에 담기')).dy,
+      closeTo(tester.getCenter(find.text('태그')).dy, 1),
+    );
   });
 }
 

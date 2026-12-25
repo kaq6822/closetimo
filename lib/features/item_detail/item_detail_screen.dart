@@ -13,7 +13,6 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/action_guard.dart';
 import '../../core/widgets/async_state_view.dart';
 import '../../core/widgets/bottom_nav.dart';
-import '../../core/widgets/chip_filter.dart';
 import '../../core/widgets/color_swatch_chip.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/soft_button.dart';
@@ -367,16 +366,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
                       runSpacing: ClosetimoSpacing.sm,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        ChipFilter(
-                          label: item.category.label,
-                          active: false,
-                          onTap: () {},
-                        ),
-                        ChipFilter(
-                          label: item.careMethod.label,
-                          active: false,
-                          onTap: () {},
-                        ),
+                        _InfoTag(item.category.label),
+                        _InfoTag(item.careMethod.label),
                         // FR-009a — 상태를 이름 바로 아래에서 확인한다.
                         StatusLabel(
                           variant: item.status == ItemStatus.dirty
@@ -440,6 +431,39 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 종류·세탁 방법 표시. 누를 수 없으므로 필터 칩과 다른 모양을 쓴다.
+class _InfoTag extends StatelessWidget {
+  const _InfoTag(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ClosetimoSpacing.space10,
+        vertical: ClosetimoSpacing.space5,
+      ),
+      decoration: BoxDecoration(
+        color: surfaces.container,
+        borderRadius: BorderRadius.circular(ClosetimoRadius.full),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: ClosetimoColors.inkSoft,
         ),
       ),
     );

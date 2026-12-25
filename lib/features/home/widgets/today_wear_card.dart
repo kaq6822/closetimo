@@ -11,8 +11,10 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/action_guard.dart';
+import '../../../core/widgets/animated_reveal.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../core/widgets/item_photo.dart';
+import '../../../core/widgets/press_overlay.dart';
 import '../../../core/widgets/toast.dart';
 import '../../../core/widgets/wear_record_sheet.dart';
 import '../../../data/models/item.dart';
@@ -154,38 +156,46 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
                     },
                   ),
                 ),
-                if (selected.isNotEmpty) ...[
-                  const SizedBox(height: ClosetimoSpacing.space12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: ClosetimoColors.primary,
-                            foregroundColor: ClosetimoColors.onPrimary,
-                            minimumSize: const Size.fromHeight(
-                              ClosetimoSize.minTouchTarget,
-                            ),
+                AnimatedReveal(
+                  child: selected.isEmpty
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(
+                            top: ClosetimoSpacing.space12,
                           ),
-                          onPressed: actionBusy
-                              ? null
-                              : () => _record(selected, askDate: false),
-                          icon: const Icon(Icons.check_rounded),
-                          label: Text(
-                            actionBusy ? '기록 중…' : '오늘 ${selected.length}벌 기록',
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: ClosetimoColors.primary,
+                                    foregroundColor: ClosetimoColors.onPrimary,
+                                    minimumSize: const Size.fromHeight(
+                                      ClosetimoSize.minTouchTarget,
+                                    ),
+                                  ),
+                                  onPressed: actionBusy
+                                      ? null
+                                      : () => _record(selected, askDate: false),
+                                  icon: const Icon(Icons.check_rounded),
+                                  label: Text(
+                                    actionBusy
+                                        ? '기록 중…'
+                                        : '오늘 ${selected.length}벌 기록',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: ClosetimoSpacing.sm),
+                              TextButton(
+                                onPressed: actionBusy
+                                    ? null
+                                    : () => _record(selected, askDate: true),
+                                child: const Text('날짜·메모'),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(width: ClosetimoSpacing.sm),
-                      TextButton(
-                        onPressed: actionBusy
-                            ? null
-                            : () => _record(selected, askDate: true),
-                        child: const Text('날짜·메모'),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ],
             ],
           );
@@ -213,7 +223,7 @@ class _WearThumb extends StatelessWidget {
       checked: selected,
       button: true,
       excludeSemantics: true,
-      child: InkWell(
+      child: PressOverlay(
         onTap: onTap,
         borderRadius: BorderRadius.circular(ClosetimoRadius.md),
         child: SizedBox(
@@ -223,7 +233,7 @@ class _WearThumb extends StatelessWidget {
               Stack(
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
+                    duration: ClosetimoMotion.fast,
                     width: ClosetimoSize.todayWearThumb,
                     height: ClosetimoSize.todayWearThumb,
                     decoration: BoxDecoration(

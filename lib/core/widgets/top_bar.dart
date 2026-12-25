@@ -33,42 +33,48 @@ class TopBar extends StatelessWidget {
         ClosetimoSpacing.lg,
         ClosetimoSpacing.sm,
       ),
-      child: Row(
-        children: [
-          if (onBack != null)
-            _IconButton(
-              icon: Icons.arrow_back_ios_new_rounded,
-              semanticLabel: '뒤로 가기',
-              onTap: onBack!,
-            ),
-          if (onBack != null) const SizedBox(width: ClosetimoSpacing.space2),
-          if (subtitle == null) ...[
-            Image.asset(
-              closetimoSymbolAsset,
-              key: const ValueKey('topBarBrandSymbol'),
-              width: ClosetimoSpacing.space28,
-              excludeFromSemantics: true,
-            ),
-            const SizedBox(width: ClosetimoSpacing.sm),
-          ],
-          // #49 — 48×48 버튼과 큰 글꼴(2.0)이 겹쳐도 좁은 화면에서 넘치지 않도록
-          // 제목이 남는 폭만 쓰고 말줄임한다.
-          Expanded(
-            child: Text(
-              subtitle ?? title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: subtitle != null ? 14 : 17,
-                fontWeight: FontWeight.w600,
-                color: ClosetimoColors.ink,
-                letterSpacing: subtitle != null ? 0 : 0.2,
+      // 우측 버튼이 없는 화면(설정)도 높이가 같아야 탭을 바꿀 때 제목이 움직이지 않는다.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: ClosetimoSize.minTouchTarget,
+        ),
+        child: Row(
+          children: [
+            if (onBack != null)
+              _IconButton(
+                icon: Icons.arrow_back_ios_new_rounded,
+                semanticLabel: '뒤로 가기',
+                onTap: onBack!,
+              ),
+            if (onBack != null) const SizedBox(width: ClosetimoSpacing.space2),
+            if (subtitle == null) ...[
+              Image.asset(
+                closetimoSymbolAsset,
+                key: const ValueKey('topBarBrandSymbol'),
+                width: ClosetimoSpacing.space28,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: ClosetimoSpacing.sm),
+            ],
+            // #49 — 48×48 버튼과 큰 글꼴(2.0)이 겹쳐도 좁은 화면에서 넘치지 않도록
+            // 제목이 남는 폭만 쓰고 말줄임한다.
+            Expanded(
+              child: Text(
+                subtitle ?? title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: subtitle != null ? 14 : 17,
+                  fontWeight: FontWeight.w600,
+                  color: ClosetimoColors.ink,
+                  letterSpacing: subtitle != null ? 0 : 0.2,
+                ),
               ),
             ),
-          ),
-          if (rightSlot != null) rightSlot!,
-        ],
+            if (rightSlot != null) rightSlot!,
+          ],
+        ),
       ),
     );
   }

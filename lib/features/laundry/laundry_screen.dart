@@ -15,10 +15,9 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/toast.dart';
 import '../../core/widgets/top_bar.dart';
 import '../../data/models/item.dart';
-import '../../data/models/item_attributes.dart';
 import '../../data/providers/app_providers.dart';
 import 'laundry_selection_provider.dart';
-import 'widgets/laundry_tile.dart';
+import 'widgets/basket_list.dart';
 
 class LaundryScreen extends ConsumerStatefulWidget {
   const LaundryScreen({super.key});
@@ -101,73 +100,15 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
                           : () => _completeWash(selection),
                     ),
                     const SizedBox(height: ClosetimoSpacing.xl),
-                    if (items.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: ClosetimoSpacing.space60,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '세탁할 옷이 없어요.',
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 14,
-                              color: ClosetimoColors.muted,
-                            ),
-                          ),
-                        ),
-                      )
-                    else ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '세탁 대기 ${items.length}점',
-                            style: const TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 14,
-                              color: ClosetimoColors.muted,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              if (selection.length == items.length) {
-                                selectionCtl.clear();
-                              } else {
-                                selectionCtl.selectAll(items.map((i) => i.id));
-                              }
-                            },
-                            child: Text(
-                              selection.length == items.length
-                                  ? '선택 해제'
-                                  : '모두 선택',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: ClosetimoSpacing.space12),
-                      for (final (group, members) in _groups(items)) ...[
-                        if (group != null)
-                          _GroupHeader(
-                            group: group,
-                            count: members.length,
-                            allSelected: members.every(
-                              (m) => selection.contains(m.id),
-                            ),
-                            onToggle: () => selectionCtl.toggleGroup(
-                              members.map((m) => m.id),
-                            ),
-                          ),
-                        for (final it in members) ...[
-                          LaundryTile(
-                            item: it,
-                            selected: selection.contains(it.id),
-                            onToggleSelection: () => selectionCtl.toggle(it.id),
-                          ),
-                          const SizedBox(height: ClosetimoSpacing.space12),
-                        ],
-                      ],
-                    ],
+                    BasketList(
+                      items: items,
+                      selection: selection,
+                      onToggle: selectionCtl.toggle,
+                      onToggleGroup: selectionCtl.toggleGroup,
+                      onToggleAll: () => selection.length == items.length
+                          ? selectionCtl.clear()
+                          : selectionCtl.selectAll(items.map((i) => i.id)),
+                    ),
                   ],
                 ),
               );
@@ -175,65 +116,6 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
           ),
         ),
       ],
-    );
-  }
-}
-
-/// 세탁 그룹별 묶음(그룹 순서, 그룹 안은 바구니 순서). 그룹이 하나뿐이면 머리말 없이
-/// (null, 전체) 하나로 돌려준다.
-List<(WashGroup?, List<Item>)> _groups(List<Item> items) {
-  final byGroup = <WashGroup, List<Item>>{};
-  for (final i in items) {
-    byGroup.putIfAbsent(i.washGroup, () => []).add(i);
-  }
-  if (byGroup.length <= 1) return [(null, items)];
-  return [
-    for (final g in WashGroup.values)
-      if (byGroup[g] case final members?) (g, members),
-  ];
-}
-
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({
-    required this.group,
-    required this.count,
-    required this.allSelected,
-    required this.onToggle,
-  });
-
-  final WashGroup group;
-  final int count;
-  final bool allSelected;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: ClosetimoSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '${group.label} $count',
-              style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: ClosetimoColors.ink,
-              ),
-            ),
-          ),
-          Semantics(
-            label: '${group.label} ${allSelected ? '그룹 해제' : '그룹 선택'}',
-            excludeSemantics: true,
-            button: true,
-            child: TextButton(
-              onPressed: onToggle,
-              child: Text(allSelected ? '그룹 해제' : '그룹 선택'),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../app/theme/tokens.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/action_guard.dart';
 import '../../core/widgets/async_state_view.dart';
+import '../../core/widgets/press_overlay.dart';
 import '../../core/widgets/toast.dart';
 import '../../core/widgets/top_bar.dart';
 import '../../core/widgets/item_photo.dart';
@@ -137,8 +138,8 @@ class _ArchivedTile extends ConsumerWidget {
               label: '${item.name} 상세 보기, ${item.category.label}, $meta',
               excludeSemantics: true,
               onTap: () => _openDetail(context),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: PressOverlay(
+                borderRadius: BorderRadius.circular(ClosetimoRadius.md),
                 onTap: () => _openDetail(context),
                 child: Row(
                   children: [

@@ -2,6 +2,7 @@
 // 헌법 II(디자인 시스템 일관성)에 의해 본 파일 외에서 헥스 컬러/원시 간격
 // 리터럴을 사용하는 것은 금지된다.
 
+import 'package:flutter/animation.dart';
 import 'package:flutter/painting.dart';
 
 /// 색상 토큰. design.md §2 "신선함의 팔레트" + §4 "톤 레이어링" 매핑.
@@ -46,6 +47,32 @@ abstract final class ClosetimoColors {
 
   // ── 알약 / 칩 배경 ──
   static const bgChip = Color(0xFFE3E2E2);
+
+  // ── 누름 반응 (design.md §8) ──
+  /// 밝은 표면을 누르는 동안 덮는 ink 8%.
+  static const pressed = Color(0x142E342D);
+
+  /// primary 표면을 누르는 동안 덮는 on-primary 16%.
+  static const pressedOnPrimary = Color(0x29DFFEF7);
+}
+
+/// 모션 토큰. design.md §8 "Motion & Touch".
+///
+/// 위젯은 `core/utils/motion.dart`의 `motionDuration`으로 읽어 "동작 줄이기"를 반영한다.
+abstract final class ClosetimoMotion {
+  /// 누름 반응이 나타나는 시간. 짧은 탭도 이 시간만큼은 보인다.
+  static const press = Duration(milliseconds: 80);
+
+  /// 선택 표시처럼 작은 상태 변화·누름 해제.
+  static const fast = Duration(milliseconds: 150);
+
+  /// 펼침·접힘·토스트·선택 바처럼 자리가 바뀌는 변화.
+  static const standard = Duration(milliseconds: 220);
+
+  /// 화면 단위 이동(모달 등장, 맨 위로 스크롤).
+  static const page = Duration(milliseconds: 300);
+
+  static const curve = Curves.easeOutCubic;
 }
 
 /// 간격(spacing) 토큰. design.md §7 — 1.4rem 베이스라인(=22.4px ≈ 4 grid).
@@ -120,6 +147,9 @@ abstract final class ClosetimoSize {
 
   /// 005 — 등록 화면 사진 카드 높이. 첫 화면에서 이름·종류까지 보이도록 낮게 둔다.
   static const double photoCardHeight = 240;
+
+  /// 옷장 정렬 메뉴 너비. 버튼보다 넓게 열어 설명까지 읽히게 한다.
+  static const double sortMenuWidth = 260;
 
   /// 005 — 정리하기 카드의 사진 높이.
   static const double triagePhotoHeight = 280;

@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/action_guard.dart';
-import '../../../core/widgets/soft_button.dart';
 
 /// 선택 바에 노출하는 선택 대상 액션 1개.
 class SelectionAction {
@@ -88,71 +87,149 @@ class _SelectionActionBarState extends State<SelectionActionBar>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      actionBusy ? '$count개 처리 중…' : '$count개 선택',
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: ClosetimoColors.ink,
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            actionBusy ? '$count개 처리 중…' : '$count개 선택',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: ClosetimoColors.ink,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '필터: ${widget.filterSummary}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // 좁은 화면·큰 글꼴에서는 줄여서 선택 수가 보일 자리를 남긴다.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.6,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        children: [
+                          TextButton(
+                            onPressed: widget.onSelectAll,
+                            child: const Text('모두 선택'),
+                          ),
+                          TextButton(
+                            onPressed: count == 0 ? null : widget.onClear,
+                            child: const Text('선택 초기화'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: widget.onSelectAll,
-                  child: const Text('모두 선택'),
-                ),
-                TextButton(
-                  onPressed: count == 0 ? null : widget.onClear,
-                  child: const Text('선택 초기화'),
-                ),
-                IconButton(
-                  tooltip: '선택 종료',
-                  onPressed: widget.onExit,
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            Text(
-              '필터: ${widget.filterSummary}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: muted,
+                  IconButton(
+                    tooltip: '선택 종료',
+                    onPressed: widget.onExit,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
             ),
             if (actions.isNotEmpty) ...[
-              const SizedBox(height: ClosetimoSpacing.sm),
+              const SizedBox(height: ClosetimoSpacing.xs),
               Padding(
                 padding: const EdgeInsets.only(right: ClosetimoSpacing.space14),
-                child: Wrap(
-                  spacing: ClosetimoSpacing.sm,
-                  runSpacing: ClosetimoSpacing.sm,
+                child: Row(
                   children: [
-                    for (final a in actions)
-                      SoftButton(
-                        label: a.label,
-                        leading: Icon(
-                          a.icon,
-                          size: 18,
-                          color: ClosetimoColors.ink,
+                    for (final (i, a) in actions.indexed) ...[
+                      if (i > 0) const SizedBox(width: ClosetimoSpacing.sm),
+                      Expanded(
+                        child: _ActionButton(
+                          action: a,
+                          onTap: count == 0 || actionBusy
+                              ? null
+                              : () => runGuarded(
+                                  () async => await a.onPressed(),
+                                  failureMessage: '작업을 완료하지 못했어요. 다시 시도해 주세요.',
+                                ),
                         ),
-                        onPressed: count == 0 || actionBusy
-                            ? null
-                            : () => runGuarded(
-                                () async => await a.onPressed(),
-                                failureMessage: '작업을 완료하지 못했어요. 다시 시도해 주세요.',
-                              ),
                       ),
+                    ],
                   ],
                 ),
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 아이콘 아래 짧은 라벨을 둔 액션. 셋이 한 줄에 들어가 목록을 덜 가린다.
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({required this.action, required this.onTap});
+
+  final SelectionAction action;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
+    final color = onTap == null ? ClosetimoColors.muted : ClosetimoColors.ink;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      child: Opacity(
+        opacity: onTap == null ? 0.4 : 1,
+        child: Material(
+          color: surfaces.containerHighest,
+          borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: ClosetimoSize.minTouchTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(ClosetimoSpacing.space6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(action.icon, size: 18, color: color),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        action.label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

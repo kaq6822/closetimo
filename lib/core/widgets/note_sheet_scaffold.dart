@@ -20,6 +20,7 @@ class NoteSheetScaffold extends StatefulWidget {
     this.initial,
     this.confirmIcon,
     this.header,
+    this.autofocus = true,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class NoteSheetScaffold extends StatefulWidget {
   /// 제목·부제와 메모 입력란 사이에 넣는 추가 입력(예: 착용 날짜 선택, #39).
   final Widget? header;
 
+  /// 열자마자 메모 칸에 포커스를 줄지. 메모가 주목적인 시트만 true로 둔다.
+  final bool autofocus;
+
   @override
   State<NoteSheetScaffold> createState() => _NoteSheetScaffoldState();
 }
@@ -47,6 +51,7 @@ class _NoteSheetScaffoldState extends State<NoteSheetScaffold> {
   @override
   void initState() {
     super.initState();
+    if (!widget.autofocus) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
 

@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/min_touch_target.dart';
+import '../../../core/widgets/press_overlay.dart';
 import '../../../core/widgets/progress_bar.dart';
 import '../../../core/widgets/item_photo.dart';
 import '../../../data/models/item.dart';
@@ -65,8 +66,8 @@ class LaundryTile extends ConsumerWidget {
                   '착용 ${item.wearSinceWash}/${item.washCycle}',
               excludeSemantics: true,
               onTap: () => _openDetail(context),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: PressOverlay(
+                borderRadius: BorderRadius.circular(ClosetimoRadius.md),
                 onTap: () => _openDetail(context),
                 child: Row(
                   children: [
@@ -174,7 +175,7 @@ class _CheckCircle extends StatelessWidget {
         container: true,
         label: label,
         checked: selected,
-        child: InkWell(
+        child: PressOverlay(
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
