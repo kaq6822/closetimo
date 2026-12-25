@@ -273,6 +273,37 @@ void main() {
     expect(exits, isEmpty);
   });
 
+  testWidgets('M-04: 정렬 메뉴가 열려 있으면 하단 탭이 눌리지 않는다', (tester) async {
+    phoneViewport(tester);
+    final exits = _recordExits(tester);
+    await tester.pumpWidget(
+      testApp(
+        items: FakeItemRepo(_items(4)),
+        prefs: _startAt(BottomNavTab.wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final settings = tester.getCenter(_tab(BottomNavTab.settings));
+    await tester.tap(find.byTooltip('정렬 방식 선택'));
+    await tester.pumpAndSettle();
+    expect(find.text('정렬: 최근 착용순'), findsOneWidget);
+    await tester.tapAt(settings);
+    await tester.pumpAndSettle();
+    expect(currentLocation(tester).path, BottomNavTab.wardrobe.path);
+    expect(find.text('정렬: 최근 착용순'), findsNothing);
+
+    // 시스템 뒤로 가기는 메뉴만 닫고, 고르면 버튼에 반영된다.
+    await tester.tap(find.byTooltip('정렬 방식 선택'));
+    await tester.pumpAndSettle();
+    await _back(tester);
+    expect(exits, isEmpty);
+    await tester.tap(find.byTooltip('정렬 방식 선택'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('정렬: 최근 착용순'));
+    await tester.pumpAndSettle();
+    expect(find.text('최근 착용순'), findsOneWidget);
+  });
+
   testWidgets('M-05: 화면 아래쪽 옷을 길게 눌러도 고른 옷이 계속 보인다', (tester) async {
     phoneViewport(tester);
     await tester.pumpWidget(
@@ -361,6 +392,29 @@ void main() {
       expect(nav.top - toast.bottom, lessThan(80));
       await drainToasts(tester);
     });
+  });
+
+  testWidgets('M-06: 실행 취소 토스트는 새 화면이 열리면 닫혀 버튼을 막지 않는다', (tester) async {
+    phoneViewport(tester);
+    await tester.pumpWidget(
+      testApp(
+        items: FakeItemRepo(_items(4)),
+        events: RecordingEventRepo(),
+        prefs: _startAt(BottomNavTab.wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('옷 1 빠른 동작'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('착용 기록'));
+    await tester.pumpAndSettle();
+    expect(find.text('실행 취소'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('옷 등록').hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AddItemScreen), findsOneWidget);
+    expect(find.text('실행 취소'), findsNothing);
+    await tester.pumpAndSettle();
   });
 
   group('M-07 내용 변화가 이어진다', () {
@@ -531,6 +585,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(title, findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('현재 탭을 다시 눌러도 필터·검색어·선택은 그대로다', (tester) async {
+      phoneViewport(tester);
+      await tester.pumpWidget(
+        testApp(
+          items: FakeItemRepo(_items(20)),
+          prefs: _startAt(BottomNavTab.wardrobe),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('상의').first);
+      await tester.pumpAndSettle();
+      final filtered = currentLocation(tester);
+      expect(filtered.queryParameters, {'category': 'top'});
+      await tester.enterText(find.byType(TextField).first, '옷');
+      await tester.pumpAndSettle();
+      final tile = find.byType(GarmentTile).first;
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.longPress(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectionActionBar), findsOneWidget);
+
+      await tester.tap(_tab(BottomNavTab.wardrobe));
+      await tester.pumpAndSettle();
+      expect(currentLocation(tester), filtered);
+      expect(find.widgetWithText(TextField, '옷'), findsOneWidget);
+      expect(find.byType(SelectionActionBar), findsOneWidget);
+    });
 
     testWidgets('탭을 오가면 각 탭의 스크롤 위치는 유지된다', (tester) async {
       phoneViewport(tester);

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/utils/motion.dart';
 import '../core/widgets/bottom_nav.dart';
+import '../core/widgets/toast.dart';
 import '../core/widgets/top_bar.dart';
 import '../data/models/item.dart';
 import '../data/models/item_attributes.dart';
@@ -60,6 +61,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: initial,
+    observers: [ActionToastDismisser()],
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) => _MainShell(navShell: navShell),
@@ -335,9 +337,13 @@ class _MainShellState extends ConsumerState<_MainShell> {
           bottomNavigationBar: BottomNav(
             current: BottomNavTab.values[navShell.currentIndex],
             onTap: (t) {
-              final again = t.index == navShell.currentIndex;
-              navShell.goBranch(t.index, initialLocation: again);
-              if (again) _scrollToTop(_scrolls[t.index]);
+              // 현재 탭은 스크롤만 올린다. 브랜치를 처음 주소로 되돌리면 옷장의
+              // 필터·검색어·선택이 함께 지워진다.
+              if (t.index == navShell.currentIndex) {
+                _scrollToTop(_scrolls[t.index]);
+                return;
+              }
+              navShell.goBranch(t.index);
               // 탭 전환 시 FR-022에 따라 lastTab을 영속화.
               unawaited(
                 ref.read(preferencesRepositoryProvider).setLastTab(t.path),

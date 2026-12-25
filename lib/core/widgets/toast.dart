@@ -4,7 +4,8 @@
 // #39 — "실행 취소" 같은 액션 버튼을 하나 붙일 수 있다. 액션이 있으면 약 4초간
 // 보이고, 버튼 영역만 탭을 받는다.
 // 토스트는 한 번에 하나만 둔다. 새 토스트가 이전 것을 대체하고, 탭 화면에서 띄워도
-// 루트 Overlay에 올려 위치 기준(화면 바닥)을 통일한다.
+// 루트 Overlay에 올려 위치 기준(화면 바닥)을 통일한다. 새 화면이 열리면 액션 토스트는
+// [ActionToastDismisser]가 닫는다.
 // #48 — 실패 결과는 [isError]로 오류 아이콘을 써서 성공(체크)과 구분한다(FR-030).
 
 import 'dart:async';
@@ -38,6 +39,30 @@ const Duration _actionDuration = Duration(milliseconds: 4000);
 
 /// 지금 떠 있는 토스트.
 OverlayEntry? _current;
+
+/// [_current]에 액션 버튼이 있는지. 있으면 탭을 받으므로 아래 화면을 가린다.
+bool _currentHasAction = false;
+
+/// 루트 Navigator에 새 화면·시트·메뉴가 열리면 액션 토스트를 닫는다.
+///
+/// 루트 Overlay의 토스트는 새 라우트보다 위에 남아 그 화면의 버튼을 막는다.
+/// 액션이 없는 토스트는 탭을 통과시키므로 그대로 둔다.
+class ActionToastDismisser extends NavigatorObserver {
+  void _dismiss() {
+    if (!_currentHasAction) return;
+    if (_current case final toast? when toast.mounted) toast.remove();
+    _current = null;
+    _currentHasAction = false;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _dismiss();
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _dismiss();
+}
 
 void showClosetimoToast(
   BuildContext context,
@@ -90,6 +115,7 @@ void showClosetimoToastOn(
     ),
   );
   _current = entry;
+  _currentHasAction = onAction != null;
   overlay.insert(entry);
 }
 

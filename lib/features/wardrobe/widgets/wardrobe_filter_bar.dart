@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/animated_reveal.dart';
 import '../../../core/widgets/chip_filter.dart';
+import '../../../core/widgets/min_touch_target.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_filter.dart';
 import '../../../data/models/item_tags.dart';
@@ -59,19 +60,6 @@ class WardrobeFilterBar extends StatelessWidget {
 
   /// 005 FR-509 — 상세 필터 시트를 연다(결과 수 계산에 화면의 전체 조건이 필요하다).
   final VoidCallback onOpenDetail;
-
-  /// 버튼에 보이는 짧은 이름. 메뉴에서는 [_sortLabel]로 설명까지 보인다.
-  String _sortShortLabel(WardrobeSort s) => switch (s) {
-    WardrobeSort.statusCleanFirst => '상태순',
-    WardrobeSort.recentlyWorn => '최근 착용순',
-    WardrobeSort.mostWorn => '착용 빈도순',
-  };
-
-  String _sortLabel(WardrobeSort s) => switch (s) {
-    WardrobeSort.statusCleanFirst => '정렬: 상태순 (깨끗한 옷 먼저)',
-    WardrobeSort.recentlyWorn => '정렬: 최근 착용순',
-    WardrobeSort.mostWorn => '정렬: 착용 빈도순',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -125,77 +113,36 @@ class WardrobeFilterBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ClosetimoSpacing.space12),
-        // '입을 수 있음' + 정렬 한 줄
-        Row(
-          children: [
-            ChipFilter(
-              label: '입을 수 있음',
-              active: readyToWear,
-              onTap: () => onReadyToWearChanged(!readyToWear),
-            ),
-            const SizedBox(width: ClosetimoSpacing.sm),
-            ChipFilter(
-              label: '${currentSeason.label} 옷',
-              active: seasonOnly,
-              onTap: () => onSeasonOnlyChanged(!seasonOnly),
-            ),
-            const SizedBox(width: ClosetimoSpacing.sm),
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: surfaces.containerLow,
-                  borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ClosetimoSpacing.space12,
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<WardrobeSort>(
-                    value: sort,
-                    isExpanded: true,
-                    isDense: true,
-                    menuWidth: ClosetimoSize.sortMenuWidth,
-                    selectedItemBuilder: (_) => [
-                      for (final s in WardrobeSort.values)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            _sortShortLabel(s),
-                            semanticsLabel: '정렬: ${_sortShortLabel(s)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: ClosetimoColors.muted,
+        // '입을 수 있음' + 정렬 한 줄. 정렬 버튼이 남는 폭을 채우고, 큰 글꼴로 자리가
+        // 모자라면 버튼이 찌그러지지 않게 가로로 스크롤한다.
+        LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: IntrinsicWidth(
+                child: Row(
+                  children: [
+                    ChipFilter(
+                      label: '입을 수 있음',
+                      active: readyToWear,
+                      onTap: () => onReadyToWearChanged(!readyToWear),
                     ),
-                    style: const TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 13,
-                      color: ClosetimoColors.ink,
+                    const SizedBox(width: ClosetimoSpacing.sm),
+                    ChipFilter(
+                      label: '${currentSeason.label} 옷',
+                      active: seasonOnly,
+                      onTap: () => onSeasonOnlyChanged(!seasonOnly),
                     ),
-                    dropdownColor: surfaces.containerLowest,
-                    items: [
-                      for (final s in WardrobeSort.values)
-                        DropdownMenuItem(
-                          value: s,
-                          child: Text(
-                            _sortLabel(s),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) onSortChanged(v);
-                    },
-                  ),
+                    const SizedBox(width: ClosetimoSpacing.sm),
+                    Expanded(
+                      child: _SortButton(sort: sort, onChanged: onSortChanged),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
         AnimatedReveal(
           child: !seasonOnly
@@ -328,4 +275,97 @@ class WardrobeFilterBar extends StatelessWidget {
         onTap: () => _pickTags(context),
       ),
   ];
+}
+
+/// 버튼에 보이는 짧은 이름. 메뉴에서는 [_sortLabel]로 설명까지 보인다.
+String _sortShortLabel(WardrobeSort s) => switch (s) {
+  WardrobeSort.statusCleanFirst => '상태순',
+  WardrobeSort.recentlyWorn => '최근 착용순',
+  WardrobeSort.mostWorn => '착용 빈도순',
+};
+
+String _sortLabel(WardrobeSort s) => switch (s) {
+  WardrobeSort.statusCleanFirst => '정렬: 상태순 (깨끗한 옷 먼저)',
+  WardrobeSort.recentlyWorn => '정렬: 최근 착용순',
+  WardrobeSort.mostWorn => '정렬: 착용 빈도순',
+};
+
+/// 정렬 선택. 메뉴를 루트 Navigator에 열어 하단 탭까지 덮는다(DropdownButton은
+/// 브랜치에만 열려 메뉴를 둔 채 탭이 바뀐다).
+class _SortButton extends StatefulWidget {
+  const _SortButton({required this.sort, required this.onChanged});
+
+  final WardrobeSort sort;
+  final ValueChanged<WardrobeSort> onChanged;
+
+  @override
+  State<_SortButton> createState() => _SortButtonState();
+}
+
+class _SortButtonState extends State<_SortButton> {
+  final _menu = GlobalKey<PopupMenuButtonState<WardrobeSort>>();
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
+    const textStyle = TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: 13,
+      color: ClosetimoColors.ink,
+    );
+    return MinTouchTarget(
+      onTap: () => _menu.currentState?.showButtonMenu(),
+      child: Material(
+        color: surfaces.containerLow,
+        borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+        child: PopupMenuButton<WardrobeSort>(
+          key: _menu,
+          tooltip: '정렬 방식 선택',
+          useRootNavigator: true,
+          initialValue: widget.sort,
+          onSelected: widget.onChanged,
+          color: surfaces.containerLowest,
+          borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+          constraints: const BoxConstraints.tightFor(
+            width: ClosetimoSize.sortMenuWidth,
+          ),
+          itemBuilder: (_) => [
+            for (final s in WardrobeSort.values)
+              PopupMenuItem(
+                value: s,
+                child: Text(
+                  _sortLabel(s),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle,
+                ),
+              ),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ClosetimoSpacing.space12,
+              vertical: ClosetimoSpacing.space6,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _sortShortLabel(widget.sort),
+                    semanticsLabel: '정렬: ${_sortShortLabel(widget.sort)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle,
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: ClosetimoColors.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
