@@ -73,6 +73,20 @@ void main() {
     }
   });
 
+  test('legacy 프레임워크의 모든 슬라이스가 생성 원본과 같은 privacy manifest를 담는다', () {
+    final source = File(
+      '${plugin.path}/tool/IsarLegacy-PrivacyInfo.xcprivacy',
+    ).readAsStringSync();
+    for (final slice in ['ios-arm64', 'ios-arm64_x86_64-simulator']) {
+      final manifest = File(
+        '${plugin.path}/ios/isar_flutter_libs/isar_legacy.xcframework/'
+        '$slice/IsarLegacy.framework/PrivacyInfo.xcprivacy',
+      );
+      expect(manifest.existsSync(), isTrue, reason: manifest.path);
+      expect(manifest.readAsStringSync(), source, reason: manifest.path);
+    }
+  });
+
   test('Android 앱이 Flutter 3.44 지원 기준인 API 24를 고정한다', () {
     final appGradle = File('android/app/build.gradle.kts').readAsStringSync();
     final rootGradle = File('android/build.gradle.kts').readAsStringSync();

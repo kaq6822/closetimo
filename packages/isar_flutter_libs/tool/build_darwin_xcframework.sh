@@ -45,6 +45,11 @@ EOF
 write_framework_info "$device_framework" iPhoneOS
 write_framework_info "$simulator_framework" iPhoneSimulator
 
+# 동적 프레임워크는 앱과 별도로 자신의 privacy manifest를 가져야 한다.
+for framework in "$device_framework" "$simulator_framework"; do
+  cp "$script_dir/IsarLegacy-PrivacyInfo.xcprivacy" "$framework/PrivacyInfo.xcprivacy"
+done
+
 device_archive="$source_xcframework/ios-arm64/libisar.a"
 simulator_archive="$source_xcframework/ios-arm64_x86_64-simulator/libisar.a"
 exports_file="$build_dir/exports.txt"

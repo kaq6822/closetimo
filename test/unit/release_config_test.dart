@@ -42,6 +42,37 @@ void main() {
     expect(config, contains('STRIP_STYLE = non-global'));
   });
 
+  test('iOS 앱과 legacy 프레임워크는 Isar가 쓰는 API의 사유를 신고한다', () {
+    // 신고가 없으면 App Store Connect가 업로드를 거부한다.
+    for (final path in [
+      'ios/Runner/PrivacyInfo.xcprivacy',
+      'packages/isar_flutter_libs/tool/IsarLegacy-PrivacyInfo.xcprivacy',
+    ]) {
+      final manifest = _read(path);
+      for (final (category, reason) in [
+        ('FileTimestamp', 'C617.1'),
+        ('DiskSpace', 'E174.1'),
+        ('SystemBootTime', '35F9.1'),
+      ]) {
+        expect(
+          manifest,
+          matches(
+            RegExp(
+              '<string>NSPrivacyAccessedAPICategory$category</string>'
+              r'\s*<key>NSPrivacyAccessedAPITypeReasons</key>\s*<array>'
+              '\\s*<string>${RegExp.escape(reason)}</string>',
+            ),
+          ),
+          reason: '$path $category',
+        );
+      }
+    }
+    expect(
+      _read('ios/Runner.xcodeproj/project.pbxproj'),
+      contains('PrivacyInfo.xcprivacy in Resources */,'),
+    );
+  });
+
   test('release 서명은 key.properties의 업로드 키를 쓴다', () {
     expect(gradle, contains('rootProject.file("key.properties")'));
     expect(gradle, contains('create("release")'));
