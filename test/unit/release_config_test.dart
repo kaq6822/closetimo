@@ -42,6 +42,13 @@ void main() {
     expect(config, contains('STRIP_STYLE = non-global'));
   });
 
+  test('iOS 앱은 자체 암호화가 없다고 신고해 업로드마다 수출 규정을 묻지 않는다', () {
+    expect(
+      _read('ios/Runner/Info.plist'),
+      contains(RegExp(r'<key>ITSAppUsesNonExemptEncryption</key>\s*<false/>')),
+    );
+  });
+
   test('iOS 앱과 legacy 프레임워크는 Isar가 쓰는 API의 사유를 신고한다', () {
     // 신고가 없으면 App Store Connect가 업로드를 거부한다.
     for (final path in [

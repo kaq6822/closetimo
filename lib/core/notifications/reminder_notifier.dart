@@ -98,7 +98,14 @@ class LocalReminderNotifier implements ReminderNotifier {
   /// 시각이 막 지났는데 아직 울리지 않은 알림의 id.
   Future<Set<int>> _lateIds(DateTime now) async {
     final late = <int>{};
-    for (final p in await _plugin.pendingNotificationRequests()) {
+    final List<PendingNotificationRequest> pending;
+    try {
+      pending = await _plugin.pendingNotificationRequests();
+    } catch (error) {
+      debugPrint('Failed to read pending reminders: $error');
+      return late;
+    }
+    for (final p in pending) {
       final ms = int.tryParse(p.payload?.split('@').last ?? '');
       if (ms == null) continue;
       final delay = now.difference(DateTime.fromMillisecondsSinceEpoch(ms));

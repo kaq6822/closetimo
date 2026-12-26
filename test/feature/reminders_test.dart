@@ -13,6 +13,8 @@ import 'package:closetimo/data/models/wear_event.dart';
 import 'package:closetimo/data/providers/app_providers.dart';
 import 'package:closetimo/data/repositories/wear_history_repository.dart';
 import 'package:closetimo/features/settings/settings_screen.dart';
+import 'package:closetimo/features/settings/widgets/reminder_time_sheet.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,17 +175,65 @@ void main() {
       expect(_isOn(tester, 0), isFalse);
     });
 
-    testWidgets('알림 시간을 바꾸면 저장하고 새 시간을 보인다', (tester) async {
-      final prefs = FakePrefsRepo(UserPreferences(notifMinutes: 9 * 60 + 5));
+    testWidgets('휠 시트에서 저장을 눌러야 새 시간이 반영된다', (tester) async {
+      final prefs = FakePrefsRepo(UserPreferences(notifMinutes: 9 * 60 + 7));
+      await _pumpSettings(tester, prefs, FakeReminderNotifier());
+
+      Future<void> openAndPickPm() async {
+        await _tapRow(tester, '알림 시간');
+        expect(find.byType(ReminderTimeSheet), findsOneWidget);
+        await tester.drag(
+          find.byType(CupertinoPicker).first,
+          const Offset(0, -40),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await openAndPickPm();
+      expect(prefs.prefs.notifMinutes, 9 * 60 + 7, reason: '돌리는 동안은 저장하지 않는다');
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(prefs.prefs.notifMinutes, 9 * 60 + 7);
+
+      await openAndPickPm();
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReminderTimeSheet), findsNothing);
+      expect(prefs.prefs.notifMinutes, 21 * 60 + 5, reason: '분은 5분 단위로 맞춘다');
+      expect(find.text('오후 9:05'), findsOneWidget);
+    });
+
+    testWidgets('휠이 도는 중에 저장을 눌러도 멈춘 시간을 저장한다', (tester) async {
+      final prefs = FakePrefsRepo(UserPreferences(notifMinutes: 11 * 60));
       await _pumpSettings(tester, prefs, FakeReminderNotifier());
       await _tapRow(tester, '알림 시간');
-      expect(find.byType(TimePickerDialog), findsOneWidget);
-      await tester.tap(find.text('오후'));
+      // 오전 11시 → 12시. 오전/오후 휠이 뒤따라 도는 동안 바로 저장한다.
+      await tester.drag(
+        find.byType(CupertinoPicker).at(1),
+        const Offset(0, -40),
+        warnIfMissed: false,
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.tap(find.text('저장'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('확인'));
+      expect(find.byType(ReminderTimeSheet), findsNothing);
+      expect(prefs.prefs.notifMinutes, 12 * 60);
+    });
+
+    testWidgets('320dp·글자 2배에서도 휠 시트가 넘치지 않고 저장된다', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final prefs = FakePrefsRepo(UserPreferences(notifMinutes: 61));
+      await _pumpSettings(tester, prefs, FakeReminderNotifier(), textScale: 2);
+      await _tapRow(tester, '알림 시간');
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('저장'));
       await tester.pumpAndSettle();
-      expect(prefs.prefs.notifMinutes, 21 * 60 + 5);
-      expect(find.text('오후 9:05'), findsOneWidget);
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect(prefs.prefs.notifMinutes, 60);
     });
 
     testWidgets('320dp·글자 2배에서도 넘치지 않는다', (tester) async {

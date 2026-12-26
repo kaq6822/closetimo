@@ -12,6 +12,7 @@ import 'app/reminder_sync.dart';
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/tokens.dart';
+import 'app/vision_refresher.dart';
 import 'data/providers/app_providers.dart';
 import 'data/providers/isar_provider.dart';
 
@@ -67,7 +68,8 @@ class _RouterApp extends ConsumerWidget {
       ],
       supportedLocales: const [Locale('ko', 'KR')],
       routerConfig: router,
-      builder: (_, child) => ReminderSync(child: child!),
+      builder: (_, child) =>
+          VisionRefresher(child: ReminderSync(child: child!)),
     );
   }
 }

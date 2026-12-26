@@ -15,16 +15,21 @@ void main() {
   final calls = <MethodCall>[];
   var pending = <Map<String, Object?>>[];
   int? failingId;
+  var pendingFails = false;
 
   setUp(() {
     calls.clear();
     pending = [];
     failingId = null;
+    pendingFails = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     messenger.setMockMethodCallHandler(_channel, (call) async {
       calls.add(call);
-      if (call.method == 'pendingNotificationRequests') return pending;
+      if (call.method == 'pendingNotificationRequests') {
+        if (pendingFails) throw PlatformException(code: 'fail');
+        return pending;
+      }
       if (call.method == 'zonedSchedule' &&
           (call.arguments as Map)['id'] == failingId) {
         throw PlatformException(code: 'fail');
@@ -92,6 +97,15 @@ void main() {
       reminder(ReminderKind.weekly),
     ], now: now);
     expect(ids('cancel'), contains(ReminderKind.laundry.index));
+  });
+
+  test('대기 목록을 읽지 못해도 예약과 취소를 계속한다', () async {
+    pendingFails = true;
+    await LocalReminderNotifier().replaceAll([
+      reminder(ReminderKind.weekly),
+    ], now: now);
+    expect(ids('zonedSchedule'), [ReminderKind.weekly.index]);
+    expect(ids('cancel'), hasLength(2));
   });
 
   test('한 종류의 예약이 실패해도 나머지를 계속한다', () async {

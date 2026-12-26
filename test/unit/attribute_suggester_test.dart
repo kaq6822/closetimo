@@ -194,18 +194,20 @@ void main() {
     ).analyzePhoto(photo, removeBackground: true, useOnDeviceAi: false);
     expect(off.describedFile, isNull);
 
-    final notReady = _FakeVision(
-      caps: const VisionCapabilities(
-        classification: true,
-        onDeviceAi: OnDeviceAiStatus.notReady,
-      ),
-      description: const OnDeviceDescription(category: 'top'),
-    );
-    await AttributeSuggester(
-      vision: notReady,
-      colorExtractor: _FakeColors(const []),
-    ).analyzePhoto(photo, removeBackground: true, useOnDeviceAi: true);
-    expect(notReady.describedFile, isNull);
+    // 켜짐으로 저장돼 있어도 쓸 수 없는 기기에서는 부르지 않는다.
+    for (final status in OnDeviceAiStatus.values) {
+      if (status == OnDeviceAiStatus.available) continue;
+      final vision = _FakeVision(
+        caps: VisionCapabilities(classification: true, onDeviceAi: status),
+        description: const OnDeviceDescription(category: 'top'),
+      );
+      final result = await AttributeSuggester(
+        vision: vision,
+        colorExtractor: _FakeColors(['navy']),
+      ).analyzePhoto(photo, removeBackground: true, useOnDeviceAi: true);
+      expect(vision.describedFile, isNull, reason: status.name);
+      expect(result.suggestion.colors, ['navy'], reason: status.name);
+    }
   });
 
   test('AI가 시간 안에 답하지 않으면 버리고 기존 제안을 쓴다', () async {

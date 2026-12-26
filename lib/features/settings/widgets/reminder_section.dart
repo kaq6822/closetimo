@@ -10,6 +10,7 @@ import '../../../data/providers/app_providers.dart';
 import '../../../data/reminders/reminder_planner.dart';
 import '../../../data/repositories/preferences_repository.dart';
 import 'preference_row.dart';
+import 'reminder_time_sheet.dart';
 import 'settings_section.dart';
 
 class ReminderSection extends ConsumerStatefulWidget {
@@ -89,18 +90,15 @@ class _ReminderSectionState extends ConsumerState<ReminderSection>
   );
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time,
-      helpText: '알림 시간',
-      cancelText: '취소',
-      confirmText: '확인',
+    final minutes = await ReminderTimeSheet.show(
+      context,
+      initialMinutes: widget.prefs.notifMinutes,
     );
-    if (picked == null || !mounted) return;
+    if (minutes == null || minutes == widget.prefs.notifMinutes || !mounted) {
+      return;
+    }
     await runGuarded(
-      () => ref
-          .read(preferencesRepositoryProvider)
-          .setNotifMinutes(picked.hour * 60 + picked.minute),
+      () => ref.read(preferencesRepositoryProvider).setNotifMinutes(minutes),
       failureMessage: _failure,
     );
   }

@@ -153,6 +153,9 @@ abstract final class ClosetimoSize {
 
   /// 005 — 정리하기 카드의 사진 높이.
   static const double triagePhotoHeight = 280;
+
+  /// 006 — 알림 시간 휠의 높이. 위아래로 두세 줄이 더 보인다.
+  static const double timeWheelHeight = 200;
 }
 
 /// 라운딩(corner radius) 토큰. design.md §5 "둥글기".

@@ -1,6 +1,7 @@
 // 005 US3~US7 — 홈 오늘 입은 옷 빠른 기록, 세탁 그룹, 옷장 상세 필터·이번 계절, 사진 분석 설정.
 
 import 'package:closetimo/app/router.dart';
+import 'package:closetimo/app/vision_refresher.dart';
 import 'package:closetimo/core/vision/native_vision.dart';
 import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/data/models/user_preferences.dart';
@@ -266,6 +267,74 @@ void main() {
         lessThan(32),
       );
       expect(find.text('사진 배경 자동 제거'), findsNothing);
+      expect(find.text('기기 내 AI로 자세히 분석'), findsNothing);
+    });
+
+    testWidgets('AI 미지원 iPhone: 배경 제거만 보이고, 켜짐으로 복원된 값이 있어도 AI 행은 숨긴다', (
+      tester,
+    ) async {
+      phoneViewport(tester);
+      await tester.pumpWidget(
+        testApp(
+          items: FakeItemRepo(),
+          prefs: FakePrefsRepo(UserPreferences(onDeviceAi: true)),
+          vision: FakeVision(
+            caps: const VisionCapabilities(
+              backgroundRemoval: true,
+              classification: true,
+            ),
+          ),
+          now: _now,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _go(tester, Routes.settings);
+      await tester.ensureVisible(find.text('사진 분석'));
+      expect(find.text('사진 배경 자동 제거'), findsOneWidget);
+      expect(find.textContaining('기기 내 AI로'), findsNothing);
+      expect(find.textContaining('Apple Intelligence'), findsNothing);
+    });
+
+    testWidgets('휴대폰 설정에서 Apple Intelligence를 켜고 돌아오면 재시작 없이 스위치로 바뀐다', (
+      tester,
+    ) async {
+      phoneViewport(tester);
+      final vision = FakeVision(
+        caps: const VisionCapabilities(onDeviceAi: OnDeviceAiStatus.notEnabled),
+      );
+      await tester.pumpWidget(
+        testApp(
+          items: FakeItemRepo(),
+          vision: vision,
+          now: _now,
+          appBuilder: (_, child) => VisionRefresher(child: child!),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _go(tester, Routes.settings);
+      expect(find.text('Apple Intelligence를 켜면 쓸 수 있어요'), findsOneWidget);
+      final switches = find.byType(Switch).evaluate().length;
+
+      Future<void> leaveAndReturn(OnDeviceAiStatus status) async {
+        vision.caps = VisionCapabilities(onDeviceAi: status);
+        for (final s in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      await leaveAndReturn(OnDeviceAiStatus.available);
+      expect(find.text('Apple Intelligence를 켜면 쓸 수 있어요'), findsNothing);
+      expect(find.byType(Switch), findsNWidgets(switches + 1));
+
+      await leaveAndReturn(OnDeviceAiStatus.unsupported);
       expect(find.text('기기 내 AI로 자세히 분석'), findsNothing);
     });
 
