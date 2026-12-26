@@ -275,6 +275,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       season: _seasonOnly ? currentSeason : null,
     );
     final selection = ref.watch(wardrobeSelectionProvider);
+    // 선택 바는 라우트 없이 올라오므로 토스트의 실행 취소가 바의 버튼을 가린다.
+    ref.listen(wardrobeSelectionProvider.select((s) => s.active), (_, active) {
+      if (active) dismissActionToast();
+    });
     // 선택 모드에서 시스템 뒤로 가기는 앱을 닫지 않고 선택만 끝낸다.
     // PopScope는 Android 예측형 뒤로 가기에 "앱이 처리한다"고 알리는 역할이고,
     // 실제 처리는 BackButtonListener가 한다.

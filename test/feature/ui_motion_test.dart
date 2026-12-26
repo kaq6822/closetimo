@@ -529,6 +529,29 @@ void main() {
     expect(currentLocation(tester).path, BottomNavTab.settings.path);
   });
 
+  testWidgets('M-06: 실행 취소 토스트는 선택 모드에 들어가면 닫혀 선택 바를 막지 않는다', (tester) async {
+    phoneViewport(tester);
+    await tester.pumpWidget(
+      testApp(
+        items: FakeItemRepo(_items(4)),
+        events: RecordingEventRepo(),
+        prefs: _startAt(BottomNavTab.wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('옷 1 빠른 동작'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('착용 기록'));
+    await tester.pumpAndSettle();
+    expect(find.text('실행 취소'), findsOneWidget);
+    await tester.longPress(find.text('옷 1'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SelectionActionBar), findsOneWidget);
+    expect(find.text('실행 취소'), findsNothing);
+    expect(find.text('바구니에 담기').hitTestable(), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   group('M-07 내용 변화가 이어진다', () {
     testWidgets('홈에서 옷을 고르면 아래 내용이 나눠서 움직인다', (tester) async {
       phoneViewport(tester);
