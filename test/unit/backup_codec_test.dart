@@ -74,6 +74,7 @@ BackupPayload _payload() => BackupPayload(
     firstLaunchedAt: DateTime(2025, 4, 1),
     removeBackground: false,
     onDeviceAi: true,
+    notifMinutes: 7 * 60 + 30,
   ),
 );
 
@@ -351,7 +352,8 @@ void main() {
       final prefs = json['preferences']! as Map<String, Object?>;
       prefs
         ..remove('removeBackground')
-        ..remove('onDeviceAi');
+        ..remove('onDeviceAi')
+        ..remove('notifMinutes');
 
       final decoded = BackupCodec.decode(json);
       final item = decoded.items.single;
@@ -364,6 +366,29 @@ void main() {
       expect(decoded.cutoutRefs, isEmpty);
       expect(decoded.preferences!.removeBackground, isTrue);
       expect(decoded.preferences!.onDeviceAi, isFalse);
+    });
+
+    test('v2 백업은 알림 시간을 기본값(오후 8시)으로 읽는다 (006)', () {
+      final json = _json(_payload());
+      json['formatVersion'] = 2;
+      (json['preferences']! as Map<String, Object?>).remove('notifMinutes');
+      final prefs = BackupCodec.decode(json).preferences!;
+      expect(prefs.notifMinutes, 20 * 60);
+      // 알림을 보내지 않던 때의 켜짐 값은 되살리지 않는다.
+      expect(prefs.notifWeekly || prefs.notifUnworn, isFalse);
+      expect(prefs.onDeviceAi, isTrue);
+    });
+
+    test('범위를 벗어난 알림 시간은 손상으로 거부한다 (006)', () {
+      for (final minutes in [-1, 24 * 60]) {
+        final json = _json(_payload());
+        (json['preferences']! as Map<String, Object?>)['notifMinutes'] =
+            minutes;
+        expect(
+          () => BackupCodec.decode(json),
+          throwsA(isA<BackupFormatException>()),
+        );
+      }
     });
 
     test('v2에서 키가 빠지면 손상으로 거부한다', () {

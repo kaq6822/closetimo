@@ -7,14 +7,16 @@ part 'user_preferences.g.dart';
 @collection
 class UserPreferences {
   UserPreferences({
-    this.notifWash = true,
-    this.notifWeekly = true,
+    this.notifWash = false,
+    this.notifWeekly = false,
     this.notifUnworn = false,
     this.accent = 'sage',
     this.lastTab,
     this.firstLaunchedAt,
     this.removeBackground = true,
     this.onDeviceAi = false,
+    // 생성 코드가 식을 그대로 옮기므로 상수 이름 대신 값을 쓴다(= [defaultNotifMinutes]).
+    this.notifMinutes = 1200,
   });
 
   factory UserPreferences.defaults() => UserPreferences();
@@ -22,8 +24,12 @@ class UserPreferences {
   /// 단일 행 보장을 위한 고정 ID.
   static const int singletonId = 0;
 
+  /// 알림 시간 기본값: 오후 8시(006 FR-604).
+  static const int defaultNotifMinutes = 20 * 60;
+
   int id = singletonId;
 
+  // 알림 켜짐 여부. 권한을 받아야 보낼 수 있으므로 기본값은 모두 꺼짐이다(006).
   bool notifWash;
   bool notifWeekly;
   bool notifUnworn;
@@ -40,4 +46,9 @@ class UserPreferences {
 
   /// iOS 27 기기 내 AI 분석(FR-515). 기본 꺼짐이며 지원 기기에서만 노출한다.
   bool onDeviceAi;
+
+  // ── 006 로컬 알림 ──
+
+  /// 알림 시간(자정부터의 분, 0~1439). 세 알림이 함께 쓴다(FR-604).
+  int notifMinutes;
 }

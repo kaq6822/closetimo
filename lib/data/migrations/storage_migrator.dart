@@ -122,10 +122,26 @@ class StorageMigrator {
         _upgradeItemsToV2(isar);
         version = 2;
       }
+      if (version < 3) {
+        _turnOffRemindersV3(isar);
+        version = 3;
+      }
       metadata.storageVersion = version;
       isar.storageMetadatas.put(metadata);
     });
     return true;
+  }
+
+  /// v2 → v3(006). 예전에는 알림을 보내지 않으면서 켜짐이 기본값이었다. 사용자가 직접
+  /// 켠 값인지 구분할 수 없으므로 모두 끄고, 새로 켤 때부터 보낸다.
+  static void _turnOffRemindersV3(Isar isar) {
+    final prefs = isar.userPreferences.get(UserPreferences.singletonId);
+    if (prefs == null) return;
+    prefs
+      ..notifWash = false
+      ..notifWeekly = false
+      ..notifUnworn = false;
+    isar.userPreferences.put(prefs);
   }
 
   /// v1 → v2(#41·#45). 저장된 ordinal은 그대로 두고 의미만 옮긴다.
@@ -213,9 +229,7 @@ class StorageMigrator {
       return UserPreferences.defaults()..firstLaunchedAt = now;
     }
     return UserPreferences(
-      notifWash: data.notifWash,
-      notifWeekly: data.notifWeekly,
-      notifUnworn: data.notifUnworn,
+      // 알림을 보내지 않던 때의 값이라 옮기지 않는다(006, 저장소 v3과 같은 규칙).
       accent: data.accent,
       lastTab: data.lastTab,
       firstLaunchedAt: data.firstLaunchedAt,

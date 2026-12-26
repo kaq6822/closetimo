@@ -104,7 +104,6 @@ PR 머지 전 모든 항목을 통과한다.
 
 이 v1 MVP 이후의 task는 [`specs/001-home-dashboard/tasks.md`](specs/001-home-dashboard/tasks.md)와 후속 spec에서 관리됩니다.
 
-- **알림 푸시 스케줄링** — 세탁 알림 토글의 실제 발송 (별도 spec)
 - **iCloud / Google Drive 백업** — 진입점만 v1, 실제 백업/복원은 별도 spec
 - **Isar 4.x 마이그레이션** — Rust 코어 release 시점
 - **profile 모드 성능 판정** — 아래 "검증 현황" 참고

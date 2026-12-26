@@ -10,7 +10,8 @@ abstract final class BackupFormat {
 
   /// 앱이 쓰고 읽을 수 있는 최대 형식 버전(data-model.md §4).
   /// v2(005): 옷 구조화 속성·배경 제거본, 사진 분석 설정 추가.
-  static const int currentVersion = 2;
+  /// v3(006): 알림 시간 추가.
+  static const int currentVersion = 3;
 
   /// 메타·레코드를 담은 JSON 엔트리 이름.
   static const String manifestEntry = 'backup.json';

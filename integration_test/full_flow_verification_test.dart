@@ -23,10 +23,12 @@ import 'package:closetimo/data/models/wear_event.dart';
 import 'package:closetimo/features/item_detail/widgets/stats_grid.dart';
 import 'package:closetimo/features/add_item/widgets/wash_cycle_stepper.dart';
 
+import 'package:closetimo/core/notifications/reminder_notifier.dart';
 import 'package:closetimo/core/widgets/top_bar.dart';
 import 'package:closetimo/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
+import 'support/fake_reminder_notifier.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +56,11 @@ void main() {
   testWidgets(
     '전체 사용자 여정: 등록→옷장→상세→세탁→설정→수정→삭제',
     (tester) async {
-      await app.main();
+      await app.runClosetimo(
+      overrides: [
+        reminderNotifierProvider.overrideWithValue(GrantedReminderNotifier()),
+      ],
+    );
       await tester.pumpAndSettle();
 
       const verifyRestart = bool.fromEnvironment('E2E_VERIFY_RESTART');
@@ -221,7 +227,8 @@ void main() {
       } else {
         // 별도 flutter drive 프로세스로 시작해 메모리 상태 없이 복원을 검증한다.
         expect(find.text('세탁 알림'), findsOneWidget);
-        expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+        // 1차 실행에서 꺼짐(기본값) → 켜짐으로 바꿨다(006).
+        expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
         final restored = isar.items.where().findAll().single;
         expect(restored.name, '오버사이즈 캐시미어 코트');
         expect(restored.washCycle, 6);

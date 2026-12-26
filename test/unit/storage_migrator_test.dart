@@ -170,9 +170,10 @@ void main() {
     final preferences = newStore.userPreferences.get(
       UserPreferences.singletonId,
     )!;
+    // 006 — 알림을 보내지 않던 때의 켜짐 값은 옮기지 않는다.
     expect(preferences.notifWash, isFalse);
-    expect(preferences.notifWeekly, isTrue);
-    expect(preferences.notifUnworn, isTrue);
+    expect(preferences.notifWeekly, isFalse);
+    expect(preferences.notifUnworn, isFalse);
     expect(preferences.accent, 'rose');
     expect(preferences.lastTab, 'laundry');
     expect(preferences.firstLaunchedAt?.toUtc(), launchedAt);
@@ -312,6 +313,55 @@ void main() {
     );
   });
 
+  test('저장소 v2 → v3은 켜짐으로 저장된 알림을 끄고 나머지 설정은 보존한다(006)', () async {
+    newStore.write((isar) {
+      isar.userPreferences.put(
+        UserPreferences(
+          notifWash: true,
+          notifWeekly: true,
+          notifUnworn: true,
+          accent: 'rose',
+          lastTab: '/laundry',
+          onDeviceAi: true,
+          notifMinutes: 540,
+        ),
+      );
+      isar.storageMetadatas.put(
+        StorageMetadata(
+          storageVersion: 2,
+          migratedAt: migratedAt.value,
+          legacyItemCount: 0,
+          legacyEventCount: 0,
+          source: StorageSource.fresh,
+        ),
+      );
+    });
+    Future<MigrationResult> migrate() =>
+        const StorageMigrator().migrateIfNeeded(
+          newStore: newStore,
+          directory: directory.path,
+          clock: migratedAt,
+        );
+    UserPreferences prefs() =>
+        newStore.userPreferences.get(UserPreferences.singletonId)!;
+
+    expect((await migrate()).source, MigrationSource.upgraded);
+    expect(prefs().notifWash, isFalse);
+    expect(prefs().notifWeekly, isFalse);
+    expect(prefs().notifUnworn, isFalse);
+    expect(prefs().accent, 'rose');
+    expect(prefs().lastTab, '/laundry');
+    expect(prefs().onDeviceAi, isTrue);
+    expect(prefs().notifMinutes, 540);
+
+    // 그 뒤에 사용자가 켠 값은 다음 실행에서 지우지 않는다.
+    newStore.write(
+      (isar) => isar.userPreferences.put(prefs()..notifWash = true),
+    );
+    expect((await migrate()).source, MigrationSource.alreadyMigrated);
+    expect(prefs().notifWash, isTrue);
+  });
+
   group('저장소 v1 → v2 업그레이드(#41·#45)', () {
     // 이전 앱(v1 스키마)이 디스크에 쓴 저장소를 재현한 뒤 현재 스키마로 다시 연다.
     Isar openV1(String name) => Isar.open(
@@ -411,7 +461,7 @@ void main() {
       expect(second.source, MigrationSource.alreadyMigrated);
       expect(
         store.storageMetadatas.get(StorageMetadata.singletonId)!.storageVersion,
-        2,
+        StorageMetadata.currentStorageVersion,
       );
 
       final yoga = store.items.get(1)!;

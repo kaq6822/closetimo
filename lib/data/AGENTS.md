@@ -12,6 +12,7 @@ data/
 ├── models/            # Isar Plus @collection 모델 + *.g.dart
 ├── repositories/      # 추상 인터페이스(item_repository.dart) + Isar 구현(isar_item_repository.dart)
 ├── providers/         # Isar 인스턴스와 repository Riverpod 배선
+├── reminders/         # 006 다음 알림을 정하는 순수 로직(planReminders)
 └── suggestions/       # 005 사진·이름 속성 제안(AttributeSuggester). 저장하지 않는 제안만 만든다
 ```
 
