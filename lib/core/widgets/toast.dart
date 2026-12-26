@@ -37,21 +37,29 @@ const double _bottomOffset = 100;
 const Duration _plainDuration = Duration(milliseconds: 2000);
 const Duration _actionDuration = Duration(milliseconds: 4000);
 
-/// 지금 떠 있는 토스트.
+/// 지금 Overlay에 들어 있는 토스트. 넣을 때 채우고 [_removeToast]로만 비운다.
+///
+/// `OverlayEntry.mounted`는 첫 빌드 전에는 false이고 제거 뒤에도 다음 빌드까지
+/// true라서, 넣고 뺀 상태를 판단하는 데 쓰지 않는다.
 OverlayEntry? _current;
 
 /// [_current]에 액션 버튼이 있는지. 있으면 탭을 받으므로 아래 화면을 가린다.
 bool _currentHasAction = false;
+
+/// [toast]가 아직 들어 있으면 한 번만 제거한다.
+void _removeToast(OverlayEntry? toast) {
+  if (toast == null || !identical(_current, toast)) return;
+  _current = null;
+  _currentHasAction = false;
+  toast.remove();
+}
 
 /// 액션 토스트를 바로 닫는다. 화면이 바뀔 때 부른다.
 ///
 /// 루트 Overlay의 토스트는 바뀐 화면 위에 남아 그 화면의 버튼을 막는다.
 /// 액션이 없는 토스트는 탭을 통과시키므로 그대로 둔다.
 void dismissActionToast() {
-  if (!_currentHasAction) return;
-  if (_current case final toast? when toast.mounted) toast.remove();
-  _current = null;
-  _currentHasAction = false;
+  if (_currentHasAction) _removeToast(_current);
 }
 
 /// 루트 Navigator에 새 화면·시트·메뉴가 열리면 액션 토스트를 닫는다.
@@ -101,7 +109,7 @@ void showClosetimoToastOn(
     'actionLabel and onAction must be given together',
   );
   if (!overlay.mounted) return;
-  if (_current case final previous? when previous.mounted) previous.remove();
+  _removeToast(_current);
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (ctx) => _ToastBubble(
@@ -110,10 +118,7 @@ void showClosetimoToastOn(
       isError: isError,
       actionLabel: actionLabel,
       onAction: onAction,
-      onDismissed: () {
-        if (entry.mounted) entry.remove();
-        if (identical(_current, entry)) _current = null;
-      },
+      onDismissed: () => _removeToast(entry),
     ),
   );
   _current = entry;

@@ -396,6 +396,46 @@ void main() {
   });
 
   group('M-06 토스트', () {
+    Future<BuildContext> pumpHost(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: buildClosetimoTheme(), home: const Scaffold()),
+      );
+      return tester.element(find.byType(Scaffold));
+    }
+
+    testWidgets('첫 프레임 전에 닫거나 바꿔도 토스트가 남지 않는다', (tester) async {
+      final context = await pumpHost(tester);
+      showClosetimoToast(context, '기록', actionLabel: '실행 취소', onAction: () {});
+      dismissActionToast();
+      await tester.pump();
+      expect(find.text('실행 취소'), findsNothing);
+
+      showClosetimoToast(context, '첫째');
+      showClosetimoToast(context, '둘째');
+      await tester.pump();
+      expect(find.text('첫째'), findsNothing);
+      expect(find.text('둘째'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('둘째'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('사라지는 중에 닫아도 두 번 제거하지 않는다', (tester) async {
+      final context = await pumpHost(tester);
+      showClosetimoToast(context, '기록', actionLabel: '실행 취소', onAction: () {});
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      // 페이드가 끝나는 프레임까지 매 프레임 닫기를 시도한다.
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        dismissActionToast();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('실행 취소'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('새 토스트가 이전 토스트를 대체한다', (tester) async {
       late BuildContext context;
       await tester.pumpWidget(

@@ -117,25 +117,24 @@ class _SelectionActionBarState extends State<SelectionActionBar>
                       ],
                     ),
                   ),
-                  // 좁은 화면·큰 글꼴에서는 줄여서 선택 수가 보일 자리를 남긴다.
+                  // 좁은 화면·큰 글꼴에서는 두 줄로 나눠 선택 수가 보일 자리를 남긴다.
+                  // 축소하면 터치 영역이 48dp보다 작아진다(FR-024a).
                   ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: constraints.maxWidth * 0.6,
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        children: [
-                          TextButton(
-                            onPressed: widget.onSelectAll,
-                            child: const Text('모두 선택'),
-                          ),
-                          TextButton(
-                            onPressed: count == 0 ? null : widget.onClear,
-                            child: const Text('선택 초기화'),
-                          ),
-                        ],
-                      ),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: widget.onSelectAll,
+                          child: const Text('모두 선택'),
+                        ),
+                        TextButton(
+                          onPressed: count == 0 ? null : widget.onClear,
+                          child: const Text('선택 초기화'),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(

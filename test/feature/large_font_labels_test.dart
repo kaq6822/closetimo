@@ -137,6 +137,12 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+    // 버튼을 축소하면 터치 영역도 함께 줄어든다(FR-024a).
+    for (final label in ['모두 선택', '선택 초기화']) {
+      final button = tester.getRect(find.widgetWithText(TextButton, label));
+      expect(button.height, greaterThanOrEqualTo(48), reason: label);
+      expect(button.right, lessThanOrEqualTo(320), reason: label);
+    }
     expect(
       tester.getCenter(find.text('바구니에 담기')).dy,
       closeTo(tester.getCenter(find.text('태그')).dy, 1),
