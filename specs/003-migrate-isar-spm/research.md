@@ -62,7 +62,7 @@
 
 ## 4. legacy native plugin 배포
 
-**Decision**: `isar_flutter_libs 3.1.0+1`의 iOS/Android binary와 Apache-2.0 license를 프로젝트 local package로 고정하고 Apple plugin에 SwiftPM manifest를 추가한다. Apple 원본 정적 archive는 공개 `_isar_*` C API만 export하는 `libisar_legacy.dylib` XCFramework로 변환한다.
+**Decision**: `isar_flutter_libs 3.1.0+1`의 iOS/Android binary와 Apache-2.0 license를 프로젝트 local package로 고정하고 Apple plugin에 SwiftPM manifest를 추가한다. Apple 원본 정적 archive는 공개 `_isar_*` C API만 export하는 `IsarLegacy.framework`를 포함하는 XCFramework로 변환한다.
 
 **Rationale**:
 
