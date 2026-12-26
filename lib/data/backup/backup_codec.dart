@@ -96,6 +96,7 @@ abstract final class BackupCodec {
     'firstLaunchedAt',
     'removeBackground',
     'onDeviceAi',
+    'notifMinutes',
   };
 
   // ── 인코딩 ──
@@ -173,6 +174,7 @@ abstract final class BackupCodec {
     'firstLaunchedAt': _iso(p.firstLaunchedAt),
     'removeBackground': p.removeBackground,
     'onDeviceAi': p.onDeviceAi,
+    'notifMinutes': p.notifMinutes,
   };
 
   // ── 디코딩 ──
@@ -227,7 +229,10 @@ abstract final class BackupCodec {
       wearEvents: events,
       preferences: prefsRaw == null
           ? null
-          : _decodePreferences(_Obj.from(prefsRaw, 'preferences'), v2: v2),
+          : _decodePreferences(
+              _Obj.from(prefsRaw, 'preferences'),
+              version: version,
+            ),
     );
   }
 
@@ -294,17 +299,28 @@ abstract final class BackupCodec {
     note: o.nullableString('note'),
   )..id = o.integer('id');
 
-  static UserPreferences _decodePreferences(_Obj o, {required bool v2}) =>
-      UserPreferences(
-        notifWash: o.boolean('notifWash'),
-        notifWeekly: o.boolean('notifWeekly'),
-        notifUnworn: o.boolean('notifUnworn'),
-        accent: o.string('accent'),
-        lastTab: o.nullableString('lastTab'),
-        firstLaunchedAt: o.nullableDateTime('firstLaunchedAt'),
-        removeBackground: v2 ? o.boolean('removeBackground') : true,
-        onDeviceAi: v2 ? o.boolean('onDeviceAi') : false,
-      );
+  static UserPreferences _decodePreferences(_Obj o, {required int version}) {
+    final v2 = version >= 2;
+    // v3(006)에서 추가. 이전 백업은 기본 알림 시간을 쓴다.
+    final notifMinutes = version >= 3
+        ? o.integer('notifMinutes')
+        : UserPreferences.defaultNotifMinutes;
+    if (notifMinutes < 0 || notifMinutes >= 24 * 60) {
+      throw BackupFormatException('notifMinutes out of range: $notifMinutes');
+    }
+    return UserPreferences(
+      // v1·v2는 알림을 보내지 않던 때의 값이라 켜짐을 되살리지 않는다(006).
+      notifWash: o.boolean('notifWash') && version >= 3,
+      notifWeekly: o.boolean('notifWeekly') && version >= 3,
+      notifUnworn: o.boolean('notifUnworn') && version >= 3,
+      accent: o.string('accent'),
+      lastTab: o.nullableString('lastTab'),
+      firstLaunchedAt: o.nullableDateTime('firstLaunchedAt'),
+      removeBackground: v2 ? o.boolean('removeBackground') : true,
+      onDeviceAi: v2 ? o.boolean('onDeviceAi') : false,
+      notifMinutes: notifMinutes,
+    );
+  }
 
   static void _validateReferences(BackupPayload p) {
     final itemIds = <int>{};

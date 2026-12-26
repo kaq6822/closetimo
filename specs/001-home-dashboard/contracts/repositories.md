@@ -301,6 +301,18 @@ txn {
 
 ---
 
+## 3a. `WearHistoryRepository` (006)
+
+여러 옷에 걸친 이벤트 조회. 주간 리포트 알림이 쓴다.
+
+```dart
+abstract interface class WearHistoryRepository {
+  Future<List<WearEvent>> eventsSince(DateTime since);  // since 포함, 순서 보장 없음
+}
+```
+
+---
+
 ## 4. `PreferencesRepository`
 
 설정 토글 / 마지막 탭 / 액센트.
@@ -311,6 +323,7 @@ abstract interface class PreferencesRepository {
   Future<void> setNotifWash(bool v);
   Future<void> setNotifWeekly(bool v);
   Future<void> setNotifUnworn(bool v);
+  Future<void> setNotifMinutes(int minutes);         // 006 FR-604. 0~1439 밖이면 RangeError
   Future<void> setAccent(String accentKey);
   Future<void> setLastTab(String tab);                // FR-022
   Future<void> setRemoveBackground(bool v);           // 005 FR-513

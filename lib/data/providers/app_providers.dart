@@ -23,6 +23,7 @@ import '../repositories/laundry_repository.dart';
 import '../repositories/preferences_repository.dart';
 import '../repositories/shared_items_watcher.dart';
 import '../repositories/tag_repository.dart';
+import '../repositories/wear_history_repository.dart';
 import '../suggestions/attribute_suggester.dart';
 import 'isar_provider.dart';
 
@@ -47,6 +48,12 @@ final eventRepositoryProvider = Provider<EventRepository>((ref) {
   final isar = ref.watch(isarProvider).requireValue;
   return IsarEventRepository(isar: isar, clock: ref.watch(clockProvider));
 });
+
+/// 여러 옷에 걸친 기록 조회(006 주간 리포트).
+final wearHistoryRepositoryProvider = Provider<WearHistoryRepository>(
+  (ref) =>
+      IsarWearHistoryRepository(isar: ref.watch(isarProvider).requireValue),
+);
 
 final laundryRepositoryProvider = Provider<LaundryRepository>((ref) {
   final isar = ref.watch(isarProvider).requireValue;

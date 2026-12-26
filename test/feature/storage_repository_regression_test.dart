@@ -97,9 +97,11 @@ void main() {
     isar.write((isar) => isar.userPreferences.put(UserPreferences.defaults()));
     final repository = IsarPreferencesRepository(isar: isar);
 
-    await repository.setNotifWash(false);
+    await repository.setNotifWash(true);
     await repository.setNotifWeekly(false);
     await repository.setNotifUnworn(true);
+    await repository.setNotifMinutes(7 * 60 + 30);
+    expect(() => repository.setNotifMinutes(24 * 60), throwsRangeError);
     await repository.setAccent('rose');
     await repository.setLastTab('settings');
 
@@ -112,7 +114,8 @@ void main() {
     );
 
     final saved = isar.userPreferences.get(UserPreferences.singletonId)!;
-    expect(saved.notifWash, isFalse);
+    expect(saved.notifWash, isTrue);
+    expect(saved.notifMinutes, 7 * 60 + 30);
     expect(saved.notifWeekly, isFalse);
     expect(saved.notifUnworn, isTrue);
     expect(saved.accent, 'rose');

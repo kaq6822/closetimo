@@ -28,6 +28,7 @@ final UserPreferencesSchema = IsarGeneratedSchema(
       IsarPropertySchema(name: 'firstLaunchedAt', type: IsarType.dateTime),
       IsarPropertySchema(name: 'removeBackground', type: IsarType.bool),
       IsarPropertySchema(name: 'onDeviceAi', type: IsarType.bool),
+      IsarPropertySchema(name: 'notifMinutes', type: IsarType.long),
     ],
     indexes: [],
   ),
@@ -61,27 +62,16 @@ int serializeUserPreferences(IsarWriter writer, UserPreferences object) {
   );
   IsarCore.writeBool(writer, 7, value: object.removeBackground);
   IsarCore.writeBool(writer, 8, value: object.onDeviceAi);
+  IsarCore.writeLong(writer, 9, object.notifMinutes);
   return object.id;
 }
 
 @isarProtected
 UserPreferences deserializeUserPreferences(IsarReader reader) {
   final bool _notifWash;
-  {
-    if (IsarCore.readNull(reader, 1)) {
-      _notifWash = true;
-    } else {
-      _notifWash = IsarCore.readBool(reader, 1);
-    }
-  }
+  _notifWash = IsarCore.readBool(reader, 1);
   final bool _notifWeekly;
-  {
-    if (IsarCore.readNull(reader, 2)) {
-      _notifWeekly = true;
-    } else {
-      _notifWeekly = IsarCore.readBool(reader, 2);
-    }
-  }
+  _notifWeekly = IsarCore.readBool(reader, 2);
   final bool _notifUnworn;
   _notifUnworn = IsarCore.readBool(reader, 3);
   final String _accent;
@@ -110,6 +100,15 @@ UserPreferences deserializeUserPreferences(IsarReader reader) {
   }
   final bool _onDeviceAi;
   _onDeviceAi = IsarCore.readBool(reader, 8);
+  final int _notifMinutes;
+  {
+    final value = IsarCore.readLong(reader, 9);
+    if (value == -9223372036854775808) {
+      _notifMinutes = 1200;
+    } else {
+      _notifMinutes = value;
+    }
+  }
   final object = UserPreferences(
     notifWash: _notifWash,
     notifWeekly: _notifWeekly,
@@ -119,6 +118,7 @@ UserPreferences deserializeUserPreferences(IsarReader reader) {
     firstLaunchedAt: _firstLaunchedAt,
     removeBackground: _removeBackground,
     onDeviceAi: _onDeviceAi,
+    notifMinutes: _notifMinutes,
   );
   object.id = IsarCore.readId(reader);
   return object;
@@ -130,21 +130,9 @@ dynamic deserializeUserPreferencesProp(IsarReader reader, int property) {
     case 0:
       return IsarCore.readId(reader);
     case 1:
-      {
-        if (IsarCore.readNull(reader, 1)) {
-          return true;
-        } else {
-          return IsarCore.readBool(reader, 1);
-        }
-      }
+      return IsarCore.readBool(reader, 1);
     case 2:
-      {
-        if (IsarCore.readNull(reader, 2)) {
-          return true;
-        } else {
-          return IsarCore.readBool(reader, 2);
-        }
-      }
+      return IsarCore.readBool(reader, 2);
     case 3:
       return IsarCore.readBool(reader, 3);
     case 4:
@@ -173,6 +161,15 @@ dynamic deserializeUserPreferencesProp(IsarReader reader, int property) {
       }
     case 8:
       return IsarCore.readBool(reader, 8);
+    case 9:
+      {
+        final value = IsarCore.readLong(reader, 9);
+        if (value == -9223372036854775808) {
+          return 1200;
+        } else {
+          return value;
+        }
+      }
     default:
       throw ArgumentError('Unknown property: $property');
   }
@@ -189,6 +186,7 @@ sealed class _UserPreferencesUpdate {
     DateTime? firstLaunchedAt,
     bool? removeBackground,
     bool? onDeviceAi,
+    int? notifMinutes,
   });
 }
 
@@ -208,6 +206,7 @@ class _UserPreferencesUpdateImpl implements _UserPreferencesUpdate {
     Object? firstLaunchedAt = ignore,
     Object? removeBackground = ignore,
     Object? onDeviceAi = ignore,
+    Object? notifMinutes = ignore,
   }) {
     return collection.updateProperties(
           [id],
@@ -220,6 +219,7 @@ class _UserPreferencesUpdateImpl implements _UserPreferencesUpdate {
             if (firstLaunchedAt != ignore) 6: firstLaunchedAt as DateTime?,
             if (removeBackground != ignore) 7: removeBackground as bool?,
             if (onDeviceAi != ignore) 8: onDeviceAi as bool?,
+            if (notifMinutes != ignore) 9: notifMinutes as int?,
           },
         ) >
         0;
@@ -237,6 +237,7 @@ sealed class _UserPreferencesUpdateAll {
     DateTime? firstLaunchedAt,
     bool? removeBackground,
     bool? onDeviceAi,
+    int? notifMinutes,
   });
 }
 
@@ -256,6 +257,7 @@ class _UserPreferencesUpdateAllImpl implements _UserPreferencesUpdateAll {
     Object? firstLaunchedAt = ignore,
     Object? removeBackground = ignore,
     Object? onDeviceAi = ignore,
+    Object? notifMinutes = ignore,
   }) {
     return collection.updateProperties(id, {
       if (notifWash != ignore) 1: notifWash as bool?,
@@ -266,6 +268,7 @@ class _UserPreferencesUpdateAllImpl implements _UserPreferencesUpdateAll {
       if (firstLaunchedAt != ignore) 6: firstLaunchedAt as DateTime?,
       if (removeBackground != ignore) 7: removeBackground as bool?,
       if (onDeviceAi != ignore) 8: onDeviceAi as bool?,
+      if (notifMinutes != ignore) 9: notifMinutes as int?,
     });
   }
 }
@@ -287,6 +290,7 @@ sealed class _UserPreferencesQueryUpdate {
     DateTime? firstLaunchedAt,
     bool? removeBackground,
     bool? onDeviceAi,
+    int? notifMinutes,
   });
 }
 
@@ -306,6 +310,7 @@ class _UserPreferencesQueryUpdateImpl implements _UserPreferencesQueryUpdate {
     Object? firstLaunchedAt = ignore,
     Object? removeBackground = ignore,
     Object? onDeviceAi = ignore,
+    Object? notifMinutes = ignore,
   }) {
     return query.updateProperties(limit: limit, {
       if (notifWash != ignore) 1: notifWash as bool?,
@@ -316,6 +321,7 @@ class _UserPreferencesQueryUpdateImpl implements _UserPreferencesQueryUpdate {
       if (firstLaunchedAt != ignore) 6: firstLaunchedAt as DateTime?,
       if (removeBackground != ignore) 7: removeBackground as bool?,
       if (onDeviceAi != ignore) 8: onDeviceAi as bool?,
+      if (notifMinutes != ignore) 9: notifMinutes as int?,
     });
   }
 }
@@ -345,6 +351,7 @@ class _UserPreferencesQueryBuilderUpdateImpl
     Object? firstLaunchedAt = ignore,
     Object? removeBackground = ignore,
     Object? onDeviceAi = ignore,
+    Object? notifMinutes = ignore,
   }) {
     final q = query.build();
     try {
@@ -357,6 +364,7 @@ class _UserPreferencesQueryBuilderUpdateImpl
         if (firstLaunchedAt != ignore) 6: firstLaunchedAt as DateTime?,
         if (removeBackground != ignore) 7: removeBackground as bool?,
         if (onDeviceAi != ignore) 8: onDeviceAi as bool?,
+        if (notifMinutes != ignore) 9: notifMinutes as int?,
       });
     } finally {
       q.close();
@@ -833,6 +841,58 @@ extension UserPreferencesQueryFilter
       );
     });
   }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesGreaterThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesLessThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(LessCondition(property: 9, value: value));
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterFilterCondition>
+  notifMinutesBetween(int lower, int upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 9, lower: lower, upper: upper),
+      );
+    });
+  }
 }
 
 extension UserPreferencesQueryObject
@@ -965,6 +1025,20 @@ extension UserPreferencesQuerySortBy
       return query.addSortBy(8, sort: Sort.desc);
     });
   }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterSortBy>
+  sortByNotifMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(9);
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterSortBy>
+  sortByNotifMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(9, sort: Sort.desc);
+    });
+  }
 }
 
 extension UserPreferencesQuerySortThenBy
@@ -1094,6 +1168,20 @@ extension UserPreferencesQuerySortThenBy
       return query.addSortBy(8, sort: Sort.desc);
     });
   }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterSortBy>
+  thenByNotifMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(9);
+    });
+  }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterSortBy>
+  thenByNotifMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(9, sort: Sort.desc);
+    });
+  }
 }
 
 extension UserPreferencesQueryWhereDistinct
@@ -1153,6 +1241,13 @@ extension UserPreferencesQueryWhereDistinct
       return query.addDistinctBy(8);
     });
   }
+
+  QueryBuilder<UserPreferences, UserPreferences, QAfterDistinct>
+  distinctByNotifMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(9);
+    });
+  }
 }
 
 extension UserPreferencesQueryProperty1
@@ -1210,6 +1305,12 @@ extension UserPreferencesQueryProperty1
   QueryBuilder<UserPreferences, bool, QAfterProperty> onDeviceAiProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<UserPreferences, int, QAfterProperty> notifMinutesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
     });
   }
 }
@@ -1275,6 +1376,13 @@ extension UserPreferencesQueryProperty2<R>
       return query.addProperty(8);
     });
   }
+
+  QueryBuilder<UserPreferences, (R, int), QAfterProperty>
+  notifMinutesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
+    });
+  }
 }
 
 extension UserPreferencesQueryProperty3<R1, R2>
@@ -1338,6 +1446,13 @@ extension UserPreferencesQueryProperty3<R1, R2>
   onDeviceAiProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<UserPreferences, (R1, R2, int), QOperations>
+  notifMinutesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
     });
   }
 }

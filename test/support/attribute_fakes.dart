@@ -51,6 +51,9 @@ class FakeItemRepo implements ItemRepository {
 
   void _emit() => _changes.add(List.unmodifiable(items));
 
+  /// 테스트가 [items]를 직접 바꾼 뒤 구독자에게 알린다.
+  void notify() => _emit();
+
   @override
   Stream<List<Item>> watchAll() async* {
     yield List.unmodifiable(items);
@@ -219,6 +222,9 @@ class FakePrefsRepo implements PreferencesRepository {
   @override
   Future<void> setNotifUnworn(bool v) async => _set((p) => p.notifUnworn = v);
   @override
+  Future<void> setNotifMinutes(int minutes) async =>
+      _set((p) => p.notifMinutes = minutes);
+  @override
   Future<void> setAccent(String accentKey) async =>
       _set((p) => p.accent = accentKey);
   @override
@@ -333,6 +339,7 @@ Widget testApp({
   FakeColors? colors,
   DateTime? now,
   List<Override> extra = const [],
+  TransitionBuilder? appBuilder,
 }) {
   final visionFake = vision ?? FakeVision();
   return ProviderScope(
@@ -371,6 +378,7 @@ Widget testApp({
           ],
           supportedLocales: const [Locale('ko', 'KR')],
           routerConfig: ref.watch(goRouterProvider),
+          builder: appBuilder,
         );
       },
     ),

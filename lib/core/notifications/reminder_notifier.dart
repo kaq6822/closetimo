@@ -1,0 +1,195 @@
+// 006 — 기기 안에서만 예약하는 알림(서버 푸시 없음). 플러그인 의존을 이 파일에 가둔다.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+/// 알림 종류. 순서가 알림 id이므로 값은 끝에만 추가한다.
+enum ReminderKind { laundry, weekly, unworn }
+
+/// 예약할 알림 1건. [at]은 현지 시각이다.
+@immutable
+class Reminder {
+  const Reminder({
+    required this.kind,
+    required this.at,
+    required this.title,
+    required this.body,
+  });
+
+  final ReminderKind kind;
+  final DateTime at;
+  final String title;
+  final String body;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Reminder &&
+      other.kind == kind &&
+      other.at == at &&
+      other.title == title &&
+      other.body == body;
+
+  @override
+  int get hashCode => Object.hash(kind, at, title, body);
+
+  @override
+  String toString() => 'Reminder(${kind.name}, $at, $body)';
+}
+
+abstract interface class ReminderNotifier {
+  /// 알림을 누르면 [onOpen]을 부른다. 권한은 요청하지 않는다.
+  Future<void> initialize({required void Function(ReminderKind) onOpen});
+
+  /// 종료된 앱이 알림을 눌러 열렸으면 그 종류.
+  Future<ReminderKind?> launchKind();
+
+  Future<bool> hasPermission();
+
+  /// OS 권한을 요청하고 결과를 돌려준다. 이미 거부했으면 창 없이 false다.
+  Future<bool> requestPermission();
+
+  /// 휴대폰 설정의 앱 알림 화면을 연다.
+  Future<void> openSystemSettings();
+
+  /// 예약 전체를 [reminders]로 바꾼다. 목록에 없는 종류는 취소한다.
+  ///
+  /// [now] 직전에 울렸어야 하지만 OS가 늦추고 있는 알림은 그대로 둔다. 한 종류의 실패는
+  /// 로그만 남기고 나머지를 계속한다.
+  Future<void> replaceAll(List<Reminder> reminders, {required DateTime now});
+}
+
+class LocalReminderNotifier implements ReminderNotifier {
+  LocalReminderNotifier([FlutterLocalNotificationsPlugin? plugin])
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _plugin;
+
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'reminders',
+      '옷장 알림',
+      channelDescription: '세탁, 주간 리포트, 오래 입지 않은 옷 알림',
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  IOSFlutterLocalNotificationsPlugin? get _ios => _plugin
+      .resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin
+      >();
+
+  /// Android가 배터리를 아끼려 알림을 늦출 수 있는 시간. 이보다 오래된 예약은 버린다.
+  static const _lateWindow = Duration(hours: 1);
+
+  // payload는 `종류@예약 시각(epoch ms)`이다.
+  static String _payload(Reminder r) =>
+      '${r.kind.name}@${r.at.millisecondsSinceEpoch}';
+
+  static ReminderKind? _kindOf(NotificationResponse? response) =>
+      ReminderKind.values.asNameMap()[response?.payload?.split('@').first];
+
+  /// 시각이 막 지났는데 아직 울리지 않은 알림의 id.
+  Future<Set<int>> _lateIds(DateTime now) async {
+    final late = <int>{};
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      final ms = int.tryParse(p.payload?.split('@').last ?? '');
+      if (ms == null) continue;
+      final delay = now.difference(DateTime.fromMillisecondsSinceEpoch(ms));
+      if (!delay.isNegative && delay < _lateWindow) late.add(p.id);
+    }
+    return late;
+  }
+
+  @override
+  Future<void> initialize({required void Function(ReminderKind) onOpen}) async {
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_stat_reminder'),
+        // 권한은 사용자가 알림을 켤 때만 요청한다(FR-602).
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (response) {
+        final kind = _kindOf(response);
+        if (kind != null) onOpen(kind);
+      },
+    );
+  }
+
+  @override
+  Future<ReminderKind?> launchKind() async {
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) return null;
+    return _kindOf(details.notificationResponse);
+  }
+
+  @override
+  Future<bool> hasPermission() async =>
+      await _android?.areNotificationsEnabled() ??
+      (await _ios?.checkPermissions())?.isEnabled ??
+      false;
+
+  @override
+  Future<bool> requestPermission() async =>
+      await _android?.requestNotificationsPermission() ??
+      await _ios?.requestPermissions(alert: true, sound: true) ??
+      false;
+
+  @override
+  Future<void> openSystemSettings() async {
+    await _plugin.openAppNotificationSettings();
+  }
+
+  @override
+  Future<void> replaceAll(
+    List<Reminder> reminders, {
+    required DateTime now,
+  }) async {
+    final byKind = {for (final r in reminders) r.kind: r};
+    final late = byKind.isEmpty ? const <int>{} : await _lateIds(now);
+    for (final kind in ReminderKind.values) {
+      final r = byKind[kind];
+      if (r != null && late.contains(kind.index)) continue;
+      try {
+        await (r == null ? _plugin.cancel(id: kind.index) : _schedule(r));
+      } catch (error) {
+        debugPrint('Failed to update ${kind.name} reminder: $error');
+      }
+    }
+  }
+
+  // 단발 예약이므로 절대 시각(UTC)이면 충분하다. 같은 id는 덮어쓴다.
+  Future<void> _schedule(Reminder r) => _plugin.zonedSchedule(
+    id: r.kind.index,
+    title: r.title,
+    body: r.body,
+    payload: _payload(r),
+    scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
+    notificationDetails: _details,
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+  );
+}
+
+final reminderNotifierProvider = Provider<ReminderNotifier>(
+  (ref) => LocalReminderNotifier(),
+);
+
+/// 지금 알림을 보낼 수 있는지. OS 설정에서 바뀔 수 있어 앱을 다시 열 때 무효화한다.
+final reminderPermissionProvider = FutureProvider<bool>((ref) async {
+  try {
+    return await ref.watch(reminderNotifierProvider).hasPermission();
+  } catch (error) {
+    debugPrint('Failed to check notification permission: $error');
+    return false;
+  }
+});

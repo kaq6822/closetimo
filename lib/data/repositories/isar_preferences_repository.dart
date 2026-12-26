@@ -38,6 +38,12 @@ class IsarPreferencesRepository implements PreferencesRepository {
   Future<void> setNotifUnworn(bool v) => _mutate((p) => p.notifUnworn = v);
 
   @override
+  Future<void> setNotifMinutes(int minutes) async {
+    RangeError.checkValueInInterval(minutes, 0, 24 * 60 - 1, 'minutes');
+    await _mutate((p) => p.notifMinutes = minutes);
+  }
+
+  @override
   Future<void> setAccent(String accentKey) =>
       _mutate((p) => p.accent = accentKey);
 

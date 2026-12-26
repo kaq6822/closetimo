@@ -7,6 +7,8 @@
 
 ```text
 core/
+├── notifications/
+│   └── reminder_notifier.dart # 로컬 알림 예약·권한(플러그인은 이 파일에서만 쓴다) — 006
 ├── persistence/
 │   └── image_store.dart    # 이미지 파일 sandbox 저장 (documents/items/)
 ├── utils/

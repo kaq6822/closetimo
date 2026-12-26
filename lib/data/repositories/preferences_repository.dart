@@ -7,6 +7,9 @@ abstract interface class PreferencesRepository {
   Future<void> setNotifWash(bool v);
   Future<void> setNotifWeekly(bool v);
   Future<void> setNotifUnworn(bool v);
+
+  /// 006 FR-604 — 알림 시간(자정부터의 분). 0~1439 밖이면 [RangeError].
+  Future<void> setNotifMinutes(int minutes);
   Future<void> setAccent(String accentKey);
   Future<void> setLastTab(String tab);
 

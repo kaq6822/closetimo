@@ -138,6 +138,9 @@ class _FakePreferencesRepository implements PreferencesRepository {
 
   @override
   Future<void> setNotifUnworn(bool v) async {}
+
+  @override
+  Future<void> setNotifMinutes(int minutes) async {}
 }
 
 Item _item(int id, String name, Category category) => Item(

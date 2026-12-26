@@ -18,7 +18,8 @@ class StorageMetadata {
   /// 저장소 데이터 형식 버전.
   /// - 1: Isar Plus 최초 이전(003).
   /// - 2: 종류·용도 분리(#41, legacy 운동복 → 미분류+용도 운동), 관리 방식(#45).
-  static const int currentStorageVersion = 2;
+  /// - 3: 알림 기본값을 꺼짐으로 변경(006). 발송이 없던 때 저장된 켜짐 값을 지운다.
+  static const int currentStorageVersion = 3;
 
   int id = singletonId;
   int storageVersion;

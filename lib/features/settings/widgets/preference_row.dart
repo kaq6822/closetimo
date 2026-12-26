@@ -10,6 +10,7 @@ import '../../../app/theme/tokens.dart';
 class PreferenceRow extends StatelessWidget {
   const PreferenceRow({
     required this.label,
+    this.description,
     this.toggleValue,
     this.onToggle,
     this.textValue,
@@ -18,6 +19,9 @@ class PreferenceRow extends StatelessWidget {
   });
 
   final String label;
+
+  /// 라벨 아래에 붙는 짧은 설명(006 알림 조건).
+  final String? description;
   final bool? toggleValue;
   final ValueChanged<bool>? onToggle;
   final String? textValue;
@@ -47,13 +51,30 @@ class PreferenceRow extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 14,
-                      color: ClosetimoColors.ink,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 14,
+                          color: ClosetimoColors.ink,
+                        ),
+                      ),
+                      if (description != null) ...[
+                        const SizedBox(height: ClosetimoSpacing.space4),
+                        Text(
+                          description!,
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 12,
+                            color: ClosetimoColors.muted,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 if (toggleable)

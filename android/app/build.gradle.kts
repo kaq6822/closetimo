@@ -32,6 +32,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // 006 — 알림 예약 플러그인이 구형 Android에서 java.time을 쓴다.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -73,6 +75,7 @@ android {
 // - image-labeling: 종류·소재 힌트(Play 서비스 모듈)
 // - genai-prompt: Gemini Nano 이미지 분석(AICore 지원 기기, API 26+. minSdk 24는 manifest overrideLibrary + 런타임 확인)
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
     implementation("com.google.android.gms:play-services-mlkit-image-labeling:16.0.8")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")

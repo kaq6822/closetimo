@@ -52,6 +52,7 @@ Isar Plus 1.3.x를 따르고, Isar 3.x는 설계 당시 표기**라는 점을 �
 │  • notifWash: bool               │
 │  • notifWeekly: bool             │
 │  • notifUnworn: bool             │
+│  • notifMinutes: int             │
 │  • accent: String (sage 기본)    │
 │  • lastTab: String? (home...)    │
 └──────────────────────────────────┘
@@ -306,9 +307,10 @@ Isar `@collection`. 단일 행 컬렉션 (id 고정 0).
 | 필드 | Dart 타입 | 기본값 | 출처 |
 |---|---|---|---|
 | `id` | `Id` (고정 = 0) | 0 | 컨벤션 |
-| `notifWash` | `bool` | `true` | FR-022, US5 |
-| `notifWeekly` | `bool` | `true` | FR-022, US5 |
+| `notifWash` | `bool` | `false`(006) | FR-022, US5 |
+| `notifWeekly` | `bool` | `false`(006) | FR-022, US5 |
 | `notifUnworn` | `bool` | `false` | FR-022, US5 |
+| `notifMinutes` | `int` | `1200` | 006 FR-604. 알림 시간(자정부터의 분, 0~1439) |
 | `accent` | `String` | `'sage'` | tweaks(설계 패키지) |
 | `lastTab` | `String?` | `null` → 첫 실행 시 `home` | FR-022 |
 
@@ -332,7 +334,9 @@ spec.md의 Key Entity "Laundry Basket"은 **별도 컬렉션이 아닌 `Item.inL
 ## 5. 마이그레이션 정책
 
 - 저장소 형식 버전은 `StorageMetadata.storageVersion`(singleton)에 기록한다. 현재 값은
-  `StorageMetadata.currentStorageVersion = 2`.
+  `StorageMetadata.currentStorageVersion = 3`.
+- v2 → v3(006): 알림을 보내지 않던 때 켜짐으로 저장된 `notifWash`·`notifWeekly`·`notifUnworn`을 모두 끈다.
+  새로 추가된 `notifMinutes`는 없으면 기본값 1200으로 읽힌다. 아래 절의 "2를 유지"는 각 변경 당시의 기록이다.
 - 부트 시 `StorageMigrator.migrateIfNeeded`(`lib/data/migrations/storage_migrator.dart`)가
   (1) legacy Isar 3 이전(003) 또는 (2) 기존 저장소의 버전 업그레이드를 **단일 트랜잭션**으로 수행한다.
   실패하면 아무것도 바뀌지 않고 다음 실행에서 재시도한다. 결과 source: `fresh | legacyV3 | upgraded | alreadyMigrated`.

@@ -98,6 +98,7 @@ closetimo-backup-YYYYMMDD-HHmm.zip
 | `firstLaunchedAt` | datetime? |
 | `removeBackground` | bool (v2) |
 | `onDeviceAi` | bool (v2) |
+| `notifMinutes` | int, 0~1439 (v3) |
 
 ## 3. 복원 시 sandbox 매핑
 
@@ -120,3 +121,4 @@ closetimo-backup-YYYYMMDD-HHmm.zip
 |---|---|---|
 | 1 | 최초 형식(Item·WearEvent·UserPreferences, 저장소 v2 + 보관 필드 + 태그). 배포 전이라 #46 `tags`는 버전을 올리지 않고 v1에 포함 | #40, #46 |
 | 2 | 옷 구조화 속성(`subType`·`colors`·`seasons`·`material`·`pattern`)·배경 제거본(`cutoutImage`), 설정 `removeBackground`·`onDeviceAi`. v1은 새 필드를 기본값으로 읽는다 | 005 |
+| 3 | 설정 `notifMinutes`(알림 시간). v1·v2는 기본값 1200(오후 8시)으로 읽고, 범위를 벗어나면 손상으로 거부한다. v1·v2의 알림 켜짐 값은 발송이 없던 때의 값이라 꺼짐으로 읽는다 | 006 |
