@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +16,7 @@ import '../../core/persistence/image_store.dart';
 import '../../core/utils/clock.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/action_guard.dart';
+import '../../core/widgets/animated_reveal.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/toast.dart';
 import '../../core/widgets/top_bar.dart';
@@ -649,305 +649,295 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
       },
       child: Scaffold(
         body: SafeArea(
-          child: Stack(
+          // 하단 바를 폼과 나란히 두어 스크롤 영역을 실제로 줄인다. 폼 위에 겹치면
+          // 키보드가 열릴 때 자동 스크롤이 입력 칸을 바 뒤에 멈춘다.
+          child: Column(
             children: [
-              Column(
-                children: [
-                  TopBar(
-                    subtitle: _isEdit ? '옷 정보 수정' : '신규 옷 등록',
-                    onBack: () async {
-                      final ok = await _confirmDiscard(context);
-                      if (!ok || !context.mounted) return;
-                      context.pop();
-                    },
-                    rightSlot: TextButton(
-                      onPressed: _canSubmit ? _save : null,
-                      child: const Text('저장'),
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      padding: EdgeInsets.fromLTRB(
-                        ClosetimoSpacing.lg,
-                        ClosetimoSpacing.md,
-                        ClosetimoSpacing.lg,
-                        // 등록 모드는 하단 바에 연속 등록 버튼이 더해진다.
-                        _isEdit
-                            ? ClosetimoSpacing.space120
-                            : ClosetimoSpacing.space120 +
-                                  ClosetimoSpacing.space52,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PhotoPickerCard(
-                            tempPhoto: _draft.tempPhoto,
-                            tempCutout: _draft.tempCutout,
-                            existingImagePath:
-                                (_photoCleared || _draft.tempPhoto != null)
-                                ? null
-                                : _existingImagePath,
-                            existingCutoutPath:
-                                (_photoCleared ||
-                                    _cutoutCleared ||
-                                    _draft.tempPhoto != null)
-                                ? null
-                                : _existingCutoutPath,
-                            analyzing: _analyzing,
-                            onPicked: _pickPhoto,
-                            onRemove: _isEdit ? _removePhoto : null,
-                            onUseOriginal: _useOriginalPhoto,
-                          ),
-                          // FR-505 — 빈 폼에서만 여러 장 등록을 제안한다(입력 유실 방지).
-                          if (!_isEdit && !_isDirty)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton.icon(
-                                onPressed: actionBusy ? null : _batchImport,
-                                icon: const Icon(
-                                  Icons.photo_library_outlined,
-                                  size: 18,
-                                ),
-                                label: const Text('여러 장 한 번에 등록'),
-                              ),
-                            )
-                          else
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                          _FieldLabel(label: '의류 명칭', note: _nameNote),
-                          _FieldInput(
-                            key: ValueKey('name-$_formGeneration'),
-                            label: '의류 명칭',
-                            initial: _draft.name,
-                            hint: '예) 베이지 울 코트',
-                            onChanged: _onNameChanged,
-                          ),
-                          const SizedBox(height: ClosetimoSpacing.lg),
-                          const _FieldLabel(label: '종류', note: '선택'),
-                          CategoryPicker(
-                            value: _draft.category,
-                            onChanged: (c) => _setByUser(
-                              _Axis.category,
-                              _draft.copyWith(
-                                category: c,
-                                subType: ItemAttributes.normalizeSubType(
-                                  c,
-                                  _draft.subType,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (ItemAttributes.subTypesOf(
-                            _draft.category,
-                          ).isNotEmpty) ...[
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '세부 종류', note: '선택'),
-                            SubTypePicker(
-                              category: _draft.category,
-                              value: _draft.subType,
-                              onChanged: (v) => _setByUser(
-                                _Axis.subType,
-                                _draft.copyWith(subType: v),
-                              ),
-                            ),
-                          ] else ...[
-                            const SizedBox(height: ClosetimoSpacing.sm),
-                            const _FieldHint('아직 정하지 않았다면 미분류로 두어도 돼요.'),
-                          ],
-                          const SizedBox(height: ClosetimoSpacing.lg),
-                          _FieldLabel(
-                            label: '색상',
-                            note: _colorsFromPhoto
-                                ? '사진에서 골랐어요. 맞지 않으면 바꿔 주세요'
-                                : '최대 3개, 첫 색이 대표 색',
-                          ),
-                          ColorPicker(
-                            value: _draft.colors,
-                            onChanged: (v) => _setByUser(
-                              _Axis.colors,
-                              _draft.copyWith(colors: v),
-                            ),
-                          ),
-                          const SizedBox(height: ClosetimoSpacing.lg),
-                          const _FieldLabel(label: '계절', note: '선택'),
-                          SeasonPicker(
-                            value: _draft.seasons,
-                            suggested:
-                                ItemAttributes.subType(
-                                  _draft.subType,
-                                )?.seasons ??
-                                const {},
-                            onChanged: (v) => _setByUser(
-                              _Axis.seasons,
-                              _draft.copyWith(seasons: v),
-                            ),
-                          ),
-                          const SizedBox(height: ClosetimoSpacing.lg),
-                          const _FieldLabel(label: '용도', note: '선택'),
-                          PurposePicker(
-                            value: _draft.purposes,
-                            onChanged: (p) => setState(
-                              () => _draft = _draft.copyWith(purposes: p),
-                            ),
-                          ),
-                          const SizedBox(height: ClosetimoSpacing.lg),
-                          _OptionalSectionHeader(
-                            expanded: _optionalExpanded,
-                            onTap: () => setState(
-                              () => _optionalExpanded = !_optionalExpanded,
-                            ),
-                          ),
-                          if (_optionalExpanded) ...[
-                            const SizedBox(height: ClosetimoSpacing.md),
-                            const _FieldLabel(label: '브랜드'),
-                            _FieldInput(
-                              key: ValueKey('brand-$_formGeneration'),
-                              label: '브랜드',
-                              initial: _draft.brand,
-                              hint: '예) ZARA',
-                              onChanged: (v) => setState(
-                                () => _draft = _draft.copyWith(brand: v),
-                              ),
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '소재'),
-                            SingleAttributePicker(
-                              options: ItemAttributes.materials,
-                              value: _draft.material,
-                              onChanged: (v) => _setByUser(
-                                _Axis.material,
-                                _draft.copyWith(material: v),
-                              ),
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '패턴'),
-                            SingleAttributePicker(
-                              options: ItemAttributes.patterns,
-                              value: _draft.pattern,
-                              onChanged: (v) => _setByUser(
-                                _Axis.pattern,
-                                _draft.copyWith(pattern: v),
-                              ),
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            // #46 — 사용자 태그(선택). 이미 쓴 태그를 제안한다.
-                            const _FieldLabel(
-                              label: '태그',
-                              note: '장소·상황 등 자유롭게',
-                            ),
-                            TagInput(
-                              key: ValueKey('tags-$_formGeneration'),
-                              value: _draft.tags,
-                              suggestions: tagSuggestions,
-                              onChanged: (t) => setState(
-                                () => _draft = _draft.copyWith(tags: t),
-                              ),
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '세탁 주기 설정'),
-                            // #45 — 횟수 기반 관리 적용 여부. 끄면 주기 값은 보존한다.
-                            _CareModeSwitch(
-                              value: _draft.careMode == CareMode.wearCycle,
-                              onChanged: (on) => setState(
-                                () => _draft = _draft.copyWith(
-                                  careMode: on
-                                      ? CareMode.wearCycle
-                                      : CareMode.manual,
-                                ),
-                              ),
-                            ),
-                            if (_draft.careMode == CareMode.wearCycle) ...[
-                              const SizedBox(height: ClosetimoSpacing.sm),
-                              WashCycleStepper(
-                                value: _draft.washCycle,
-                                onChanged: (v) => setState(
-                                  () => _draft = _draft.copyWith(washCycle: v),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: ClosetimoSpacing.sm),
-                            _FieldHint(
-                              _draft.careMode == CareMode.wearCycle
-                                  ? "설정한 횟수만큼 착용하면 '세탁 필요'로 표시돼요."
-                                  : '횟수와 관계없이 필요할 때 세탁 바구니에 직접 담아요.',
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '세탁 방법'),
-                            CareMethodPicker(
-                              value: _draft.careMethod,
-                              onChanged: (m) => setState(
-                                () => _draft = _draft.copyWith(careMethod: m),
-                              ),
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.sm),
-                            const _FieldHint(
-                              '실제 세탁 조건은 옷의 케어 라벨을 따라 주세요. '
-                              '모르면 미지정으로 두어도 돼요.',
-                            ),
-                            const SizedBox(height: ClosetimoSpacing.lg),
-                            const _FieldLabel(label: '구매일'),
-                            _DateField(
-                              value: _draft.purchasedAt,
-                              onTap: _pickPurchaseDate,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+              TopBar(
+                subtitle: _isEdit ? '옷 정보 수정' : '신규 옷 등록',
+                onBack: () async {
+                  final ok = await _confirmDiscard(context);
+                  if (!ok || !context.mounted) return;
+                  context.pop();
+                },
+                rightSlot: TextButton(
+                  onPressed: _canSubmit ? _save : null,
+                  child: const Text('저장'),
+                ),
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                // 글래스모피즘 바: 배경이 실제로 비치도록 alpha를 낮추고
-                // 블러로 아래 폼 콘텐츠의 형태만 남긴다. ClipRect가 없으면
-                // BackdropFilter의 블러 대상이 화면 전체로 번진다.
-                // 하단 여백: 이 Stack은 SafeArea 안에 있어 home indicator
-                // 만큼 이미 올라와 있으므로 MediaQuery bottom을 더하면
-                // 이중 패딩이 된다(리뷰 지적). 고정 여백만 준다.
-                child: ClipRect(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(
-                        ClosetimoSpacing.lg,
-                        ClosetimoSpacing.md,
-                        ClosetimoSpacing.lg,
-                        ClosetimoSpacing.md,
-                      ),
-                      decoration: BoxDecoration(
-                        color: surfaces.containerLowest.withValues(alpha: 0.72),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PrimaryButton(
-                            label: isActionBusy(_SaveAction.save)
-                                ? '저장 중…'
-                                : (_isEdit ? '수정 완료' : '등록하기'),
-                            trailing: const Icon(Icons.check_rounded),
-                            busy: isActionBusy(_SaveAction.save),
-                            onPressed: _canSubmit ? _save : null,
-                          ),
-                          // FR-001a — 여러 벌을 이어서 등록하는 보조 액션.
-                          if (!_isEdit)
-                            TextButton(
-                              onPressed: _canSubmit
-                                  ? () => _save(next: true)
-                                  : null,
-                              child: Text(
-                                isActionBusy(_SaveAction.saveAndNext)
-                                    ? '저장 중…'
-                                    : '저장하고 다음 옷 등록',
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(
+                    ClosetimoSpacing.lg,
+                    ClosetimoSpacing.md,
+                    ClosetimoSpacing.lg,
+                    ClosetimoSpacing.xl,
                   ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PhotoPickerCard(
+                        tempPhoto: _draft.tempPhoto,
+                        tempCutout: _draft.tempCutout,
+                        existingImagePath:
+                            (_photoCleared || _draft.tempPhoto != null)
+                            ? null
+                            : _existingImagePath,
+                        existingCutoutPath:
+                            (_photoCleared ||
+                                _cutoutCleared ||
+                                _draft.tempPhoto != null)
+                            ? null
+                            : _existingCutoutPath,
+                        analyzing: _analyzing,
+                        onPicked: _pickPhoto,
+                        onRemove: _isEdit ? _removePhoto : null,
+                        onUseOriginal: _useOriginalPhoto,
+                      ),
+                      // FR-505 — 빈 폼에서만 여러 장 등록을 제안한다(입력 유실 방지).
+                      if (!_isEdit && !_isDirty)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: actionBusy ? null : _batchImport,
+                            icon: const Icon(
+                              Icons.photo_library_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('여러 장 한 번에 등록'),
+                          ),
+                        )
+                      else
+                        const SizedBox(height: ClosetimoSpacing.lg),
+                      _FieldLabel(label: '의류 명칭', note: _nameNote),
+                      _FieldInput(
+                        key: ValueKey('name-$_formGeneration'),
+                        label: '의류 명칭',
+                        initial: _draft.name,
+                        hint: '예) 베이지 울 코트',
+                        onChanged: _onNameChanged,
+                      ),
+                      const SizedBox(height: ClosetimoSpacing.lg),
+                      const _FieldLabel(label: '종류', note: '선택'),
+                      CategoryPicker(
+                        value: _draft.category,
+                        onChanged: (c) => _setByUser(
+                          _Axis.category,
+                          _draft.copyWith(
+                            category: c,
+                            subType: ItemAttributes.normalizeSubType(
+                              c,
+                              _draft.subType,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (ItemAttributes.subTypesOf(
+                        _draft.category,
+                      ).isNotEmpty) ...[
+                        const SizedBox(height: ClosetimoSpacing.lg),
+                        const _FieldLabel(label: '세부 종류', note: '선택'),
+                        SubTypePicker(
+                          category: _draft.category,
+                          value: _draft.subType,
+                          onChanged: (v) => _setByUser(
+                            _Axis.subType,
+                            _draft.copyWith(subType: v),
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(height: ClosetimoSpacing.sm),
+                        const _FieldHint('아직 정하지 않았다면 미분류로 두어도 돼요.'),
+                      ],
+                      const SizedBox(height: ClosetimoSpacing.lg),
+                      _FieldLabel(
+                        label: '색상',
+                        note: _colorsFromPhoto
+                            ? '사진에서 골랐어요. 맞지 않으면 바꿔 주세요'
+                            : '최대 3개, 첫 색이 대표 색',
+                      ),
+                      ColorPicker(
+                        value: _draft.colors,
+                        onChanged: (v) => _setByUser(
+                          _Axis.colors,
+                          _draft.copyWith(colors: v),
+                        ),
+                      ),
+                      const SizedBox(height: ClosetimoSpacing.lg),
+                      const _FieldLabel(label: '계절', note: '선택'),
+                      SeasonPicker(
+                        value: _draft.seasons,
+                        suggested:
+                            ItemAttributes.subType(_draft.subType)?.seasons ??
+                            const {},
+                        onChanged: (v) => _setByUser(
+                          _Axis.seasons,
+                          _draft.copyWith(seasons: v),
+                        ),
+                      ),
+                      const SizedBox(height: ClosetimoSpacing.lg),
+                      const _FieldLabel(label: '용도', note: '선택'),
+                      PurposePicker(
+                        value: _draft.purposes,
+                        onChanged: (p) => setState(
+                          () => _draft = _draft.copyWith(purposes: p),
+                        ),
+                      ),
+                      const SizedBox(height: ClosetimoSpacing.lg),
+                      _OptionalSectionHeader(
+                        expanded: _optionalExpanded,
+                        onTap: () => setState(
+                          () => _optionalExpanded = !_optionalExpanded,
+                        ),
+                      ),
+                      AnimatedReveal(
+                        child: !_optionalExpanded
+                            ? null
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: ClosetimoSpacing.md),
+                                  const _FieldLabel(label: '브랜드'),
+                                  _FieldInput(
+                                    key: ValueKey('brand-$_formGeneration'),
+                                    label: '브랜드',
+                                    initial: _draft.brand,
+                                    hint: '예) ZARA',
+                                    onChanged: (v) => setState(
+                                      () => _draft = _draft.copyWith(brand: v),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  const _FieldLabel(label: '소재'),
+                                  SingleAttributePicker(
+                                    options: ItemAttributes.materials,
+                                    value: _draft.material,
+                                    onChanged: (v) => _setByUser(
+                                      _Axis.material,
+                                      _draft.copyWith(material: v),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  const _FieldLabel(label: '패턴'),
+                                  SingleAttributePicker(
+                                    options: ItemAttributes.patterns,
+                                    value: _draft.pattern,
+                                    onChanged: (v) => _setByUser(
+                                      _Axis.pattern,
+                                      _draft.copyWith(pattern: v),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  // #46 — 사용자 태그(선택). 이미 쓴 태그를 제안한다.
+                                  const _FieldLabel(
+                                    label: '태그',
+                                    note: '장소·상황 등 자유롭게',
+                                  ),
+                                  TagInput(
+                                    key: ValueKey('tags-$_formGeneration'),
+                                    value: _draft.tags,
+                                    suggestions: tagSuggestions,
+                                    onChanged: (t) => setState(
+                                      () => _draft = _draft.copyWith(tags: t),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  const _FieldLabel(label: '세탁 주기 설정'),
+                                  // #45 — 횟수 기반 관리 적용 여부. 끄면 주기 값은 보존한다.
+                                  _CareModeSwitch(
+                                    value:
+                                        _draft.careMode == CareMode.wearCycle,
+                                    onChanged: (on) => setState(
+                                      () => _draft = _draft.copyWith(
+                                        careMode: on
+                                            ? CareMode.wearCycle
+                                            : CareMode.manual,
+                                      ),
+                                    ),
+                                  ),
+                                  AnimatedReveal(
+                                    child: _draft.careMode != CareMode.wearCycle
+                                        ? null
+                                        : Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: ClosetimoSpacing.sm,
+                                            ),
+                                            child: WashCycleStepper(
+                                              value: _draft.washCycle,
+                                              onChanged: (v) => setState(
+                                                () => _draft = _draft.copyWith(
+                                                  washCycle: v,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.sm),
+                                  _FieldHint(
+                                    _draft.careMode == CareMode.wearCycle
+                                        ? "설정한 횟수만큼 착용하면 '세탁 필요'로 표시돼요."
+                                        : '횟수와 관계없이 필요할 때 세탁 바구니에 직접 담아요.',
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  const _FieldLabel(label: '세탁 방법'),
+                                  CareMethodPicker(
+                                    value: _draft.careMethod,
+                                    onChanged: (m) => setState(
+                                      () => _draft = _draft.copyWith(
+                                        careMethod: m,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.sm),
+                                  const _FieldHint(
+                                    '실제 세탁 조건은 옷의 케어 라벨을 따라 주세요. '
+                                    '모르면 미지정으로 두어도 돼요.',
+                                  ),
+                                  const SizedBox(height: ClosetimoSpacing.lg),
+                                  const _FieldLabel(label: '구매일'),
+                                  _DateField(
+                                    value: _draft.purchasedAt,
+                                    onTap: _pickPurchaseDate,
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  ClosetimoSpacing.lg,
+                  ClosetimoSpacing.md,
+                  ClosetimoSpacing.lg,
+                  ClosetimoSpacing.md,
+                ),
+                decoration: BoxDecoration(color: surfaces.containerLowest),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PrimaryButton(
+                      label: isActionBusy(_SaveAction.save)
+                          ? '저장 중…'
+                          : (_isEdit ? '수정 완료' : '등록하기'),
+                      trailing: const Icon(Icons.check_rounded),
+                      busy: isActionBusy(_SaveAction.save),
+                      onPressed: _canSubmit ? _save : null,
+                    ),
+                    // FR-001a — 여러 벌을 이어서 등록하는 보조 액션.
+                    if (!_isEdit)
+                      TextButton(
+                        onPressed: _canSubmit ? () => _save(next: true) : null,
+                        child: Text(
+                          isActionBusy(_SaveAction.saveAndNext)
+                              ? '저장 중…'
+                              : '저장하고 다음 옷 등록',
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

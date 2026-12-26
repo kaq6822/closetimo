@@ -51,7 +51,8 @@ features/
     선택 수·필터 조건 요약·모두 선택·선택 초기화·종료를 공통 표시한다.
   - `SelectionAction(label, icon, onPressed)` — 선택 0개면 바가 자동 비활성화한다.
 - 화면 배선(`wardrobe_screen.dart`): 목록 emit마다 `retainOnly`, 홈 카드 진입으로 필터가
-  바뀌면 `exit`, 시스템 뒤로 가기는 선택 모드에서 `exit`. 필터 요약은
+  바뀌면 `exit`, 시스템 뒤로 가기는 선택 모드에서 `exit`(셸 브랜치 루트의 `PopScope`는 go_router가 부르지
+  않으므로 `BackButtonListener`로 받는다). 바는 `selection_bar_host.dart`가 올리고 내린다. 필터 요약은
   `wardrobe/filter_summary.dart`의 `describeItemFilter(ItemFilter)`.
 - 타일(`GarmentTile`)은 선택 모드에서 탭=토글, 우상단에 선택 표시, 빠른 동작 메뉴 숨김.
 - 현재 액션: `바구니에 담기`(#43), `태그`(#46, `selection/bulk_tag_action.dart`의 `bulkTagAction` —

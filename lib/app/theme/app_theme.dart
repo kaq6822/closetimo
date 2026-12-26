@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'press_feedback.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -145,7 +146,9 @@ ThemeData buildClosetimoTheme() {
       space: 0,
       thickness: 0,
     ),
-    splashFactory: NoSplash.splashFactory,
+    // design.md §8 — 물결 대신 모양 전체를 옅게 덮는 누름 반응.
+    splashFactory: const PressFillFactory(),
+    splashColor: ClosetimoColors.pressed,
     highlightColor: Colors.transparent,
   );
 }

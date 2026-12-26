@@ -35,6 +35,7 @@ class ChipFilter extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+            splashColor: active ? ClosetimoColors.pressedOnPrimary : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: ClosetimoSpacing.md,

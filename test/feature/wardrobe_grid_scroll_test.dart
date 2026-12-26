@@ -167,10 +167,17 @@ void main() {
     await tester.pumpWidget(_harness(repo));
     repo._emit();
     await tester.pumpAndSettle();
-    final controller = tester
-        .widget<CustomScrollView>(find.byType(CustomScrollView))
-        .controller!;
-    controller.jumpTo(controller.position.maxScrollExtent);
+    final position = tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     final lastTile = find.ancestor(
       of: find.text('옷 29'),

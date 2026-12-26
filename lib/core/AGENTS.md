@@ -34,6 +34,18 @@ core/
   쓰기 액션은 `widgets/action_guard.dart`의 `ActionGuardMixin.runGuarded`(재진입 차단·진행 상태·실패 토스트)
   또는 `runWithFailureToast`로 감싼다. 진행 표시는 `PrimaryButton(busy:)`·"… 중…" 라벨을 쓴다.
 
+## 터치·모션 컨벤션 (design.md §8)
+
+- **누름 반응**은 테마(`PressFillFactory`)가 `InkWell`에 자동으로 준다. 사진·불투명 배경이 덮는 컨트롤은 잉크가
+  가려지므로 `widgets/press_overlay.dart`의 `PressOverlay`를 쓴다. `GestureDetector`로 버튼을 만들지 않는다.
+  primary 배경 위의 `InkWell`에는 `splashColor: ClosetimoColors.pressedOnPrimary`를 준다.
+- **시간·곡선**은 `ClosetimoMotion`만 쓰고, 자리 이동은 `utils/motion.dart`의 `reduceMotionOf`·`motionDuration`으로 동작 줄이기를 반영한다.
+- 조건부로 나타나 아래 내용을 미는 위젯은 `widgets/animated_reveal.dart`의 `AnimatedReveal`로 감싼다.
+- **토스트**는 루트 Overlay에 하나만 뜬다. 버튼이 있는 토스트는 루트에 새 라우트가 열리거나(`ActionToastDismisser`) 탭이 바뀌면(셸), 옷장 선택 바가 올라오면 닫힌다. 라우트 없이 하단에 컨트롤을 띄우는 화면은 `dismissActionToast`를 직접 부른다. 비동기 작업 중 호출한 위젯이 사라질 수 있으면 `showClosetimoToastOn`을 쓴다.
+- **시트**는 `showModalBottomSheet(useRootNavigator: true)`로 연다. 빼면 하단 탭이 덮이지 않아 시트를 둔 채 탭이 바뀐다.
+  메뉴도 같은 이유로 `DropdownButton` 대신 `PopupMenuButton(useRootNavigator: true)`를 쓴다.
+  시트 내용은 `SafeArea(top: false)`로 감싼다. `useSafeArea`는 아래쪽(내비게이션 바·홈 인디케이터)을 비워 주지 않는다.
+
 ## 접근성 컨벤션 (#49, spec FR-024a·SC-007a)
 
 - **최소 터치 영역 48×48dp**: 시각 크기가 48보다 작은 탭 컨트롤(아이콘 버튼, 체크 원, 칩, 스테퍼 ± 등)은

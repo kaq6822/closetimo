@@ -11,6 +11,7 @@ import '../../app/router.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/utils/clock.dart';
 import '../../core/widgets/action_guard.dart';
+import '../../core/widgets/animated_reveal.dart';
 import '../../core/widgets/async_state_view.dart';
 import '../../core/widgets/toast.dart';
 import '../../core/widgets/top_bar.dart';
@@ -22,6 +23,7 @@ import 'filter_summary.dart';
 import 'selection/bulk_tag_action.dart';
 import 'selection/item_selection.dart';
 import 'selection/selection_action_bar.dart';
+import 'selection/selection_bar_host.dart';
 import 'selection/wear_record_action.dart';
 import 'widgets/detail_filter_sheet.dart';
 import 'widgets/filter_result_bar.dart';
@@ -61,7 +63,43 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   /// 마지막 옷을 삭제하면 그리드가 사라져 화면 높이가 확 줄고, 스크롤이
   /// 되감기지 않으면 "내 옷장" 제목이 화면 위로 밀려난 빈 화면이 보인다.
   /// 옷장이 비면 최상단으로 되돌린다.
-  final ScrollController _scrollController = ScrollController();
+  /// 셸이 물려준 탭 스크롤을 써야 탭 다시 누르기·상태바 탭이 동작한다.
+  ScrollController? get _scrollController =>
+      PrimaryScrollController.maybeOf(context);
+
+  /// 길게 눌러 선택을 시작한 타일. 선택 바가 올라오는 동안 화면 안에 붙잡아 둔다.
+  BuildContext? _anchorTile;
+
+  void _keepAnchorVisible() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final tile = _anchorTile;
+      if (!mounted || tile == null || !tile.mounted) return;
+      Scrollable.ensureVisible(
+        tile,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  void _jumpToTop() {
+    final scroll = _scrollController;
+    if (scroll != null && scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  /// 선택 모드의 시스템 뒤로 가기. go_router는 셸 브랜치 루트의 PopScope를 부르지
+  /// 않아 앱이 닫히므로 여기서 먼저 받는다. 다른 탭이나 위에 뜬 화면·시트가 있으면
+  /// 넘긴다.
+  Future<bool> _onSystemBack() async {
+    if (!ref.read(wardrobeSelectionProvider).active) return false;
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    final shellContext = Navigator.of(context).context;
+    final covered =
+        !(ModalRoute.of(context)?.isCurrent ?? true) ||
+        !(ModalRoute.of(shellContext)?.isCurrent ?? true);
+    if (covered) return false;
+    ref.read(wardrobeSelectionProvider.notifier).exit();
+    return true;
+  }
 
   @override
   void didUpdateWidget(WardrobeScreen oldWidget) {
@@ -82,14 +120,13 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(wardrobeSelectionProvider.notifier).exit();
-        if (_scrollController.hasClients) _scrollController.jumpTo(0);
+        _jumpToTop();
       });
     }
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -101,9 +138,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   void _resetScrollIfEmpty(List<Item> items) {
     if (items.isNotEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      if (_scrollController.offset == 0) return;
-      _scrollController.jumpTo(0);
+      if (mounted) _jumpToTop();
     });
   }
 
@@ -207,13 +242,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     }
     return SliverPadding(
       // 마지막 타일이 하단 탭바와 겹치지 않도록 그리드 끝에 여백을 둔다.
-      // 선택 모드에서는 하단 액션 바(액션 2줄 가능)가 타일을 가리지 않도록 더 비운다.
-      padding: EdgeInsets.only(
+      padding: const EdgeInsets.only(
         left: ClosetimoSpacing.lg,
         right: ClosetimoSpacing.lg,
-        bottom: ref.watch(wardrobeSelectionProvider).active
-            ? ClosetimoSpacing.space76 + ClosetimoSpacing.space120
-            : ClosetimoSpacing.space76,
+        bottom: ClosetimoSpacing.space76,
       ),
       sliver: SliverGrid(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -223,7 +255,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           childAspectRatio: 0.66,
         ),
         delegate: SliverChildBuilderDelegate(
-          (ctx, i) => GarmentTile(item: items[i]),
+          (ctx, i) => GarmentTile(
+            item: items[i],
+            onSelectionStart: (tile) => _anchorTile = tile,
+          ),
           childCount: items.length,
         ),
       ),
@@ -240,135 +275,153 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       season: _seasonOnly ? currentSeason : null,
     );
     final selection = ref.watch(wardrobeSelectionProvider);
+    // 선택 바는 라우트 없이 올라오므로 토스트의 실행 취소가 바의 버튼을 가린다.
+    ref.listen(wardrobeSelectionProvider.select((s) => s.active), (_, active) {
+      if (active) dismissActionToast();
+    });
     // 선택 모드에서 시스템 뒤로 가기는 앱을 닫지 않고 선택만 끝낸다.
-    return PopScope(
-      canPop: !selection.active,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) ref.read(wardrobeSelectionProvider.notifier).exit();
-      },
-      child: Column(
-        children: [
-          TopBar(
-            rightSlot: TopBarPlusAction(
-              onTap: () {
-                FocusManager.instance.primaryFocus?.unfocus();
-                context.pushNamed(Routes.addItem);
-              },
+    // PopScope는 Android 예측형 뒤로 가기에 "앱이 처리한다"고 알리는 역할이고,
+    // 실제 처리는 BackButtonListener가 한다.
+    return BackButtonListener(
+      onBackButtonPressed: _onSystemBack,
+      child: PopScope(
+        canPop: !selection.active,
+        child: Column(
+          children: [
+            TopBar(
+              rightSlot: TopBarPlusAction(
+                onTap: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  context.pushNamed(Routes.addItem);
+                },
+              ),
             ),
-          ),
-          Expanded(
-            // 전체 화면을 하나의 스크롤 뷰로 두고 그리드는 sliver로 끼운다.
-            // 이전 구현은 `SingleChildScrollView` 안에
-            // `GridView.builder(shrinkWrap: true, NeverScrollableScrollPhysics)`
-            // 를 넣어, 스크롤 여부와 무관하게 100개 타일을 전부 한 번에
-            // 레이아웃·페인트했다(T080 측정에서 첫 프레임 build 20ms로 확인).
-            // sliver 그리드는 화면에 보이는 타일만 빌드한다.
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    ClosetimoSpacing.lg,
-                    ClosetimoSpacing.md,
-                    ClosetimoSpacing.lg,
-                    0,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      Text(
-                        '내 옷장',
-                        style: Theme.of(context).textTheme.displaySmall,
-                      ),
-                      // #21 — 헤더를 줄여 첫 줄 타일이 첫 화면에 보이게 한다.
-                      const SizedBox(height: ClosetimoSpacing.space4),
-                      const Text(
-                        '청결도와 착용 빈도에 따라 정리된 컬렉션입니다.',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 13,
-                          color: ClosetimoColors.muted,
-                          height: 1.4,
+            Expanded(
+              // 전체 화면을 하나의 스크롤 뷰로 두고 그리드는 sliver로 끼운다.
+              // 이전 구현은 `SingleChildScrollView` 안에
+              // `GridView.builder(shrinkWrap: true, NeverScrollableScrollPhysics)`
+              // 를 넣어, 스크롤 여부와 무관하게 100개 타일을 전부 한 번에
+              // 레이아웃·페인트했다(T080 측정에서 첫 프레임 build 20ms로 확인).
+              // sliver 그리드는 화면에 보이는 타일만 빌드한다.
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      ClosetimoSpacing.lg,
+                      ClosetimoSpacing.md,
+                      ClosetimoSpacing.lg,
+                      0,
+                    ),
+                    sliver: SliverList.list(
+                      children: [
+                        Text(
+                          '내 옷장',
+                          style: Theme.of(context).textTheme.displaySmall,
                         ),
-                      ),
-                      const SizedBox(height: ClosetimoSpacing.md),
-                      WardrobeFilterBar(
-                        searchController: _searchController,
-                        scope: _scope,
-                        readyToWear: _readyToWear,
-                        sort: _sort,
-                        onQueryChanged: (v) => setState(() => _query = v),
-                        onScopeChanged: _onScopeChanged,
-                        onReadyToWearChanged: (v) =>
-                            setState(() => _readyToWear = v),
-                        onSortChanged: (s) => setState(() => _sort = s),
-                        currentSeason: currentSeason,
-                        seasonOnly: _seasonOnly,
-                        onSeasonOnlyChanged: (v) =>
-                            setState(() => _seasonOnly = v),
-                        onOpenDetail: () => _openDetailFilter(filter),
-                        tagUsages:
-                            ref.watch(tagUsageProvider).valueOrNull ?? const [],
-                      ),
-                      const SizedBox(height: ClosetimoSpacing.md),
-                    ],
-                  ),
-                ),
-                StreamStateBuilder<List<Item>>(
-                  stream: () => repo.watchFiltered(filter: filter, sort: _sort),
-                  streamKey: (repo, filter, _sort),
-                  errorMessage: '옷장을 불러오지 못했어요',
-                  wrapState: (child) => SliverToBoxAdapter(child: child),
-                  builder: (ctx, items) {
-                    _resetScrollIfEmpty(items);
-                    _syncSelection(items);
-                    final results = _buildResults(filter, items);
-                    if (!filter.isActive) return results;
-                    // #46 — 조건이 걸려 있으면 결과 수와 초기화를 목록 위에 보인다.
-                    return SliverMainAxisGroup(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: FilterResultBar(
-                            count: items.length,
-                            onReset: _resetFilters,
+                        // #21 — 헤더를 줄여 첫 줄 타일이 첫 화면에 보이게 한다.
+                        const SizedBox(height: ClosetimoSpacing.space4),
+                        const Text(
+                          '청결도와 착용 빈도에 따라 정리된 컬렉션입니다.',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 13,
+                            color: ClosetimoColors.muted,
+                            height: 1.4,
                           ),
                         ),
-                        results,
+                        const SizedBox(height: ClosetimoSpacing.md),
+                        WardrobeFilterBar(
+                          searchController: _searchController,
+                          scope: _scope,
+                          readyToWear: _readyToWear,
+                          sort: _sort,
+                          onQueryChanged: (v) => setState(() => _query = v),
+                          onScopeChanged: _onScopeChanged,
+                          onReadyToWearChanged: (v) =>
+                              setState(() => _readyToWear = v),
+                          onSortChanged: (s) => setState(() => _sort = s),
+                          currentSeason: currentSeason,
+                          seasonOnly: _seasonOnly,
+                          onSeasonOnlyChanged: (v) =>
+                              setState(() => _seasonOnly = v),
+                          onOpenDetail: () => _openDetailFilter(filter),
+                          tagUsages:
+                              ref.watch(tagUsageProvider).valueOrNull ??
+                              const [],
+                        ),
+                        const SizedBox(height: ClosetimoSpacing.md),
                       ],
-                    );
-                  },
-                ),
-              ],
+                    ),
+                  ),
+                  StreamStateBuilder<List<Item>>(
+                    stream: () =>
+                        repo.watchFiltered(filter: filter, sort: _sort),
+                    streamKey: (repo, filter, _sort),
+                    errorMessage: '옷장을 불러오지 못했어요',
+                    wrapState: (child) => SliverToBoxAdapter(child: child),
+                    builder: (ctx, items) {
+                      _resetScrollIfEmpty(items);
+                      _syncSelection(items);
+                      final results = _buildResults(filter, items);
+                      // #46 — 조건이 걸려 있으면 결과 수와 초기화를 목록 위에 보인다.
+                      return SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: AnimatedReveal(
+                              child: filter.isActive
+                                  ? FilterResultBar(
+                                      count: items.length,
+                                      onReset: _resetFilters,
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          results,
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (selection.active)
-            SelectionActionBar(
-              count: selection.count,
-              filterSummary: describeItemFilter(filter),
-              onSelectAll: () => ref
-                  .read(wardrobeSelectionProvider.notifier)
-                  .selectAll(_visibleItems.map((i) => i.id)),
-              onClear: () =>
-                  ref.read(wardrobeSelectionProvider.notifier).clear(),
-              onExit: () => ref.read(wardrobeSelectionProvider.notifier).exit(),
-              actions: [
-                SelectionAction(
-                  label: '바구니에 담기',
-                  icon: Icons.local_laundry_service_outlined,
-                  onPressed: () => _addSelectedToLaundry(selection.ids),
-                ),
-                wearRecordSelectionAction(context, ref, selection.ids),
-                // #46 — 여러 옷에 태그 일괄 붙이기·떼기.
-                bulkTagAction(
-                  context,
-                  ref,
-                  selected: () => [
-                    for (final i in _visibleItems)
-                      if (ref.read(wardrobeSelectionProvider).contains(i.id)) i,
-                  ],
-                ),
-              ],
+            SelectionBarHost(
+              onEntering: _keepAnchorVisible,
+              bar: !selection.active
+                  ? null
+                  : SelectionActionBar(
+                      count: selection.count,
+                      filterSummary: describeItemFilter(filter),
+                      onSelectAll: () => ref
+                          .read(wardrobeSelectionProvider.notifier)
+                          .selectAll(_visibleItems.map((i) => i.id)),
+                      onClear: () =>
+                          ref.read(wardrobeSelectionProvider.notifier).clear(),
+                      onExit: () =>
+                          ref.read(wardrobeSelectionProvider.notifier).exit(),
+                      actions: [
+                        SelectionAction(
+                          label: '바구니에 담기',
+                          icon: Icons.local_laundry_service_outlined,
+                          onPressed: () => _addSelectedToLaundry(selection.ids),
+                        ),
+                        wearRecordSelectionAction(context, ref, selection.ids),
+                        // #46 — 여러 옷에 태그 일괄 붙이기·떼기.
+                        bulkTagAction(
+                          context,
+                          ref,
+                          selected: () => [
+                            for (final i in _visibleItems)
+                              if (ref
+                                  .read(wardrobeSelectionProvider)
+                                  .contains(i.id))
+                                i,
+                          ],
+                        ),
+                      ],
+                    ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

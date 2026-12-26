@@ -43,6 +43,7 @@ class PrimaryButton extends StatelessWidget {
         child: InkWell(
           onTap: busy ? null : onPressed,
           customBorder: const StadiumBorder(),
+          splashColor: ClosetimoColors.pressedOnPrimary,
           child: Container(
             constraints: const BoxConstraints(
               minHeight: ClosetimoSpacing.space56,

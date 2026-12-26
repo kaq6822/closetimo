@@ -65,6 +65,8 @@ class WearRecordSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet<WearRecordResult>(
       context: context,
+      // 탭 화면에서 열어도 하단 탭까지 덮는다.
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => WearRecordSheet(today: today, count: count),
@@ -110,6 +112,8 @@ class _WearRecordSheetState extends State<WearRecordSheet> {
       hint: '예: 오피스 미팅, 약간 더웠음',
       confirmLabel: multi ? '${widget.count}벌 기록' : '기록',
       confirmIcon: Icons.check_rounded,
+      // 메모는 선택 입력이라 키보드를 먼저 띄우지 않는다.
+      autofocus: false,
       header: Semantics(
         container: true,
         label: '착용 날짜',

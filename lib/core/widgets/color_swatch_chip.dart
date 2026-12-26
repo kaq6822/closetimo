@@ -39,6 +39,7 @@ class ColorSwatchChip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
+            splashColor: selected ? ClosetimoColors.pressedOnPrimary : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: ClosetimoSpacing.space10,

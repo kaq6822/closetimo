@@ -63,76 +63,82 @@ class BottomNav extends StatelessWidget {
           borderRadius: BorderRadius.circular(ClosetimoRadius.full),
           boxShadow: ClosetimoElevation.cardShadow,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: BottomNavTab.values.map((t) {
-            final active = t == current;
-            final color = active
-                ? ClosetimoColors.primary
-                : ClosetimoColors.muted;
-            // #49(UI-15) — 선택 상태를 색·굵기 외에 아이콘 뒤 알약 배경으로도
-            // 드러내고, 시맨틱 selected로 TalkBack에 "선택됨"을 전달한다.
-            return Semantics(
-              container: true,
-              button: true,
-              selected: active,
-              label: t.label,
-              excludeSemantics: true,
-              onTap: () => onTap(t),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(ClosetimoRadius.full),
-                onTap: () => onTap(t),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: ClosetimoSize.minTouchTarget,
-                    minHeight: ClosetimoSize.minTouchTarget,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ClosetimoSpacing.space10,
-                      vertical: ClosetimoSpacing.space4,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedContainer(
-                          key: ValueKey('bottomNavIndicator-${t.name}'),
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: ClosetimoSpacing.space12,
-                            vertical: ClosetimoSpacing.space2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? ClosetimoColors.primarySoft
-                                : ClosetimoColors.primarySoft.withValues(
-                                    alpha: 0,
-                                  ),
-                            borderRadius: BorderRadius.circular(
-                              ClosetimoRadius.full,
+        // 잉크가 불투명한 배경에 가려지지 않도록 배경 위에 Material을 둔다.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Row(
+            children: BottomNavTab.values.map((t) {
+              final active = t == current;
+              final color = active
+                  ? ClosetimoColors.primary
+                  : ClosetimoColors.muted;
+              // #49(UI-15) — 선택 상태를 색·굵기 외에 아이콘 뒤 알약 배경으로도
+              // 드러내고, 시맨틱 selected로 TalkBack에 "선택됨"을 전달한다.
+              // 탭 사이에 반응 없는 틈이 없도록 폭을 나눠 갖는다.
+              return Expanded(
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  selected: active,
+                  label: t.label,
+                  excludeSemantics: true,
+                  onTap: () => onTap(t),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(ClosetimoRadius.full),
+                    onTap: () => onTap(t),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: ClosetimoSize.minTouchTarget,
+                        minHeight: ClosetimoSize.minTouchTarget,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ClosetimoSpacing.space10,
+                          vertical: ClosetimoSpacing.space4,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedContainer(
+                              key: ValueKey('bottomNavIndicator-${t.name}'),
+                              duration: ClosetimoMotion.fast,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: ClosetimoSpacing.space12,
+                                vertical: ClosetimoSpacing.space2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? ClosetimoColors.primarySoft
+                                    : ClosetimoColors.primarySoft.withValues(
+                                        alpha: 0,
+                                      ),
+                                borderRadius: BorderRadius.circular(
+                                  ClosetimoRadius.full,
+                                ),
+                              ),
+                              child: Icon(t.icon, size: 22, color: color),
                             ),
-                          ),
-                          child: Icon(t.icon, size: 22, color: color),
+                            const SizedBox(height: ClosetimoSpacing.space2),
+                            Text(
+                              t.label,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 10,
+                                fontWeight: active
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: color,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: ClosetimoSpacing.space2),
-                        Text(
-                          t.label,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 10,
-                            fontWeight: active
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: color,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
       ),
     );

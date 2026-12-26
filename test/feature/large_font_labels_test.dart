@@ -6,8 +6,12 @@ import 'package:closetimo/core/persistence/image_store.dart';
 import 'package:closetimo/core/widgets/chip_filter.dart';
 import 'package:closetimo/core/widgets/status_label.dart';
 import 'package:closetimo/data/models/item.dart';
+import 'package:closetimo/data/models/item_filter.dart';
+import 'package:closetimo/data/repositories/item_repository.dart';
 import 'package:closetimo/features/add_item/widgets/care_method_picker.dart';
+import 'package:closetimo/features/wardrobe/selection/selection_action_bar.dart';
 import 'package:closetimo/features/wardrobe/widgets/garment_tile.dart';
+import 'package:closetimo/features/wardrobe/widgets/wardrobe_filter_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,6 +103,87 @@ void main() {
     );
     expect(_lineCount(tester, '착용 횟수'), 1);
     expect(_lineCount(tester, '마지막 세탁'), 1);
+  });
+
+  testWidgets('선택 바는 320dp·큰 글꼴에서도 넘치지 않고 액션이 한 줄이다', (tester) async {
+    await _pumpLarge(
+      tester,
+      const Align(
+        alignment: Alignment.bottomCenter,
+        child: SelectionActionBar(
+          count: 12,
+          filterSummary: '상의 · 입을 수 있음',
+          onSelectAll: _noop,
+          onClear: _noop,
+          onExit: _noop,
+          actions: [
+            SelectionAction(
+              label: '바구니에 담기',
+              icon: Icons.local_laundry_service_outlined,
+              onPressed: _noop,
+            ),
+            SelectionAction(
+              label: '착용 기록',
+              icon: Icons.checkroom_rounded,
+              onPressed: _noop,
+            ),
+            SelectionAction(
+              label: '태그',
+              icon: Icons.sell_outlined,
+              onPressed: _noop,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // 버튼을 축소하면 터치 영역도 함께 줄어든다(FR-024a).
+    for (final label in ['모두 선택', '선택 초기화']) {
+      final button = tester.getRect(find.widgetWithText(TextButton, label));
+      expect(button.height, greaterThanOrEqualTo(48), reason: label);
+      expect(button.right, lessThanOrEqualTo(320), reason: label);
+    }
+    expect(
+      tester.getCenter(find.text('바구니에 담기')).dy,
+      closeTo(tester.getCenter(find.text('태그')).dy, 1),
+    );
+  });
+
+  testWidgets('옷장 정렬 버튼은 320dp·큰 글꼴에서도 찌그러지지 않고 눌린다', (tester) async {
+    final search = TextEditingController();
+    addTearDown(search.dispose);
+    WardrobeSort? picked;
+    await _pumpLarge(
+      tester,
+      Padding(
+        padding: const EdgeInsets.all(24),
+        child: WardrobeFilterBar(
+          searchController: search,
+          scope: const ItemFilter(),
+          readyToWear: false,
+          sort: WardrobeSort.statusCleanFirst,
+          onQueryChanged: (_) {},
+          onScopeChanged: (_) {},
+          onReadyToWearChanged: (_) {},
+          onSortChanged: (s) => picked = s,
+          currentSeason: Season.winter,
+          seasonOnly: false,
+          onSeasonOnlyChanged: (_) {},
+          onOpenDetail: _noop,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final label = find.text('상태순');
+    // 세 글자(13 × 배율 2)가 줄임표 없이 들어갈 폭.
+    expect(tester.getSize(label).width, greaterThan(60));
+    await tester.ensureVisible(label);
+    await tester.pumpAndSettle();
+    await tester.tap(label);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('정렬: 최근 착용순'));
+    await tester.pumpAndSettle();
+    expect(picked, WardrobeSort.recentlyWorn);
   });
 }
 

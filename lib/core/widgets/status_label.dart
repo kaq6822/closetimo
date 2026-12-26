@@ -16,7 +16,10 @@ class StatusLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
     final isClean = variant == StatusLabelVariant.clean;
-    final bg = isClean ? surfaces.tertiarySoft : surfaces.containerHighest;
+    // 사진 위에서도 읽히도록 반투명 토큰을 흰 표면에 섞어 불투명하게 쓴다.
+    final bg = isClean
+        ? Color.alphaBlend(surfaces.tertiarySoft, surfaces.containerLowest)
+        : surfaces.containerHighest;
     final fg = isClean ? ClosetimoColors.tertiary : ClosetimoColors.inkSoft;
     final icon = isClean ? Icons.check_rounded : Icons.opacity_rounded;
     final text = isClean ? '깨끗함' : '세탁 필요';

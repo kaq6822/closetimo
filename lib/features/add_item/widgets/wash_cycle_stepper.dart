@@ -109,6 +109,9 @@ class _RoundButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
+            splashColor: background == ClosetimoColors.primary
+                ? ClosetimoColors.pressedOnPrimary
+                : null,
             child: SizedBox(
               width: ClosetimoSpacing.space34,
               height: ClosetimoSpacing.space34,
