@@ -1,0 +1,154 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>옷장이모 소개 영상</title>
+<!-- 소개 영상 한 프레임을 그린다. render.mjs가 seek(초)를 불러 한 장씩 저장한다.
+     박자는 120BPM(0.5초)이고, 앱 화면의 누르는 순간을 박자에 맞춘다. -->
+<style>
+@font-face{font-family:P;src:url("../../../assets/fonts/Pretendard/Pretendard-Bold.otf");font-weight:700}
+@font-face{font-family:P;src:url("../../../assets/fonts/Pretendard/Pretendard-Medium.otf");font-weight:500}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:P;font-weight:700;color:#2E342D;background:#CAE9E2;-webkit-font-smoothing:antialiased}
+.a{position:absolute;left:0;top:0;will-change:transform}
+.bg{position:absolute;inset:0}
+.g{position:absolute;left:0;top:0;filter:drop-shadow(0 22px 26px rgba(20,34,30,.26))}
+.line{display:block;overflow:hidden;white-space:pre;padding:.04em .06em .1em;margin:-.04em -.06em -.02em}
+.line span{display:inline-block}
+.title{position:absolute;font-size:112px;line-height:1.2;letter-spacing:-.03em}
+#phone{width:468px;height:1008px;border-radius:62px;background:#1d221f;padding:10px;box-shadow:0 50px 90px rgba(15,28,24,.38)}
+#phone canvas{display:block;width:448px;height:988px;border-radius:52px;background:#FAFAF5}
+.tap{position:absolute;border-radius:50%;width:120px;height:120px;margin:-60px 0 0 -60px}
+.badge{background:#47645E;color:#fff;border-radius:60px;font-size:46px;padding:12px 30px;white-space:nowrap;box-shadow:0 12px 26px rgba(20,34,30,.3)}
+.card{background:#fff;border-radius:44px;box-shadow:0 26px 56px rgba(20,34,30,.18)}
+.card img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;max-height:82%}
+.bar{height:16px;border-radius:8px;background:#E3E7DD;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:#576342}
+.bub{border-radius:50%;border:4px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(202,233,226,.18) 45%,rgba(255,255,255,.08))}
+</style><body><script>
+const G='../garments/', B='../../../assets/images/brand/';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(t,a,d)=>clamp((t-a)/d);
+const out=p=>1-Math.pow(1-p,4), inn=p=>p*p*p, io=p=>p<.5?8*p**4:1-Math.pow(-2*p+2,4)/2;
+const spring=x=>x<=0?0:1-Math.exp(-7*x)*Math.cos(11*x);   // 살짝 넘쳤다 돌아오는 튕김
+const rnd=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+const el=(cls,html='',parent=document.body,tag='div')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;parent.append(e);return e};
+const pose=(e,x,y,s=1,r=0,o=1)=>{e.style.display=o<=.003||s<=.003?'none':'';e.style.opacity=o;e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${s})`};
+const updates=[]; const on=f=>updates.push(f);
+
+// 배경: 원이 퍼지며 다음 색으로 넘어간다. 얇은 띠가 먼저 지나간다.
+function wipe(at,color,x,y,lead){
+  const a=el('bg'),b=el('bg');a.style.background=lead;b.style.background=color;
+  on(t=>{for(const[e,d]of[[a,0],[b,.09]]){const r=2300*io(seg(t,at+d,.75));e.style.clipPath=`circle(${r}px at ${x}px ${y}px)`;e.style.display=r?'':'none'}});
+}
+// 제목: 글자가 줄 아래에서 차례로 올라오고, 나갈 때는 위로 빠진다.
+function title(lines,x,y,a,b,{size=112,color='#2E342D',step=.03,center=false,accent=-1,accentColor}={}){
+  const box=el('title');box.style.cssText+=`left:${x}px;top:${y}px;font-size:${size}px;color:${color};`+(center?'transform:translateX(-50%);text-align:center;':'');
+  let n=0;const chars=[];
+  lines.forEach((l,k)=>{const at=Array.isArray(l)?l[1]:null,txt=Array.isArray(l)?l[0]:l;const row=el('line','',box,'span');let j=0;
+    if(k===accent)row.style.color=accentColor;
+    for(const c of txt){const s=el('',c===' '?'&nbsp;':c,row,'span');chars.push([s,at!=null?at+j++*step:a+n++*step])}});
+  on(t=>{box.style.display=t<a-.1||t>b+.5?'none':'';const q=inn(seg(t,b,.32));
+    for(const[s,st]of chars){const p=out(seg(t,st,.55));s.style.transform=`translateY(${(1-p)*115-q*120}%) rotate(${(1-p)*9}deg)`}});
+}
+const garment=(name,w,parent)=>{const e=el('g','',parent,'img');e.src=G+name+'.png';e.style.width=w+'px';return e};
+
+/* 1. 도입 0~4초 */
+const hook=[['green-cardigan',430,250,250,-12],['navy-blazer',400,1690,270,10],['oxford-shirt',380,225,850,9],['indigo-jeans',225,1700,830,-9],
+  ['cable-knit',380,900,85,5],['beige-coat',285,640,1010,-7],['stripe-tee',370,1290,960,8],['denim-jacket',340,1310,110,-6]];
+hook.forEach(([n,w,x,y,r],i)=>{const e=garment(n,w);const at=i*.25;
+  on(t=>{const p=spring(t-at),q=inn(seg(t,3.2+i*.03,.62));const dx=(x-960),dy=(y-540);
+    const a=q*2.4,k=1-q;const fx=dx*Math.cos(a)-dy*Math.sin(a),fy=dx*Math.sin(a)+dy*Math.cos(a);
+    pose(e,960+fx*k,540+fy*k+Math.sin(t*1.7+i)*9,p*(1-q*.95),r+(1-p)*40+Math.sin(t*1.3+i*2)*2.5+q*160,t<at||q>=1?0:1)})});
+title([['이 옷,',.5],['몇 번 입었더라?',1.0]],960,350,.5,3.15,{size:168,center:true,step:.05,accent:1,accentColor:'#47645E'});
+
+/* 2. 로고 4~6초 */
+wipe(3.72,'#47645E',960,540,'#8FB8AE');
+{const m=el('a',`<svg width="460" height="460" viewBox="150 180 954 780" style="overflow:visible"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><g fill="none" stroke="#fff" stroke-width="124" stroke-linecap="round">
+<path pathLength="1" d="M524 385C540 322 590 302 631 302C690 302 732 350 732 401C732 470 690 490 650 505C630 515 632 540 632 580"/>
+<path pathLength="1" d="M632 575L270 735Q235 770 278 782"/><path pathLength="1" d="M632 575L985 735Q1020 770 977 782"/><path pathLength="1" d="M376 786Q627 915 878 786"/></g></mask>
+<image href="${B}closetimo-brand-symbol.png" width="1254" height="1254" mask="url(#m)" style="filter:brightness(0) invert(1)"/></svg>`);
+ const ps=[...m.querySelectorAll('path')];
+ on(t=>{[[4.02,.42],[4.32,.3],[4.32,.3],[4.55,.3]].forEach(([a,d],i)=>{const p=io(seg(t,a,d));ps[i].style.strokeDasharray='1 2';ps[i].style.strokeDashoffset=1-p;ps[i].style.opacity=p>0?1:0});
+  const q=inn(seg(t,5.72,.4));const k=seg(t,4.5,1.2);pose(m,960,430-q*900,1,Math.sin(k*Math.PI*3)*7*(1-k),t<4||t>6.2?0:1)})}
+title(['옷장이모'],960,660,4.6,5.72,{size:150,color:'#fff',center:true,step:.07});
+wipe(5.78,'#ECEFE7',1390,1080,'#CAE9E2');
+
+/* 4. 옷장 장면의 카드 줄: 휴대폰 뒤로 흘러간다 */
+wipe(11.0,'#CAE9E2',1360,900,'#fff');
+const row=['green-cardigan','navy-blazer','oxford-shirt','denim-jacket','black-dress','stripe-tee','khaki-chinos','cable-knit','canvas-tote','gray-hoodie','beige-coat','white-sneakers'];
+row.forEach((n,i)=>{const c=el('a card',`<img src="${G+n}.png">`);c.style.width='300px';c.style.height='370px';
+  on(t=>{const p=spring(t-11.45-Math.min(i,5)*.09),q=inn(seg(t,15.6,.45));
+    const s=(t-11.4)*70+io(seg(t,12.5,1.3))*1250-io(seg(t,14.4,1.1))*620;
+    pose(c,960+i*336-s,790+(1-p)*420+q*700,1,(1-p)*14+Math.sin(t*1.5+i)*1.2,t<11.45||q>=1?0:1)})});
+
+/* 5. 착용 기록 장면 배경 */
+wipe(16.0,'#DDE8C6',390,560,'#fff');
+/* 6. 세탁 장면 배경 */
+wipe(21.0,'#47645E',1440,930,'#8FB8AE');
+
+/* 앱 화면: 녹화를 박자에 맞게 늘이고 줄인다 */
+const REMAP=[[5.9,.7],[7.5,1.84],[8,2.64],[9,4.04],[10.9,6.4],[11,6.6],[12.5,8.1],[13.8,9.45],[14.4,10.3],[15.5,11.3],[15.9,11.95],[16,12.08],[17.5,13.6],[18.6,14.75],[20.4,16.3],[20.95,17.2],[21,17.36],[22.5,18.92],[23.5,20.3],[26.6,22.6]];
+const key=(ks,t)=>{if(t<=ks[0][0])return ks[0].slice(1);for(let i=1;i<ks.length;i++)if(t<ks[i][0]){const p=(t-ks[i-1][0])/(ks[i][0]-ks[i-1][0]);return ks[i-1].slice(1).map((v,j)=>lerp(v,ks[i][j+1],p))}return ks.at(-1).slice(1)};
+const srcTime=t=>key(REMAP,t)[0];
+//        시각  x    y    배율  회전Y 회전Z
+const CAM=[[5.9,1400,1750,.9,-50,14],[6.8,1390,560,1,-14,2],[7.0,1390,560,1,-14,2],[7.45,1390,690,1.22,-7,1],[9.3,1390,690,1.22,-7,1],[10.1,1390,560,1,-14,2],[10.95,1390,560,1,-14,2],
+ [11.8,470,550,1,15,-2],[15.95,470,550,1,15,-2],[16.8,1450,550,1,-15,2],[20.95,1450,550,1,-15,2],[21.8,470,550,1,15,-2],[25.6,470,550,1,15,-2],[26.3,470,1800,.9,40,-14]];
+const cam=t=>{let i=CAM.findIndex(k=>t<k[0]);if(i===0)i=1;if(i<0)return CAM.at(-1).slice(1);const a=CAM[i-1],b=CAM[i],p=io(seg(t,a[0],b[0]-a[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],i===1?out(seg(t,a[0],b[0]-a[0])):p))};
+
+/* 3. 고른 옷이 화면 밖으로 나온다 */
+const flyers=[['indigo-jeans',235,350,770,-7,7.5,1255,470],['beige-coat',285,730,770,6,8.0,1365,470]].map(a=>[garment(a[0],a[1]),el('a badge','+1'),...a.slice(2)]);
+/* 5. 니트와 착용 횟수 */
+const knit=garment('cable-knit',560);
+const wear=el('a card','<div style="font-weight:500;font-size:34px;color:#5B6159">세탁 후 착용 횟수</div><div style="font-size:116px;line-height:1.25;letter-spacing:-.03em;height:145px;overflow:hidden;position:relative"><b style="position:absolute;left:0"></b><b style="position:absolute;left:0"></b><span style="position:absolute;left:78px;color:#8A9087;font-size:64px;top:46px;letter-spacing:0">/ 4회</span></div><div class="bar" style="margin-top:22px"><i></i></div>');
+wear.style.cssText+='width:400px;padding:38px 44px 46px';
+/* 6. 빨 옷 세 벌 */
+const wash=[['oxford-shirt',290,1010,'2/2'],['white-tee',290,1345,'1/1'],['gray-hoodie',235,1670,'3/3']].map(([n,w,x,c],i)=>[garment(n,w),el('a',`<div style="display:flex;justify-content:center;font-size:40px;color:#fff;margin-bottom:14px;height:50px"></div><div class="bar" style="width:230px;background:rgba(255,255,255,.25)"><i style="background:#CAE9E2"></i></div>`),x,c,i]);
+wash.forEach(w=>w[1].style.zIndex=2);
+const bubs=[...Array(46)].map((_,i)=>{const b=el('a bub');const s=26+rnd(i)*95;b.style.width=b.style.height=s+'px';if(i%2)document.body.insertBefore(b,wash[0][0]);return b});
+
+on(t=>{
+  flyers.forEach(([e,b,x,y,r,at,sx,sy],i)=>{const p=out(seg(t,at+.05,.75)),q=inn(seg(t,10.75+i*.06,.4));const arc=Math.sin(p*Math.PI)*-150;
+    pose(e,lerp(sx,x,p)-q*900,lerp(sy,y,p)+arc+Math.sin(t*2+i)*8,lerp(.18,1,p)*(1+.09*Math.sin(Math.PI*seg(t,9.0+i*.12,.3))),r+(1-p)*50,t<at||q>=1?0:1);
+    const s=spring(t-9.05-i*.12);pose(b,x+120-q*900,y-210-out(seg(t,9.05+i*.12,.6))*24,s,-4+i*8,t<9.05||q>=1?0:1)});
+  {const p=out(seg(t,16.1,.85)),q=inn(seg(t,20.7,.42));pose(knit,lerp(470,400,p)-q*1000,lerp(560,755,p)-Math.sin(p*Math.PI)*120+Math.sin(t*1.8)*9,lerp(.36,1,p),lerp(-18,-5,p)+Math.sin(t*1.2)*1.6-q*20,t<16.1||q>=1?0:1);
+   const s=spring(t-17.0);pose(wear,905-q*1500,770+Math.sin(t*1.8+1)*6,s*(1+.05*Math.sin(Math.PI*seg(t,17.5,.25))+.05*Math.sin(Math.PI*seg(t,18.5,.25))),(1-s)*12+2,t<17||q>=1?0:1);
+   const n=t<17.5?0:t<18.5?1:2,st=[17,17.5,18.5][n],f=out(seg(t,st,.3)),bs=wear.querySelectorAll('b');
+   bs[0].textContent=n;bs[1].textContent=n?n-1:'';bs[0].style.transform=`translateY(${n?(1-f)*100:0}%)`;bs[1].style.transform=`translateY(${-f*100}%)`;
+   wear.querySelector('i').style.width=(n?(n-1+f)*25:0)+'%'}
+  wash.forEach(([e,l,x,c,i])=>{const at=21.5+i*.25,p=spring(t-at),q=inn(seg(t,25.6+i*.05,.4)),d=23.5+i*.12;const done=seg(t,d,.55),spin=t>d?Math.sin(seg(t,d,.9)*Math.PI*4)*13*(1-seg(t,d,.9)):0;
+    pose(e,x,730+(1-p)*500-q*1000-Math.sin(seg(t,d,.6)*Math.PI)*60+Math.sin(t*1.8+i)*7,1,[-5,3,-3][i]+spin+(1-p)*25,t<at||q>=1?0:1);
+    pose(l,x,970+(1-p)*200-q*1200,1,0,t<at?0:clamp((t-at)*4));
+    const lab=l.firstElementChild,ok=t>d+.3;lab.textContent=ok?'세탁 완료':'착용 '+c;lab.style.transform=`scale(${ok?lerp(.6,1,spring(t-d-.3)):1})`;
+    l.querySelector('i').style.width=(1-io(done))*out(seg(t,at+.2,.6))*100+'%'});
+  bubs.forEach((b,i)=>{const at=23.45+rnd(i+50)*1.1,k=(t-at)/(1.5+rnd(i+90)*1.1);const x=860+rnd(i+7)*1000;
+    pose(b,x+Math.sin(t*3+i)*26,1140-k*(380+rnd(i+30)*250),k>0?Math.min(1,k*6):0,0,k<=0||k>=1?0:clamp((1-k)*5))});
+});
+title(['입은 옷을 골라','한 번에 기록'],130,130,6.5,10.7,{accent:1,accentColor:'#47645E'});
+title(['가진 옷을','한눈에'],880,180,11.5,15.6,{size:128,accent:1,accentColor:'#47645E'});
+title(['옷마다 쌓이는','착용 기록'],130,130,16.5,20.65,{accent:1,accentColor:'#576342'});
+title(['빨 때가 된 옷만','모아서 한 번에'],880,160,21.5,25.55,{color:'#fff',accent:1,accentColor:'#CAE9E2'});
+
+const rig=el('a');rig.style.cssText+='width:0;height:0;perspective:2200px';
+const phone=el('a','<canvas width="896" height="1976"></canvas>',rig);phone.id='phone';const cv=phone.firstChild,cx=cv.getContext('2d');cx.imageSmoothingQuality='high';
+// 누른 자리의 물결. 좌표는 녹화 원본(1080×2400) 기준이다.
+const CROP=78;
+const TAPS=[[7.5,203,820],[8,437,820],[9,380,1102],[11,412,2150],[16,250,1166],[21,661,2150],[22.5,916,830],[23.5,540,626]].map(([at,x,y])=>{const a=el('tap','',phone),b=el('tap','',phone);
+  for(const e of[a,b]){e.style.left=10+x/1080*448+'px';e.style.top=10+(y-CROP)/1080*448+'px'}a.style.background='rgba(71,100,94,.38)';b.style.border='5px solid rgba(71,100,94,.8)';return[at,a,b]});
+on(t=>{const[x,y,s,ry,rz]=cam(t);const vis=t>5.9&&t<26.3;rig.style.display=vis?'':'none';
+  rig.style.transform=`translate(${x}px,${y+Math.sin(t*1.6)*7}px)`;phone.style.transform=`translate(-50%,-50%) scale(${s}) rotateY(${ry+Math.sin(t*.9)*2}deg) rotateZ(${rz}deg)`;
+  for(const[at,a,b]of TAPS){const p=seg(t,at-.12,.12),q=seg(t,at,.5);a.style.transform=`scale(${lerp(.9,.42,p)})`;a.style.opacity=t<at-.12?0:p*(1-q);b.style.transform=`scale(${.3+out(q)*1.1})`;b.style.opacity=t<at?0:1-q}});
+
+/* 7. 마무리 26~31초 */
+wipe(25.85,'#CAE9E2',470,1080,'#ECEFE7');
+const ring=[['green-cardigan',400,230,240,-12],['oxford-shirt',380,1700,260,11],['cable-knit',400,250,840,8],['navy-blazer',370,1670,830,-8],['beige-coat',260,600,170,6],['stripe-tee',330,1310,120,-7],['indigo-jeans',215,640,1040,-8],['denim-jacket',340,1280,1000,7]];
+ring.forEach(([n,w,x,y,r],i)=>{const e=garment(n,w);on(t=>{const p=spring((t-26.35-i*.07)*.8),z=1+seg(t,26.4,4.6)*.05;const dx=(x-960)*z,dy=(y-540)*z;pose(e,960+dx*(2.1-1.1*p),540+dy*(2.1-1.1*p)+Math.sin(t*1.7+i)*9,1,r+(1-p)*60+Math.sin(t*1.2+i*2)*2.5,t<26.35?0:1)})});
+</script><script>
+{const ic=el('a','',document.body,'img');ic.src=B+'closetimo-app-icon-1024.png';ic.style.cssText+='width:210px;border-radius:48px;box-shadow:0 26px 50px rgba(20,34,30,.3)';
+ on(t=>{const s=spring(t-26.5);pose(ic,960,350,s*(1+.04*Math.sin(Math.PI*seg(t,28,.3))),(1-s)*-30,t<26.5?0:1)})}
+title(['옷장이모'],960,480,26.8,99,{size:150,center:true,step:.06,color:'#47645E'});
+title(['몇 번 입었는지, 언제 빨지 기억해요'],960,690,27.5,99,{size:54,center:true,step:.02});
+
+let frames=[];
+window.load=async(n,dir)=>{frames=[...Array(n)].map((_,i)=>{const m=new Image();m.src=`${dir}/${String(i+1).padStart(4,'0')}.jpg`;return m});
+  await document.fonts.load('700 20px P','옷');await document.fonts.load('500 20px P','옷');await document.fonts.ready;
+  await Promise.all([...document.images].map(m=>m.decode()));return true};
+window.seek=async t=>{const f=frames[clamp(Math.round(srcTime(t)*30),0,frames.length-1)];
+  if(f&&t>5.8&&t<26.4){await f.decode();cx.drawImage(f,0,0,cv.width,cv.height)}
+  for(const u of updates)u(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
+</script></body></html>
