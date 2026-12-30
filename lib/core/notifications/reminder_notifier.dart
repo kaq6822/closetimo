@@ -45,6 +45,15 @@ class ReminderChannel {
 
   final String name;
   final String description;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReminderChannel &&
+      other.name == name &&
+      other.description == description;
+
+  @override
+  int get hashCode => Object.hash(name, description);
 }
 
 abstract interface class ReminderNotifier {
@@ -79,11 +88,44 @@ class LocalReminderNotifier implements ReminderNotifier {
 
   final FlutterLocalNotificationsPlugin _plugin;
 
-  // 채널 id는 바꾸지 않는다. 이름·설명은 같은 id로 다시 예약할 때 갱신된다.
+  /// 채널 id. 사용자의 OS 알림 설정이 여기에 묶이므로 바꾸지 않는다.
+  static const _channelId = 'reminders';
+
+  /// 마지막으로 OS에 반영한 채널 이름·설명.
+  ReminderChannel? _syncedChannel;
+
+  /// 이미 만든 채널의 이름·설명을 앱 언어로 맞춘다(FR-705). 플러그인은 알림을 띄울 때 없는
+  /// 채널만 만들고 있는 채널은 고치지 않는다. 알림을 쓴 적이 없으면 채널을 만들지 않는다.
+  Future<void> _syncChannel(
+    ReminderChannel channel, {
+    required bool use,
+  }) async {
+    final android = _android;
+    if (android == null || channel == _syncedChannel) return;
+    try {
+      if (!use) {
+        final existing = await android.getNotificationChannels();
+        if (existing == null || !existing.any((c) => c.id == _channelId)) {
+          return;
+        }
+      }
+      await android.createNotificationChannel(
+        AndroidNotificationChannel(
+          _channelId,
+          channel.name,
+          description: channel.description,
+        ),
+      );
+      _syncedChannel = channel;
+    } catch (error) {
+      debugPrint('Failed to update the reminder channel: $error');
+    }
+  }
+
   static NotificationDetails _details(ReminderChannel channel) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
-          'reminders',
+          _channelId,
           channel.name,
           channelDescription: channel.description,
         ),
@@ -178,6 +220,7 @@ class LocalReminderNotifier implements ReminderNotifier {
     required DateTime now,
     required ReminderChannel channel,
   }) async {
+    await _syncChannel(channel, use: reminders.isNotEmpty);
     final byKind = {for (final r in reminders) r.kind: r};
     final late = byKind.isEmpty ? const <int>{} : await _lateIds(now);
     for (final kind in ReminderKind.values) {

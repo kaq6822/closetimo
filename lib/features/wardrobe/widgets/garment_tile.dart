@@ -91,10 +91,20 @@ class GarmentTile extends ConsumerWidget {
                             PositionedDirectional(
                               top: 10,
                               start: 10,
-                              child: StatusLabel(
-                                variant: showCleanBadge
-                                    ? StatusLabelVariant.clean
-                                    : StatusLabelVariant.dirty,
+                              // 오른쪽 위 메뉴 버튼에 가리지 않게 그 앞까지만 쓰고, 긴 번역은 줄인다.
+                              end:
+                                  ClosetimoSize.minTouchTarget +
+                                  ClosetimoSpacing.sm,
+                              child: Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: StatusLabel(
+                                    variant: showCleanBadge
+                                        ? StatusLabelVariant.clean
+                                        : StatusLabelVariant.dirty,
+                                  ),
+                                ),
                               ),
                             ),
                         ],

@@ -8,7 +8,10 @@ import 'package:closetimo/data/providers/app_providers.dart';
 import 'package:closetimo/data/repositories/archive_repository.dart';
 import 'package:closetimo/features/home/home_screen.dart';
 import 'package:closetimo/features/wardrobe/widgets/garment_tile.dart';
+import 'package:closetimo/core/widgets/bottom_nav.dart';
+import 'package:closetimo/core/widgets/status_label.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,7 +46,8 @@ void main() {
       totalWears: 12,
       inLaundry: true,
     ),
-    testItem(2, 'Item 2', category: Category.uncategorized),
+    testItem(2, 'Item 2', category: Category.uncategorized)
+      ..status = ItemStatus.dirty,
     testItem(3, 'Item 3', category: Category.outer, subType: 'padding'),
   ];
 
@@ -106,6 +110,38 @@ void main() {
         router.go(path);
         await tester.pumpAndSettle();
         check(path);
+      }
+
+      // 탭 라벨은 모두 한 줄이고, 타일의 상태 배지는 메뉴 버튼에 가리지 않는다. 가려져도
+      // 넘침 오류가 나지 않으므로 위치로 확인한다.
+      router.go('/wardrobe');
+      await tester.pumpAndSettle();
+      final navLabels = find.descendant(
+        of: find.byType(BottomNav),
+        matching: find.byType(RichText),
+      );
+      for (final e in navLabels.evaluate()) {
+        final box = e.renderObject! as RenderParagraph;
+        if (box.text.toPlainText().runes.length < 2) continue; // 아이콘
+        expect(box.size.height, lessThan(20), reason: box.text.toPlainText());
+      }
+      expect(find.byType(StatusLabel), findsWidgets);
+      for (final e in find.byType(GarmentTile).evaluate()) {
+        final tile = find.byWidget(e.widget);
+        final badge = find.descendant(
+          of: tile,
+          matching: find.byType(StatusLabel),
+        );
+        if (badge.evaluate().isEmpty) continue;
+        final menu = find.descendant(
+          of: tile,
+          matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+        );
+        expect(
+          tester.getRect(badge).overlaps(tester.getRect(menu)),
+          isFalse,
+          reason: 'status badge is covered by the menu',
+        );
       }
 
       // 폭이 좁은 조작부: 상세 필터 시트, 선택 바, 착용 기록 시트.

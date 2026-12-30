@@ -52,7 +52,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get statusClean => 'Puhdas';
 
   @override
-  String get statusNeedsWash => 'Kaipaa pesua';
+  String get statusNeedsWash => 'Pestävä';
 
   @override
   String get appName => 'Closetimo';
@@ -262,7 +262,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get washCycleOnHint =>
-      'Saa merkinnän ”Kaipaa pesua” näin monen käyttökerran jälkeen.';
+      'Saa merkinnän ”Pestävä” näin monen käyttökerran jälkeen.';
 
   @override
   String get washCycleOffHint =>
@@ -521,7 +521,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get statClean => 'Puhtaat vaatteet';
 
   @override
-  String get statNeedsCare => 'Kaipaa pesua';
+  String get statNeedsCare => 'Pestävät';
 
   @override
   String get logWearFailed =>

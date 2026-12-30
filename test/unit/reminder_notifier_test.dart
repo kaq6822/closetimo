@@ -16,12 +16,14 @@ void main() {
   var pending = <Map<String, Object?>>[];
   int? failingId;
   var pendingFails = false;
+  var channelExists = false;
 
   setUp(() {
     calls.clear();
     pending = [];
     failingId = null;
     pendingFails = false;
+    channelExists = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     messenger.setMockMethodCallHandler(_channel, (call) async {
@@ -29,6 +31,28 @@ void main() {
       if (call.method == 'pendingNotificationRequests') {
         if (pendingFails) throw PlatformException(code: 'fail');
         return pending;
+      }
+      if (call.method == 'getNotificationChannels') {
+        return [
+          if (channelExists)
+            {
+              'id': 'reminders',
+              'name': '옷장 알림',
+              'description': '',
+              'groupId': null,
+              'showBadge': true,
+              'importance': 3,
+              'bypassDnd': false,
+              'playSound': true,
+              'soundSource': 0,
+              'sound': null,
+              'enableLights': false,
+              'enableVibration': true,
+              'vibrationPattern': null,
+              'ledColor': 0,
+              'audioAttributesUsage': 5,
+            },
+        ];
       }
       if (call.method == 'zonedSchedule' &&
           (call.arguments as Map)['id'] == failingId) {
@@ -81,6 +105,34 @@ void main() {
     final android = args['platformSpecifics'] as Map;
     expect(android['channelId'], 'reminders');
     expect(android['channelName'], 'n');
+  });
+
+  group('알림 채널 이름(007 FR-705)', () {
+    List<Object?> channelNames() => [
+      for (final c in calls)
+        if (c.method == 'createNotificationChannel')
+          (c.arguments as Map)['name'],
+    ];
+    const other = ReminderChannel(name: 'n2', description: 'd2');
+
+    test('언어가 바뀔 때만 채널을 다시 만들어 이름을 고친다', () async {
+      final notifier = LocalReminderNotifier();
+      final weekly = [reminder(ReminderKind.weekly)];
+      await notifier.replaceAll(weekly, now: now, channel: channel);
+      await notifier.replaceAll(weekly, now: now, channel: channel);
+      expect(channelNames(), ['n']);
+      await notifier.replaceAll(weekly, now: now, channel: other);
+      expect(channelNames(), ['n', 'n2']);
+    });
+
+    test('예약이 없어도 이미 있는 채널은 고치고, 없으면 만들지 않는다', () async {
+      final notifier = LocalReminderNotifier();
+      await notifier.replaceAll(const [], now: now, channel: channel);
+      expect(channelNames(), isEmpty);
+      channelExists = true;
+      await notifier.replaceAll(const [], now: now, channel: channel);
+      expect(channelNames(), ['n']);
+    });
   });
 
   test('막 지났지만 아직 울리지 않은 알림은 다음 예약으로 덮어쓰지 않는다', () async {

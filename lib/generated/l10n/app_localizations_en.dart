@@ -51,7 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusClean => 'Clean';
 
   @override
-  String get statusNeedsWash => 'Needs washing';
+  String get statusNeedsWash => 'To wash';
 
   @override
   String get appName => 'Closetimo';
@@ -258,8 +258,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get washCycleLabel => 'Wash frequency';
 
   @override
-  String get washCycleOnHint =>
-      'Marked \"Needs washing\" after this many wears.';
+  String get washCycleOnHint => 'Marked \"To wash\" after this many wears.';
 
   @override
   String get washCycleOffHint =>
@@ -518,7 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statClean => 'Clean items';
 
   @override
-  String get statNeedsCare => 'Needs washing';
+  String get statNeedsCare => 'To wash';
 
   @override
   String get logWearFailed => 'Couldn\'t log the wear. Please try again.';
@@ -1929,7 +1928,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameKeywordsSubTypes =>
-      'tshirt=t-shirts,tshirts,tees,tee shirt;shirt=blouses,shirts,button-down,button-up;knit=jumper,pullover,sweaters,wool jumper,knit jumper,knitted jumper,turtleneck;sweatshirt=sweatshirts,crewneck sweatshirt;hoodie=hoodies,hooded sweatshirt;sleeveless=sleeveless,tank top,tank,camisole,cami;jeans=denim pants;slacks=dress pants,trousers,suit pants;cotton_pants=chinos,khakis,khaki pants;jogger=joggers,sweatpants,track pants;padding=puffer jacket,puffer coat,down jacket,down coat,parka;coat=overcoat,trench,peacoat;jacket=windbreaker;jumper=bomber,bomber jacket;vest=waistcoat,gilet;dress=dresses,sundress,gown;jumpsuit=overalls,romper;dress_shoes=dress shoes,dress shoe,oxfords,heels,pumps;sneakers=trainers,sneaker;boots=boot;sandals=sandal,slides,flip-flops,flip flops;loafers=loafer;backpack=rucksack;shoulder_bag=shoulder bag;tote_bag=tote bag;cross_bag=crossbody,crossbody bag,messenger bag,belt bag,fanny pack;clutch=clutch;hat=hat,cap,bucket hat;scarf=scarves,shawl;gloves=glove,mittens;socks=sock;jewelry=necklace,ring,earrings,earring,bracelet;eyewear=glasses;tie=tie,bow tie';
+      'tshirt=t-shirts,tshirts,tees,tee shirt;shirt=dress shirt,dress shirts,blouses,shirts,button-down,button-up;knit=jumper,pullover,sweaters,wool jumper,knit jumper,knitted jumper,turtleneck;sweatshirt=sweatshirts,crewneck sweatshirt;hoodie=hoodies,hooded sweatshirt;sleeveless=sleeveless,tank top,tank,camisole,cami;jeans=denim pants;slacks=dress pants,trousers,suit pants;cotton_pants=chinos,khakis,khaki pants;jogger=joggers,sweatpants,track pants;padding=puffer jacket,puffer coat,down jacket,down coat,parka;coat=overcoat,trench,peacoat;jacket=windbreaker;jumper=casual jackets,bomber,bomber jacket;vest=waistcoat,gilet;dress=dresses,sundress,gown;jumpsuit=overalls,romper;dress_shoes=dress shoes,dress shoe,oxfords,heels,pumps;sneakers=trainers,sneaker;boots=boot;sandals=sandal,slides,flip-flops,flip flops;loafers=loafer;backpack=rucksack;shoulder_bag=shoulder bag;tote_bag=tote bag;cross_bag=crossbody,crossbody bag,messenger bag,belt bag,fanny pack;clutch=clutch;hat=hat,cap,bucket hat;scarf=scarves,shawl;gloves=glove,mittens;socks=sock;jewelry=jewellery,necklace,ring,earrings,earring,bracelet;eyewear=glasses;tie=tie,bow tie;polo=polo shirts;blazer=suit,suits';
 
   @override
   String get nameKeywordsColors =>

@@ -631,9 +631,10 @@ class AttributeTexts {
   bool get nounFirst => false;
 }
 
-/// 대소문자를 무시한 비교용 문자열. Dart의 소문자 변환은 튀르키예어 `İ`를 `i`가 아닌
-/// 두 글자로 바꾸므로 먼저 `i`로 맞춘다(`İpek` ↔ `ipek`).
-String foldCase(String text) => text.replaceAll('İ', 'i').toLowerCase();
+/// 대소문자를 무시한 비교용 문자열. 튀르키예어는 `I`/`ı`와 `İ`/`i`가 다른 글자지만 Dart의
+/// 소문자 변환은 이를 구분하지 못하므로 네 글자를 모두 `i`로 본다(`KIRMIZI` ↔ `kırmızı`).
+String foldCase(String text) =>
+    text.replaceAll(RegExp('[İIı]'), 'i').toLowerCase();
 
 /// 언어별 이름 추론 키워드(007). 코드 → 단어 목록.
 ///
@@ -870,7 +871,7 @@ Iterable<(int, int)> _localizedSpans(String text, String keyword) sync* {
 /// 영문 키워드는 항상 단어 단위로 찾는다. 붙여 쓴 합성어(`블루셔츠`)는 단어 경계가 없어
 /// 앵커 키워드로 찾지 않는다(`블루종`·`울트라` 오인을 막기 위한 선택).
 Iterable<(int, int)> _keywordSpans(String text, String keyword) sync* {
-  var k = keyword.toLowerCase();
+  var k = foldCase(keyword);
   final atStart = k.startsWith('^');
   if (atStart) k = k.substring(1);
   final atEnd = k.endsWith(r'$');

@@ -218,7 +218,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusNeedsWash.
   ///
   /// In en, this message translates to:
-  /// **'Needs washing'**
+  /// **'To wash'**
   String get statusNeedsWash;
 
   /// No description provided for @appName.
@@ -542,7 +542,7 @@ abstract class AppLocalizations {
   /// No description provided for @washCycleOnHint.
   ///
   /// In en, this message translates to:
-  /// **'Marked \"Needs washing\" after this many wears.'**
+  /// **'Marked \"To wash\" after this many wears.'**
   String get washCycleOnHint;
 
   /// No description provided for @washCycleOffHint.
@@ -938,7 +938,7 @@ abstract class AppLocalizations {
   /// No description provided for @statNeedsCare.
   ///
   /// In en, this message translates to:
-  /// **'Needs washing'**
+  /// **'To wash'**
   String get statNeedsCare;
 
   /// No description provided for @logWearFailed.
@@ -3099,7 +3099,7 @@ abstract class AppLocalizations {
   /// No description provided for @nameKeywordsSubTypes.
   ///
   /// In en, this message translates to:
-  /// **'tshirt=t-shirts,tshirts,tees,tee shirt;shirt=blouses,shirts,button-down,button-up;knit=jumper,pullover,sweaters,wool jumper,knit jumper,knitted jumper,turtleneck;sweatshirt=sweatshirts,crewneck sweatshirt;hoodie=hoodies,hooded sweatshirt;sleeveless=sleeveless,tank top,tank,camisole,cami;jeans=denim pants;slacks=dress pants,trousers,suit pants;cotton_pants=chinos,khakis,khaki pants;jogger=joggers,sweatpants,track pants;padding=puffer jacket,puffer coat,down jacket,down coat,parka;coat=overcoat,trench,peacoat;jacket=windbreaker;jumper=bomber,bomber jacket;vest=waistcoat,gilet;dress=dresses,sundress,gown;jumpsuit=overalls,romper;dress_shoes=dress shoes,dress shoe,oxfords,heels,pumps;sneakers=trainers,sneaker;boots=boot;sandals=sandal,slides,flip-flops,flip flops;loafers=loafer;backpack=rucksack;shoulder_bag=shoulder bag;tote_bag=tote bag;cross_bag=crossbody,crossbody bag,messenger bag,belt bag,fanny pack;clutch=clutch;hat=hat,cap,bucket hat;scarf=scarves,shawl;gloves=glove,mittens;socks=sock;jewelry=necklace,ring,earrings,earring,bracelet;eyewear=glasses;tie=tie,bow tie'**
+  /// **'tshirt=t-shirts,tshirts,tees,tee shirt;shirt=dress shirt,dress shirts,blouses,shirts,button-down,button-up;knit=jumper,pullover,sweaters,wool jumper,knit jumper,knitted jumper,turtleneck;sweatshirt=sweatshirts,crewneck sweatshirt;hoodie=hoodies,hooded sweatshirt;sleeveless=sleeveless,tank top,tank,camisole,cami;jeans=denim pants;slacks=dress pants,trousers,suit pants;cotton_pants=chinos,khakis,khaki pants;jogger=joggers,sweatpants,track pants;padding=puffer jacket,puffer coat,down jacket,down coat,parka;coat=overcoat,trench,peacoat;jacket=windbreaker;jumper=casual jackets,bomber,bomber jacket;vest=waistcoat,gilet;dress=dresses,sundress,gown;jumpsuit=overalls,romper;dress_shoes=dress shoes,dress shoe,oxfords,heels,pumps;sneakers=trainers,sneaker;boots=boot;sandals=sandal,slides,flip-flops,flip flops;loafers=loafer;backpack=rucksack;shoulder_bag=shoulder bag;tote_bag=tote bag;cross_bag=crossbody,crossbody bag,messenger bag,belt bag,fanny pack;clutch=clutch;hat=hat,cap,bucket hat;scarf=scarves,shawl;gloves=glove,mittens;socks=sock;jewelry=jewellery,necklace,ring,earrings,earring,bracelet;eyewear=glasses;tie=tie,bow tie;polo=polo shirts;blazer=suit,suits'**
   String get nameKeywordsSubTypes;
 
   /// No description provided for @nameKeywordsColors.

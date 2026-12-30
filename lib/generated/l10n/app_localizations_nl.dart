@@ -52,7 +52,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusClean => 'Schoon';
 
   @override
-  String get statusNeedsWash => 'Moet in de was';
+  String get statusNeedsWash => 'Te wassen';
 
   @override
   String get appName => 'Closetimo';
@@ -265,7 +265,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get washCycleOnHint =>
-      'Na dit aantal keer dragen krijgt het item de status ‘Moet in de was’.';
+      'Na dit aantal keer dragen krijgt het item de status ‘Te wassen’.';
 
   @override
   String get washCycleOffHint =>

@@ -120,15 +120,20 @@ class BottomNav extends StatelessWidget {
                               child: Icon(t.icon, size: 22, color: color),
                             ),
                             const SizedBox(height: ClosetimoSpacing.space2),
-                            Text(
-                              t.labelOf(context.l10n),
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 10,
-                                fontWeight: active
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: color,
+                            // 긴 번역(예: 우크라이나어 설정)이 단어 중간에서 줄바꿈하지 않게 줄인다.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                t.labelOf(context.l10n),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 10,
+                                  fontWeight: active
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
                               ),
                             ),
                           ],

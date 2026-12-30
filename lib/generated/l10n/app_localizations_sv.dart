@@ -52,7 +52,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statusClean => 'Rent';
 
   @override
-  String get statusNeedsWash => 'Behöver tvättas';
+  String get statusNeedsWash => 'Att tvätta';
 
   @override
   String get appName => 'Closetimo';
@@ -260,7 +260,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get washCycleOnHint =>
-      'Markeras som ”Behöver tvättas” efter så här många användningar.';
+      'Markeras som ”Att tvätta” efter så här många användningar.';
 
   @override
   String get washCycleOffHint =>
@@ -518,7 +518,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statClean => 'Rena plagg';
 
   @override
-  String get statNeedsCare => 'Behöver tvättas';
+  String get statNeedsCare => 'Att tvätta';
 
   @override
   String get logWearFailed =>

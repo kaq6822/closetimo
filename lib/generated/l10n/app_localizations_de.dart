@@ -52,7 +52,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statusClean => 'Sauber';
 
   @override
-  String get statusNeedsWash => 'Wäsche fällig';
+  String get statusNeedsWash => 'Zu waschen';
 
   @override
   String get appName => 'Closetimo';
@@ -264,7 +264,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get washCycleOnHint =>
-      'Wurde das Teil so oft getragen, wird es als „Wäsche fällig“ markiert.';
+      'Wurde das Teil so oft getragen, wird es als „Zu waschen“ markiert.';
 
   @override
   String get washCycleOffHint =>

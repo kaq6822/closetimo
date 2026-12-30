@@ -182,6 +182,9 @@ String _attribute(AppLocalizations l, String code, String fallback) =>
       _ => fallback,
     };
 
+/// 카탈로그의 기준 언어.
+const baseLocaleName = 'ko';
+
 /// 중심 명사가 꾸밈말보다 앞에 오는 언어.
 const _nounFirstLanguages = {'es', 'fr', 'it', 'pt', 'ro', 'ar', 'he'};
 
@@ -216,14 +219,54 @@ class LocalizedAttributeTexts extends AttributeTexts {
   bool get nounFirst =>
       _nounFirstLanguages.contains(_l.localeName.split('_').first);
 
+  /// ARB의 단어 목록에 화면 라벨 자체를 더한다. 라벨을 그대로 이름에 쓰면(자동 이름 포함)
+  /// 항상 같은 값을 찾게 하기 위해서다. 한국어는 카탈로그 키워드만 쓴다.
   @override
-  NameKeywords get keywords =>
-      _keywordCache[_l.localeName] ??= NameKeywords.parse(
-        subTypes: _l.nameKeywordsSubTypes,
-        colors: _l.nameKeywordsColors,
-        materials: _l.nameKeywordsMaterials,
-        patterns: _l.nameKeywordsPatterns,
-      );
+  NameKeywords get keywords => _keywordCache[_l.localeName] ??= _keywords();
+
+  NameKeywords _keywords() {
+    if (_l.localeName == baseLocaleName) return NameKeywords.none;
+    final parsed = NameKeywords.parse(
+      subTypes: _l.nameKeywordsSubTypes,
+      colors: _l.nameKeywordsColors,
+      materials: _l.nameKeywordsMaterials,
+      patterns: _l.nameKeywordsPatterns,
+    );
+    Map<String, List<String>> withLabels<T>(
+      Map<String, List<String>> words,
+      List<T> defs,
+      String Function(T) codeOf,
+      String Function(T) labelOf,
+    ) => {
+      for (final d in defs) codeOf(d): [labelOf(d), ...?words[codeOf(d)]],
+    };
+    return NameKeywords(
+      subTypes: withLabels(
+        parsed.subTypes,
+        ItemAttributes.subTypes,
+        (d) => d.code,
+        subType,
+      ),
+      colors: withLabels(
+        parsed.colors,
+        ItemAttributes.colors,
+        (d) => d.code,
+        color,
+      ),
+      materials: withLabels(
+        parsed.materials,
+        ItemAttributes.materials,
+        (d) => d.code,
+        material,
+      ),
+      patterns: withLabels(
+        parsed.patterns,
+        ItemAttributes.patterns,
+        (d) => d.code,
+        pattern,
+      ),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

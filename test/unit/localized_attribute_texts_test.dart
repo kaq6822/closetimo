@@ -107,6 +107,18 @@ void main() {
         subType: 'cardigan',
         colors: ['black'],
       );
+      expectHints(
+        const Locale('nb'),
+        'Grå dress',
+        subType: 'blazer',
+        colors: ['gray'],
+      );
+      expectHints(
+        const Locale('en'),
+        'White polo shirt',
+        subType: 'polo',
+        colors: ['white'],
+      );
       expectHints(const Locale('en'), 'Vest', subType: 'vest');
       expectHints(const Locale('en'), 'Wool jumper', subType: 'knit');
     });
@@ -127,12 +139,39 @@ void main() {
     });
   });
 
-  test('튀르키예어 대문자 İ도 찾는다', () {
+  test('튀르키예어 대문자 İ·I도 찾는다', () {
     final tr = _texts(const Locale('tr'));
+    expect(inferFromName('KIRMIZI TİŞÖRT', texts: tr).colors, ['red']);
+    expect(inferFromName('KIRMIZI TİŞÖRT', texts: tr).subType, 'tshirt');
+    final red = _item('N1')..colors = ['red'];
+    expect(ItemFilter(query: 'KIRMIZI', texts: tr).matches(red), isTrue);
+    expect(ItemFilter(query: 'kırmızı', texts: tr).matches(red), isTrue);
     expect(inferFromName('İpek gömlek', texts: tr).material, 'silk');
     final silk = _item('N1')..material = 'silk';
     expect(ItemFilter(query: 'ipek', texts: tr).matches(silk), isTrue);
     expect(ItemFilter(query: 'İPEK', texts: tr).matches(silk), isTrue);
+  });
+
+  test('각 언어의 라벨을 이름에 쓰면 같은 값을 찾는다', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final texts = _texts(locale);
+      for (final d in ItemAttributes.subTypes) {
+        final name = texts.subType(d);
+        expect(
+          inferFromName(name, texts: texts).subType,
+          d.code,
+          reason: '$locale: $name',
+        );
+      }
+      for (final d in ItemAttributes.colors) {
+        final name = texts.color(d);
+        expect(
+          inferFromName(name, texts: texts).colors.first,
+          d.code,
+          reason: '$locale: $name',
+        );
+      }
+    }
   });
 
   test('검색은 화면에 보이는 언어의 속성 라벨로 찾는다', () {
