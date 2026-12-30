@@ -12,6 +12,9 @@ analyzer:
     - "packages/**"
     # 빌드 산출물·과거 진단 스크립트(git 무시 대상)는 분석하지 않는다.
     - "build/**"
+    # 플랫폼 네이티브 폴더는 Dart 분석 대상이 아니다(Flutter 도구가 자동 추가하는 항목).
+    - "android/**"
+    - "ios/**"
 
 linter:
   rules:
