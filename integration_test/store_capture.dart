@@ -49,8 +49,15 @@ void main() {
 
   Future<void> shots(WidgetTester tester) async {
     Future<void> shot(String name) async {
-      // 파일 이미지 디코딩이 끝난 프레임을 찍는다.
+      // 화면에 있는 사진이 모두 디코딩된 뒤에 찍는다. 끝나지 않으면 빈 칸을 남기지 않고 실패한다.
       await tester.pump(const Duration(milliseconds: 800));
+      final loading = find.byWidgetPredicate(
+        (widget) => widget is RawImage && widget.image == null,
+      );
+      for (var i = 0; i < 50 && loading.evaluate().isNotEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(loading, findsNothing, reason: 'Images still loading: $name');
       await tester.pumpAndSettle();
       await takeShot(binding, tester, name);
     }
