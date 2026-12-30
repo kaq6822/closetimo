@@ -68,10 +68,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # l10n.yaml로 다국어 문구(AppLocalizations)를 생성한다(007).
+  generate: true
 
   assets:
     - assets/images/
-    - assets/tips/
 
   # 폰트 파일은 OFL.txt와 함께 저장소에 커밋되어 있다 (assets/fonts/README.md).
   fonts:

@@ -19,16 +19,16 @@ import 'widgets/preference_row.dart';
 import 'widgets/profile_card.dart';
 import 'widgets/reminder_section.dart';
 import 'widgets/settings_section.dart';
+import '../../l10n/l10n.dart';
 
 /// 개인정보처리방침을 OS 브라우저로 연다. 열지 못하면(오프라인·브라우저 없음 등)
 /// 스낵바로 알린다.
 Future<void> _openPrivacyPolicy(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
+  final failure = context.l10n.browserOpenFailed;
   final opened = await ref.read(linkOpenerProvider).open(privacyPolicyUri);
   if (!opened) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('브라우저를 열 수 없어요. 잠시 후 다시 시도해 주세요.')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(failure)));
   }
 }
 
@@ -47,7 +47,7 @@ class SettingsScreen extends ConsumerWidget {
         debugPrint('Failed to load preferences: $e');
         return Center(
           child: AsyncErrorView(
-            message: '설정을 불러오지 못했어요',
+            message: context.l10n.settingsLoadFailed,
             onRetry: () => ref.invalidate(preferencesStreamProvider),
           ),
         );
@@ -71,9 +71,9 @@ class SettingsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      '설정',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.settingsTitle,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
@@ -81,9 +81,9 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: ClosetimoSpacing.xs),
-                    const Text(
-                      '앱 환경을 취향에 맞게 조정하세요.',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.settingsIntro,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 14,
                         color: ClosetimoColors.muted,
@@ -97,15 +97,15 @@ class SettingsScreen extends ConsumerWidget {
                     const SizedBox(height: ClosetimoSpacing.space28),
                     // #44 — 보관한 옷 확인·복원 진입점. #46 — 태그 관리.
                     SettingsSection(
-                      title: '옷 관리',
+                      title: context.l10n.manageItemsSection,
                       rows: [
                         PreferenceRow(
-                          label: '보관함',
+                          label: context.l10n.archiveTitle,
                           onTap: () => context.pushNamed(Routes.archive),
                         ),
                         // #46 — 태그 이름 변경·병합·삭제.
                         PreferenceRow(
-                          label: '태그 관리',
+                          label: context.l10n.manageTags,
                           onTap: () => context.pushNamed(Routes.tags),
                         ),
                       ],
@@ -117,30 +117,31 @@ class SettingsScreen extends ConsumerWidget {
                     // #40 — 사용자 실행형 백업·복원. 저장 위치는 OS 공유 시트·
                     // 문서 선택기에서 사용자가 고른다.
                     SettingsSection(
-                      title: '데이터',
-                      caption:
-                          '백업 파일은 직접 고른 위치(파일 앱, iCloud Drive, '
-                          'Google Drive 등)에만 저장돼요. 옷 사진과 기록이 들어 있어요.',
+                      title: context.l10n.dataSection,
+                      caption: context.l10n.dataSectionCaption,
                       rows: [
                         PreferenceRow(
-                          label: '데이터 백업',
+                          label: context.l10n.backupData,
                           onTap: () => runBackup(context, ref),
                         ),
                         PreferenceRow(
-                          label: '백업에서 복원',
+                          label: context.l10n.restoreFromBackup,
                           onTap: () => runRestore(context, ref),
                         ),
                       ],
                     ),
                     const SizedBox(height: ClosetimoSpacing.space28),
                     SettingsSection(
-                      title: '기타',
+                      title: context.l10n.otherSection,
                       rows: [
                         PreferenceRow(
-                          label: '개인정보 처리방침',
+                          label: context.l10n.privacyPolicy,
                           onTap: () => _openPrivacyPolicy(context, ref),
                         ),
-                        const PreferenceRow(label: '앱 정보', textValue: 'v1.0.1'),
+                        PreferenceRow(
+                          label: context.l10n.appInfo,
+                          textValue: 'v1.0.1',
+                        ),
                       ],
                     ),
                   ],
@@ -181,36 +182,36 @@ class _PhotoAnalysisSection extends ConsumerWidget {
     // Android ML Kit은 기능 진단 정보를 Google에 보낸다(헌법 III 예외, 사용자 승인 2026-11-02).
     final android = defaultTargetPlatform == TargetPlatform.android;
     return SettingsSection(
-      title: '사진 분석',
+      title: context.l10n.photoAnalysisSection,
       caption: android
-          ? '사진은 이 기기 안에서만 분석하고 밖으로 보내지 않아요. 다만 Google ML Kit가 '
-                '기능 진단 정보(기기 모델·성능 지표 등)를 Google에 보낼 수 있어요. '
-                '분석 결과는 제안일 뿐이라 언제든 바꿀 수 있어요.'
-          : '사진은 이 기기 안에서만 분석하고 어디에도 보내지 않아요. '
-                '분석 결과는 제안일 뿐이라 언제든 바꿀 수 있어요.',
+          ? context.l10n.photoAnalysisCaptionAndroid
+          : context.l10n.photoAnalysisCaption,
       rows: [
-        const PreferenceRow(label: '사진 색상 추천', textValue: '항상 켜짐'),
+        PreferenceRow(
+          label: context.l10n.suggestPhotoColors,
+          textValue: context.l10n.alwaysOn,
+        ),
         if (caps.backgroundRemoval)
           PreferenceRow(
-            label: '사진 배경 자동 제거',
+            label: context.l10n.autoRemoveBackground,
             toggleValue: prefs.removeBackground,
             onToggle: repo.setRemoveBackground,
           ),
         switch (caps.onDeviceAi) {
           OnDeviceAiStatus.available => PreferenceRow(
-            label: '기기 내 AI로 자세히 분석',
+            label: context.l10n.onDeviceAi,
             toggleValue: prefs.onDeviceAi,
             onToggle: setAi,
           ),
           // 모델을 내려받는 중이거나 받을 수 있다. 켜 두면 준비되는 대로 쓴다.
           OnDeviceAiStatus.notReady => PreferenceRow(
-            label: '기기 내 AI로 자세히 분석 (모델 준비 중)',
+            label: context.l10n.onDeviceAiPreparing,
             toggleValue: prefs.onDeviceAi,
             onToggle: setAi,
           ),
-          OnDeviceAiStatus.notEnabled => const PreferenceRow(
-            label: '기기 내 AI로 자세히 분석',
-            textValue: 'Apple Intelligence를 켜면 쓸 수 있어요',
+          OnDeviceAiStatus.notEnabled => PreferenceRow(
+            label: context.l10n.onDeviceAi,
+            textValue: context.l10n.onDeviceAiNeedsAppleIntelligence,
           ),
           OnDeviceAiStatus.unsupported => null,
         },

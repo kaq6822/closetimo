@@ -20,6 +20,7 @@ import '../../../data/models/item_attributes.dart';
 import '../../../data/providers/app_providers.dart';
 import '../../../data/repositories/event_repository.dart';
 import '../selection/item_selection.dart';
+import '../../../l10n/l10n.dart';
 
 enum _QuickAction { recordWear, toggleLaundry }
 
@@ -87,9 +88,9 @@ class GarmentTile extends ConsumerWidget {
                             cacheWidth: 480,
                           ),
                           if (showCleanBadge || showDirtyBadge)
-                            Positioned(
+                            PositionedDirectional(
                               top: 10,
-                              left: 10,
+                              start: 10,
                               child: StatusLabel(
                                 variant: showCleanBadge
                                     ? StatusLabelVariant.clean
@@ -129,8 +130,8 @@ class GarmentTile extends ConsumerWidget {
                             for (final code in item.colors)
                               if (ItemAttributes.color(code) case final c?)
                                 Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: ClosetimoSpacing.space2,
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: ClosetimoSpacing.space2,
                                   ),
                                   child: ExcludeSemantics(
                                     child: ColorDot(color: Color(c.argb)),
@@ -141,12 +142,12 @@ class GarmentTile extends ConsumerWidget {
                         const SizedBox(height: ClosetimoSpacing.space10),
                         // #19 — 큰 글꼴에서 "마지막 세/탁"처럼 단어 중간에서 줄바꿈하지 않도록
                         // 한 줄을 유지하고 공간이 모자라면 글자를 줄인다.
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _MetaLabel('착용 횟수'),
-                            SizedBox(width: ClosetimoSpacing.space4),
-                            _MetaLabel('마지막 세탁', alignEnd: true),
+                            _MetaLabel(context.l10n.wearCount),
+                            const SizedBox(width: ClosetimoSpacing.space4),
+                            _MetaLabel(context.l10n.lastWashed, alignEnd: true),
                           ],
                         ),
                         const SizedBox(height: ClosetimoSpacing.space2),
@@ -165,7 +166,10 @@ class GarmentTile extends ConsumerWidget {
                             Text(
                               item.lastWashedAt == null
                                   ? '—'
-                                  : formatMonthDay(item.lastWashedAt!),
+                                  : formatMonthDay(
+                                      item.lastWashedAt!,
+                                      context.l10n,
+                                    ),
                               style: const TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 11,
@@ -181,9 +185,9 @@ class GarmentTile extends ConsumerWidget {
                 ],
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: ClosetimoSpacing.space4,
-              right: ClosetimoSpacing.space4,
+              end: ClosetimoSpacing.space4,
               child: selecting
                   ? IgnorePointer(child: _SelectionMark(selected: selected))
                   : _QuickActionMenu(item: item),
@@ -206,7 +210,9 @@ class _MetaLabel extends StatelessWidget {
     return Flexible(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+        alignment: alignEnd
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
         child: Text(
           text,
           maxLines: 1,
@@ -267,6 +273,7 @@ class _QuickActionMenu extends ConsumerWidget {
   Future<void> _run(BuildContext context, WidgetRef ref, _QuickAction action) {
     switch (action) {
       case _QuickAction.recordWear:
+        final l10n = context.l10n;
         return runWithFailureToast(context, () async {
           // 기록하면 정렬·필터로 타일이 사라질 수 있어 토스트 자리를 먼저 잡아 둔다.
           final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -277,13 +284,13 @@ class _QuickActionMenu extends ConsumerWidget {
           // FR-010e — 직후 실행 취소.
           showClosetimoToastOn(
             overlay,
-            '오늘의 착용이 기록되었어요',
-            actionLabel: eventId == null ? null : '실행 취소',
+            l10n.todayWearLogged,
+            actionLabel: eventId == null ? null : l10n.undo,
             onAction: eventId == null
                 ? null
-                : () => _undoWear(overlay, events, eventId),
+                : () => _undoWear(overlay, l10n, events, eventId),
           );
-        }, failureMessage: '착용을 기록하지 못했어요. 다시 시도해 주세요.');
+        }, failureMessage: context.l10n.logWearFailed);
       case _QuickAction.toggleLaundry:
         final wasIn = item.inLaundry;
         return runWithFailureToast(context, () async {
@@ -291,27 +298,24 @@ class _QuickActionMenu extends ConsumerWidget {
           if (!context.mounted) return;
           showClosetimoToast(
             context,
-            wasIn ? '세탁 바구니에서 제외됐어요' : '세탁 바구니에 담겼어요',
+            wasIn ? context.l10n.removedFromBasket : context.l10n.addedToBasket,
           );
-        }, failureMessage: '세탁 바구니를 바꾸지 못했어요. 다시 시도해 주세요.');
+        }, failureMessage: context.l10n.changeBasketFailed);
     }
   }
 
   Future<void> _undoWear(
     OverlayState overlay,
+    AppLocalizations l10n,
     EventRepository events,
     int eventId,
   ) async {
     try {
       await events.deleteWearEvents([eventId]);
-      showClosetimoToastOn(overlay, '착용 기록을 취소했어요');
+      showClosetimoToastOn(overlay, l10n.wearLogUndone);
     } catch (e) {
       debugPrint('Failed to undo wear event $eventId: $e');
-      showClosetimoToastOn(
-        overlay,
-        '착용 기록을 취소하지 못했어요. 다시 시도해 주세요.',
-        isError: true,
-      );
+      showClosetimoToastOn(overlay, l10n.undoWearFailed, isError: true);
     }
   }
 
@@ -323,7 +327,7 @@ class _QuickActionMenu extends ConsumerWidget {
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: PopupMenuButton<_QuickAction>(
-        tooltip: '${item.name} 빠른 동작',
+        tooltip: context.l10n.quickActionsLabel(item.name),
         useRootNavigator: true,
         icon: const Icon(
           Icons.more_vert_rounded,
@@ -333,13 +337,17 @@ class _QuickActionMenu extends ConsumerWidget {
         color: surfaces.containerLowest,
         onSelected: (a) => _run(context, ref, a),
         itemBuilder: (_) => [
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _QuickAction.recordWear,
-            child: Text('착용 기록'),
+            child: Text(context.l10n.logWearShort),
           ),
           PopupMenuItem(
             value: _QuickAction.toggleLaundry,
-            child: Text(item.inLaundry ? '세탁 바구니에서 빼기' : '세탁 바구니에 담기'),
+            child: Text(
+              item.inLaundry
+                  ? context.l10n.removeFromBasket
+                  : context.l10n.addToBasket,
+            ),
           ),
         ],
       ),

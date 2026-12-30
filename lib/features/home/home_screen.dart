@@ -20,6 +20,7 @@ import 'widgets/laundry_preview.dart';
 import 'widgets/sort_pending_card.dart';
 import 'widgets/stats_row.dart';
 import 'widgets/today_wear_card.dart';
+import '../../l10n/l10n.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -27,7 +28,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(itemRepositoryProvider);
-    final greeting = greetingFor(ref.watch(clockProvider).now());
+    final greeting = greetingFor(ref.watch(clockProvider).now(), context.l10n);
     return Column(
       children: [
         TopBar(
@@ -39,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
           child: StreamStateBuilder<WardrobeStats>(
             stream: repo.watchStats,
             streamKey: repo,
-            errorMessage: '옷장 정보를 불러오지 못했어요',
+            errorMessage: context.l10n.homeLoadFailed,
             builder: (ctx, s) {
               return SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
@@ -52,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '$greeting, 큐레이터님',
+                      context.l10n.homeGreeting(greeting),
                       style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 13,
@@ -61,9 +62,9 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: ClosetimoSpacing.sm),
-                    const Text(
-                      '오늘의 옷장',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.todaysWardrobe,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 28,
                         fontWeight: FontWeight.w700,

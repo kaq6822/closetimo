@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/chip_filter.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class CategoryPicker extends StatelessWidget {
   const CategoryPicker({
@@ -26,7 +28,7 @@ class CategoryPicker extends StatelessWidget {
       children: [
         for (final c in Category.selectable)
           ChipFilter(
-            label: c.label,
+            label: c.labelOf(context.l10n),
             active: c == value,
             onTap: () => onChanged(c),
           ),
@@ -54,7 +56,7 @@ class PurposePicker extends StatelessWidget {
       children: [
         for (final p in ItemPurpose.selectable)
           ChipFilter(
-            label: p.label,
+            label: p.labelOf(context.l10n),
             active: value.contains(p),
             onTap: () => onChanged(
               value.contains(p)

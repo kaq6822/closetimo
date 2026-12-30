@@ -14,6 +14,8 @@ import '../../../data/models/item.dart';
 import '../../../data/models/item_attributes.dart';
 import '../../../data/models/item_filter.dart';
 import '../../../data/providers/app_providers.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 /// 상세 필터 시트를 띄운다. 적용하면 새 필터, 닫으면 null.
 /// [filter]는 검색어·입을 수 있음·이번 계절까지 포함한 현재 조건(결과 수 계산용)이다.
@@ -54,7 +56,7 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
     return StreamStateBuilder<List<Item>>(
       stream: repo.watchAll,
       streamKey: repo,
-      errorMessage: '옷 목록을 불러오지 못했어요',
+      errorMessage: context.l10n.itemsLoadFailed,
       builder: (context, all) {
         final active = [
           for (final i in all)
@@ -97,11 +99,14 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('상세 필터', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                context.l10n.detailFilter,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: ClosetimoSpacing.xs),
-              const Text(
-                '같은 줄에서 고른 값은 하나라도 맞으면, 다른 줄과는 모두 맞아야 보여요.',
-                style: TextStyle(
+              Text(
+                context.l10n.detailFilterHint,
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 12,
                   color: ClosetimoColors.muted,
@@ -115,11 +120,12 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (subs.isNotEmpty) ...[
-                        const _SheetLabel('세부 종류'),
+                        _SheetLabel(context.l10n.subTypeLabel),
                         _Wrap([
                           for (final d in subs)
                             ChipFilter(
-                              label: '${d.label} ${subCounts[d.code] ?? 0}',
+                              label:
+                                  '${d.labelOf(context.l10n)} ${subCounts[d.code] ?? 0}',
                               active: _filter.subTypes.contains(d.code),
                               onTap: () => setState(
                                 () => _filter = _filter.copyWith(
@@ -131,12 +137,13 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
                         const SizedBox(height: ClosetimoSpacing.lg),
                       ],
                       if (colors.isNotEmpty) ...[
-                        const _SheetLabel('색상'),
+                        _SheetLabel(context.l10n.colorLabel),
                         _Wrap([
                           for (final d in colors)
                             ColorSwatchChip(
                               color: Color(d.argb),
-                              label: '${d.label} ${colorCounts[d.code] ?? 0}',
+                              label:
+                                  '${d.labelOf(context.l10n)} ${colorCounts[d.code] ?? 0}',
                               selected: _filter.colors.contains(d.code),
                               onTap: () => setState(
                                 () => _filter = _filter.copyWith(
@@ -147,11 +154,11 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
                         ]),
                         const SizedBox(height: ClosetimoSpacing.lg),
                       ],
-                      const _SheetLabel('계절'),
+                      _SheetLabel(context.l10n.seasonLabel),
                       _Wrap([
                         for (final s in Season.values)
                           ChipFilter(
-                            label: s.label,
+                            label: s.labelOf(context.l10n),
                             active: _filter.seasons.contains(s),
                             onTap: () => setState(
                               () => _filter = _filter.copyWith(
@@ -161,11 +168,11 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
                           ),
                       ]),
                       const SizedBox(height: ClosetimoSpacing.lg),
-                      const _SheetLabel('용도'),
+                      _SheetLabel(context.l10n.purposeLabel),
                       _Wrap([
                         for (final p in ItemPurpose.selectable)
                           ChipFilter(
-                            label: p.label,
+                            label: p.labelOf(context.l10n),
                             active: _filter.purposes.contains(p),
                             onTap: () => setState(
                               () => _filter = _filter.copyWith(
@@ -192,12 +199,12 @@ class _DetailFilterSheetState extends ConsumerState<_DetailFilterSheet> {
                               purposes: {},
                             ),
                           ),
-                    child: const Text('선택 해제'),
+                    child: Text(context.l10n.clearSelection),
                   ),
                   const SizedBox(width: ClosetimoSpacing.sm),
                   Expanded(
                     child: PrimaryButton(
-                      label: '$count벌 보기',
+                      label: context.l10n.showItems(count),
                       onPressed: () => Navigator.pop(context, _filter),
                     ),
                   ),

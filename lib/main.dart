@@ -4,10 +4,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app/app_title.dart';
+import 'app/app_locale.dart';
 import 'app/reminder_sync.dart';
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
@@ -15,6 +14,7 @@ import 'app/theme/tokens.dart';
 import 'app/vision_refresher.dart';
 import 'data/providers/app_providers.dart';
 import 'data/providers/isar_provider.dart';
+import 'l10n/l10n.dart';
 
 Future<void> main() => runClosetimo();
 
@@ -38,13 +38,13 @@ class ClosetimoApp extends ConsumerWidget {
     // 동기적으로 읽어야 하므로 본 게이팅이 필요하다.
     final isar = ref.watch(isarProvider);
     return isar.when(
-      loading: () => const MaterialApp(home: _SplashScreen()),
-      error: (e, _) => MaterialApp(home: _ErrorScreen(error: e)),
+      loading: () => const _BootApp(home: _SplashScreen()),
+      error: (e, _) => _BootApp(home: _ErrorScreen(error: e)),
       data: (_) {
         final prefs = ref.watch(preferencesStreamProvider);
         return prefs.when(
-          loading: () => const MaterialApp(home: _SplashScreen()),
-          error: (e, _) => MaterialApp(home: _ErrorScreen(error: e)),
+          loading: () => const _BootApp(home: _SplashScreen()),
+          error: (e, _) => _BootApp(home: _ErrorScreen(error: e)),
           data: (_) => _RouterApp(),
         );
       },
@@ -52,21 +52,32 @@ class ClosetimoApp extends ConsumerWidget {
   }
 }
 
+/// 저장소가 준비되기 전 화면(로딩·초기화 실패)을 감싸는 앱.
+class _BootApp extends StatelessWidget {
+  const _BootApp({required this.home});
+
+  final Widget home;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localeListResolutionCallback: resolveAppLocale,
+    home: home,
+  );
+}
+
 class _RouterApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
     return MaterialApp.router(
-      onGenerateTitle: (_) =>
-          appTitleFor(WidgetsBinding.instance.platformDispatcher.locale),
+      onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       theme: buildClosetimoTheme(),
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('ko', 'KR')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveAppLocale,
       routerConfig: router,
       builder: (_, child) =>
           VisionRefresher(child: ReminderSync(child: child!)),
@@ -97,7 +108,7 @@ class _ErrorScreen extends StatelessWidget {
         padding: const EdgeInsets.all(ClosetimoSpacing.xl),
         child: Center(
           child: Text(
-            '앱 초기화에 실패했어요.\n$error',
+            context.l10n.initFailed('$error'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),

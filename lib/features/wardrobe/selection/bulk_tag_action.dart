@@ -13,6 +13,7 @@ import '../../../data/models/item_tags.dart';
 import '../../../data/providers/app_providers.dart';
 import 'item_selection.dart';
 import 'selection_action_bar.dart';
+import '../../../l10n/l10n.dart';
 
 /// 일괄 태그 편집 1회의 결정. [tags]를 모두 붙이거나([remove] false) 뗀다.
 @immutable
@@ -31,7 +32,7 @@ SelectionAction bulkTagAction(
   required List<Item> Function() selected,
 }) {
   return SelectionAction(
-    label: '태그',
+    label: context.l10n.tagLabel,
     icon: Icons.sell_outlined,
     // 탭하는 시점의 목록으로 계산한다(선택 바 빌드 이후 옷이 바뀌었을 수 있다).
     onPressed: () => _run(context, ref, selected()),
@@ -71,7 +72,7 @@ Future<void> _run(
   } catch (e, st) {
     debugPrint('Failed to apply bulk tag edit: $e\n$st');
     if (context.mounted) {
-      showClosetimoToast(context, '태그를 바꾸지 못했어요. 다시 시도해 주세요.', isError: true);
+      showClosetimoToast(context, context.l10n.changeTagFailed, isError: true);
     }
     return;
   }
@@ -81,10 +82,12 @@ Future<void> _run(
   showClosetimoToast(
     context,
     changed == 0
-        ? (command.remove ? '뗄 태그가 없었어요' : '이미 모두 붙어 있어요')
+        ? (command.remove
+              ? context.l10n.noTagToRemove
+              : context.l10n.tagAlreadyAttached)
         : command.remove
-        ? '$changed벌에서 $label 태그를 뗐어요'
-        : '$changed벌에 $label 태그를 붙였어요',
+        ? context.l10n.tagRemovedFromItems(changed, label)
+        : context.l10n.tagAddedToItems(changed, label),
   );
 }
 
@@ -154,18 +157,18 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '선택한 $n벌 태그 편집',
+              context.l10n.editTagsForSelected(n),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: ClosetimoSpacing.md),
             Semantics(
-              label: '붙일 태그',
+              label: context.l10n.tagsToAdd,
               child: TextField(
                 controller: _ctl,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submitText(),
                 decoration: InputDecoration(
-                  hintText: '새 태그 입력 (예: 검정, 여름)',
+                  hintText: context.l10n.newTagHint,
                   filled: true,
                   fillColor: surfaces.containerLow,
                   isDense: true,
@@ -179,7 +182,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
                       onPressed: parseTagInput(v.text).isEmpty
                           ? null
                           : _submitText,
-                      child: const Text('붙이기'),
+                      child: Text(context.l10n.attach),
                     ),
                   ),
                 ),
@@ -187,7 +190,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
             ),
             if (addable.isNotEmpty) ...[
               const SizedBox(height: ClosetimoSpacing.md),
-              const Text('이미 쓴 태그 붙이기', style: caption),
+              Text(context.l10n.attachExistingTags, style: caption),
               const SizedBox(height: ClosetimoSpacing.sm),
               Wrap(
                 spacing: ClosetimoSpacing.sm,
@@ -195,7 +198,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
                 children: [
                   for (final s in addable)
                     Semantics(
-                      label: '$s 태그 붙이기',
+                      label: context.l10n.attachTagLabel(s),
                       excludeSemantics: true,
                       button: true,
                       child: ChipFilter(
@@ -210,7 +213,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
             ],
             if (present.isNotEmpty) ...[
               const SizedBox(height: ClosetimoSpacing.md),
-              const Text('선택한 옷에서 떼기', style: caption),
+              Text(context.l10n.detachFromSelected, style: caption),
               const SizedBox(height: ClosetimoSpacing.sm),
               Wrap(
                 spacing: ClosetimoSpacing.sm,
@@ -218,7 +221,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
                 children: [
                   for (final e in present.entries)
                     Semantics(
-                      label: '${e.key} 태그 떼기, ${e.value}벌',
+                      label: context.l10n.detachTagLabel(e.key, e.value),
                       excludeSemantics: true,
                       button: true,
                       child: ChipFilter(
@@ -234,7 +237,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
               ),
             ],
             const SizedBox(height: ClosetimoSpacing.md),
-            const Text('태그를 떼도 옷과 착용 기록은 그대로 남아요.', style: caption),
+            Text(context.l10n.detachTagHint, style: caption),
           ],
         ),
       ),

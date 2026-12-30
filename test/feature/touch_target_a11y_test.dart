@@ -20,6 +20,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 const _min = ClosetimoSize.minTouchTarget;
 
@@ -221,7 +222,7 @@ void main() {
         _host(BottomNav(current: BottomNavTab.home, onTap: (_) {})),
       );
       for (final t in BottomNavTab.values) {
-        _expectMinSemanticsSize(tester, t.label);
+        _expectMinSemanticsSize(tester, t.labelOf(koL10n));
       }
       handle.dispose();
     });
@@ -297,7 +298,7 @@ void main() {
       );
 
       expect(
-        tester.getSemantics(find.text(CareMethod.machine.label)),
+        tester.getSemantics(find.text(CareMethod.machine.labelOf(koL10n))),
         isSemantics(
           isButton: true,
           hasSelectedState: true,
@@ -306,7 +307,7 @@ void main() {
         ),
       );
       expect(
-        tester.getSemantics(find.text(CareMethod.handWash.label)),
+        tester.getSemantics(find.text(CareMethod.handWash.labelOf(koL10n))),
         isSemantics(
           hasSelectedState: true,
           isSelected: false,

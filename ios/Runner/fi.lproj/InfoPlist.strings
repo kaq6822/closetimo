@@ -1,0 +1,5 @@
+/* tool/l10n/sync_platform.dart가 만든다. 문구는 lib/l10n/app_fi.arb에서 고친다. */
+"CFBundleDisplayName" = "Closetimo";
+"CFBundleName" = "Closetimo";
+"NSCameraUsageDescription" = "Closetimo käyttää kameraa vaatteidesi kuvaamiseen ja lisäämiseen vaatekaappiin. Kuvat tallennetaan vain tälle laitteelle.";
+"NSPhotoLibraryUsageDescription" = "Closetimo tarvitsee kuvien käyttöoikeuden, jotta voit lisätä vaatteidesi kuvia vaatekaappiin. Valitsemasi kuvat tallennetaan vain tälle laitteelle.";

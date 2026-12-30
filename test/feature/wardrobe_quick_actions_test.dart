@@ -21,6 +21,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import '../support/l10n.dart';
 
 class _FakeItemRepository implements ItemRepository {
   _FakeItemRepository(this.items);
@@ -193,7 +194,7 @@ void main() {
     // 종류 칩은 여러 줄 Wrap이 아니라 한 줄 가로 스크롤이다.
     expect(
       find.ancestor(
-        of: find.text(Category.outer.label),
+        of: find.text(Category.outer.labelOf(koL10n)),
         matching: find.byWidgetPredicate(
           (w) =>
               w is SingleChildScrollView &&

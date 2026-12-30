@@ -5,7 +5,9 @@ import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/data/models/user_preferences.dart';
 import 'package:closetimo/data/models/wear_event.dart';
 import 'package:closetimo/data/reminders/reminder_planner.dart';
+import 'package:closetimo/l10n/reminder_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 const _eight = 20 * 60;
 
@@ -52,6 +54,7 @@ List<Reminder> _plan(
   items: items,
   events: events,
   now: now ?? _now,
+  texts: LocalizedReminderTexts(koL10n),
 );
 
 void main() {

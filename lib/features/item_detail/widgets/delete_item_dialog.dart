@@ -2,6 +2,7 @@
 // 삭제 전 반드시 사용자 확인을 거친다. 001 DeleteEventDialog 패턴을 재사용한다.
 
 import 'package:flutter/material.dart';
+import '../../../l10n/l10n.dart';
 
 class DeleteItemDialog {
   const DeleteItemDialog._();
@@ -11,22 +12,18 @@ class DeleteItemDialog {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('이 옷을 삭제할까요?'),
+        title: Text(ctx.l10n.deleteItemTitle),
         // 좁은 화면에서 단어 중간 줄바꿈('없어\n요')을 피하도록 수동 개행.
         // #44 — 보관(기록 유지)과 구분되도록 기록까지 지워짐을 명시한다.
-        content: const Text(
-          '사진과 착용·세탁 기록까지 모두 지워지고\n'
-          '되돌릴 수 없어요.\n'
-          '기록을 남기려면 \'보관하기\'를 이용하세요.',
-        ),
+        content: Text(ctx.l10n.deleteItemBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
+            child: Text(ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제'),
+            child: Text(ctx.l10n.delete),
           ),
         ],
       ),

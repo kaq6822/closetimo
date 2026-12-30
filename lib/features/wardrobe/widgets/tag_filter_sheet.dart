@@ -7,6 +7,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/chip_filter.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../data/models/item_tags.dart';
+import '../../../l10n/l10n.dart';
 
 /// 태그 선택 시트를 띄운다. 적용하면 고른 태그 집합(빈 집합 = 조건 해제),
 /// 닫으면 null.
@@ -61,11 +62,14 @@ class _TagFilterSheetState extends State<_TagFilterSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('태그로 찾기', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.findByTag,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: ClosetimoSpacing.xs),
-          const Text(
-            '고른 태그 중 하나라도 붙은 옷을 보여줘요. 종류·용도 조건과는 함께 적용돼요.',
-            style: TextStyle(
+          Text(
+            context.l10n.findByTagHint,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 12,
               color: ClosetimoColors.muted,
@@ -98,12 +102,14 @@ class _TagFilterSheetState extends State<_TagFilterSheet> {
                 onPressed: _picked.isEmpty
                     ? null
                     : () => setState(_picked.clear),
-                child: const Text('선택 해제'),
+                child: Text(context.l10n.clearSelection),
               ),
               const SizedBox(width: ClosetimoSpacing.sm),
               Expanded(
                 child: PrimaryButton(
-                  label: _picked.isEmpty ? '전체 보기' : '${_picked.length}개 태그 적용',
+                  label: _picked.isEmpty
+                      ? context.l10n.showAll
+                      : context.l10n.applyTags(_picked.length),
                   onPressed: () => Navigator.pop(context, {..._picked}),
                 ),
               ),

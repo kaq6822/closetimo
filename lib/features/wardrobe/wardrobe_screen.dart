@@ -29,6 +29,8 @@ import 'widgets/detail_filter_sheet.dart';
 import 'widgets/filter_result_bar.dart';
 import 'widgets/garment_tile.dart';
 import 'widgets/wardrobe_filter_bar.dart';
+import '../../l10n/item_labels.dart';
+import '../../l10n/l10n.dart';
 
 class WardrobeScreen extends ConsumerStatefulWidget {
   const WardrobeScreen({this.initialFilter = const ItemFilter(), super.key});
@@ -176,14 +178,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       for (final id in targets) {
         await laundry.toggle(id);
       }
-    }, failureMessage: '세탁 바구니에 담지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: context.l10n.addToBasketFailed);
     if (!ok || !mounted) return;
     ref.read(wardrobeSelectionProvider.notifier).exit();
     showClosetimoToast(
       context,
       targets.isEmpty
-          ? '이미 모두 세탁 바구니에 있어요'
-          : '${targets.length}점을 세탁 바구니에 담았어요',
+          ? context.l10n.allInBasketAlready
+          : context.l10n.itemsAddedToBasket(targets.length),
     );
   }
 
@@ -226,8 +228,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           child: Center(
             child: Text(
               filtered
-                  ? '검색 결과가 없습니다.'
-                  : '아직 등록된 옷이 없어요.\n오른쪽 위 + 버튼으로 첫 옷을 등록해 보세요.',
+                  ? context.l10n.noSearchResults
+                  : context.l10n.wardrobeEmpty,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Manrope',
@@ -242,9 +244,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     }
     return SliverPadding(
       // 마지막 타일이 하단 탭바와 겹치지 않도록 그리드 끝에 여백을 둔다.
-      padding: const EdgeInsets.only(
-        left: ClosetimoSpacing.lg,
-        right: ClosetimoSpacing.lg,
+      padding: const EdgeInsetsDirectional.only(
+        start: ClosetimoSpacing.lg,
+        end: ClosetimoSpacing.lg,
         bottom: ClosetimoSpacing.space76,
       ),
       sliver: SliverGrid(
@@ -271,6 +273,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final currentSeason = Season.ofMonth(ref.watch(clockProvider).now().month);
     final filter = _scope.copyWith(
       query: _query,
+      texts: LocalizedAttributeTexts(context.l10n),
       readyToWear: _readyToWear,
       season: _seasonOnly ? currentSeason : null,
     );
@@ -315,14 +318,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     sliver: SliverList.list(
                       children: [
                         Text(
-                          '내 옷장',
+                          context.l10n.myWardrobe,
                           style: Theme.of(context).textTheme.displaySmall,
                         ),
                         // #21 — 헤더를 줄여 첫 줄 타일이 첫 화면에 보이게 한다.
                         const SizedBox(height: ClosetimoSpacing.space4),
-                        const Text(
-                          '청결도와 착용 빈도에 따라 정리된 컬렉션입니다.',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.wardrobeIntro,
+                          style: const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13,
                             color: ClosetimoColors.muted,
@@ -357,7 +360,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     stream: () =>
                         repo.watchFiltered(filter: filter, sort: _sort),
                     streamKey: (repo, filter, _sort),
-                    errorMessage: '옷장을 불러오지 못했어요',
+                    errorMessage: context.l10n.wardrobeLoadFailed,
                     wrapState: (child) => SliverToBoxAdapter(child: child),
                     builder: (ctx, items) {
                       _resetScrollIfEmpty(items);
@@ -390,7 +393,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   ? null
                   : SelectionActionBar(
                       count: selection.count,
-                      filterSummary: describeItemFilter(filter),
+                      filterSummary: describeItemFilter(filter, context.l10n),
                       onSelectAll: () => ref
                           .read(wardrobeSelectionProvider.notifier)
                           .selectAll(_visibleItems.map((i) => i.id)),
@@ -400,7 +403,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                           ref.read(wardrobeSelectionProvider.notifier).exit(),
                       actions: [
                         SelectionAction(
-                          label: '바구니에 담기',
+                          label: context.l10n.addToBasketShort,
                           icon: Icons.local_laundry_service_outlined,
                           onPressed: () => _addSelectedToLaundry(selection.ids),
                         ),

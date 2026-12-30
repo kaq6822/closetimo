@@ -27,10 +27,10 @@ import 'package:closetimo/data/suggestions/attribute_suggester.dart';
 import 'package:closetimo/features/add_item/new_item_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:closetimo/l10n/l10n.dart';
 
 class FixedClock implements Clock {
   FixedClock(this.value);
@@ -340,6 +340,7 @@ Widget testApp({
   DateTime? now,
   List<Override> extra = const [],
   TransitionBuilder? appBuilder,
+  Locale locale = baseLocale,
 }) {
   final visionFake = vision ?? FakeVision();
   return ProviderScope(
@@ -371,12 +372,9 @@ Widget testApp({
         if (!ready) return const SizedBox.shrink();
         return MaterialApp.router(
           theme: buildClosetimoTheme(),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('ko', 'KR')],
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: ref.watch(goRouterProvider),
           builder: appBuilder,
         );

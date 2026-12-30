@@ -23,6 +23,8 @@ import '../../data/repositories/item_repository.dart';
 import 'batch_suggestions.dart';
 import 'widgets/attribute_pickers.dart';
 import 'widgets/category_picker.dart';
+import '../../l10n/item_labels.dart';
+import '../../l10n/l10n.dart';
 
 /// `/sort-items?ids=1,2,3` 쿼리를 해석한다. 없거나 비면 null(활성 미분류 전체).
 List<int>? parseSortItemIds(String? raw) {
@@ -36,14 +38,19 @@ List<int>? parseSortItemIds(String? raw) {
 }
 
 /// 이름이 자동으로 만든 이름(또는 기본 이름)이면 속성이 바뀔 때 다시 만든다.
-bool hasAutoName(Item item) =>
-    item.name == untitledItemName ||
-    item.name ==
-        autoItemName(
-          category: item.category,
-          subType: item.subType,
-          colors: item.colors,
-        );
+///
+/// 이름은 만든 때의 언어로 저장되므로 지원하는 모든 언어로 비교한다(007).
+bool hasAutoName(Item item) => allAttributeTexts.any(
+  (texts) =>
+      item.name == texts.untitled ||
+      item.name ==
+          autoItemName(
+            category: item.category,
+            subType: item.subType,
+            colors: item.colors,
+            texts: texts,
+          ),
+);
 
 class SortItemsScreen extends ConsumerStatefulWidget {
   const SortItemsScreen({this.ids, super.key});
@@ -182,6 +189,7 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
       category: _category,
       subType: _subType,
       colors: _colors,
+      texts: LocalizedAttributeTexts(context.l10n),
     );
   }
 
@@ -221,7 +229,7 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
       } else {
         await _show(_index + 1);
       }
-    }, failureMessage: '저장하지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: context.l10n.saveFailed);
   }
 
   Future<void> _skip() async {
@@ -235,7 +243,9 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
   void _finish() {
     if (!mounted || _closing) return;
     _closing = true;
-    if (_sorted > 0) showClosetimoToast(context, '$_sorted벌을 정리했어요');
+    if (_sorted > 0) {
+      showClosetimoToast(context, context.l10n.sortedItems(_sorted));
+    }
     // pop 애니메이션 중에도 mounted는 true이므로 이 라우트가 맨 위일 때만 닫는다.
     if (ModalRoute.of(context)?.isCurrent ?? true) context.pop();
   }
@@ -262,13 +272,13 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
           child: Column(
             children: [
               TopBar(
-                subtitle: '정리하기',
+                subtitle: context.l10n.sortItemsTitle,
                 onBack: _close,
                 rightSlot: item == null
                     ? null
                     : Padding(
-                        padding: const EdgeInsets.only(
-                          right: ClosetimoSpacing.md,
+                        padding: const EdgeInsetsDirectional.only(
+                          end: ClosetimoSpacing.md,
                         ),
                         child: Text(
                           '${_index + 1} / $total',
@@ -338,8 +348,8 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
           ),
           const SizedBox(height: ClosetimoSpacing.lg),
           _SectionLabel(
-            '종류',
-            note: _photoHint ? '사진에서 골랐어요. 맞지 않으면 바꿔 주세요' : null,
+            context.l10n.categoryLabel,
+            note: _photoHint ? context.l10n.pickedFromPhoto : null,
           ),
           CategoryPicker(
             value: _category,
@@ -351,7 +361,7 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
           ),
           if (ItemAttributes.subTypesOf(_category).isNotEmpty) ...[
             const SizedBox(height: ClosetimoSpacing.lg),
-            const _SectionLabel('세부 종류'),
+            _SectionLabel(context.l10n.subTypeLabel),
             SubTypePicker(
               category: _category,
               value: _subType,
@@ -362,20 +372,23 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
             ),
           ],
           const SizedBox(height: ClosetimoSpacing.lg),
-          const _SectionLabel('색상', note: '최대 3개, 첫 색이 대표 색'),
+          _SectionLabel(
+            context.l10n.colorLabel,
+            note: context.l10n.colorLimitHint,
+          ),
           ColorPicker(
             value: _colors,
             onChanged: (v) => setState(() => _colors = v),
           ),
           const SizedBox(height: ClosetimoSpacing.lg),
-          const _SectionLabel('계절'),
+          _SectionLabel(context.l10n.seasonLabel),
           SeasonPicker(
             value: _seasons,
             suggested: suggestedSeasons,
             onChanged: (v) => setState(() => _seasons = v),
           ),
           const SizedBox(height: ClosetimoSpacing.lg),
-          const _SectionLabel('용도'),
+          _SectionLabel(context.l10n.purposeLabel),
           PurposePicker(
             value: _purposes,
             onChanged: (v) => setState(() => _purposes = v),
@@ -399,12 +412,16 @@ class _SortItemsScreenState extends ConsumerState<SortItemsScreen>
         children: [
           TextButton(
             onPressed: actionBusy ? null : _skip,
-            child: const Text('나중에'),
+            child: Text(context.l10n.later),
           ),
           const SizedBox(width: ClosetimoSpacing.sm),
           Expanded(
             child: PrimaryButton(
-              label: actionBusy ? '저장 중…' : (_isLast ? '저장하고 끝내기' : '저장하고 다음'),
+              label: actionBusy
+                  ? context.l10n.saving
+                  : (_isLast
+                        ? context.l10n.saveAndFinish
+                        : context.l10n.saveAndNext),
               trailing: Icon(
                 _isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
               ),
@@ -520,9 +537,9 @@ class _EmptyQueue extends StatelessWidget {
               color: ClosetimoColors.primary,
             ),
             const SizedBox(height: ClosetimoSpacing.md),
-            const Text(
-              '정리할 옷이 없어요',
-              style: TextStyle(
+            Text(
+              context.l10n.nothingToSort,
+              style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -532,7 +549,7 @@ class _EmptyQueue extends StatelessWidget {
             const SizedBox(height: ClosetimoSpacing.sm),
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('돌아가기'),
+              child: Text(context.l10n.goBackButton),
             ),
           ],
         ),

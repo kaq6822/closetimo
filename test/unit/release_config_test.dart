@@ -29,7 +29,11 @@ void main() {
     ).firstMatch(_read('pubspec.yaml'))!.group(1);
     expect(
       _read('lib/features/settings/settings_screen.dart'),
-      contains("label: '앱 정보', textValue: 'v$version'"),
+      matches(
+        RegExp(
+          "label: context\\.l10n\\.appInfo,\\s*textValue: 'v${RegExp.escape(version!)}'",
+        ),
+      ),
     );
   });
 

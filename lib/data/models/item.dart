@@ -143,7 +143,8 @@ enum Season {
 }
 
 extension SeasonLabel on Season {
-  String get label => switch (this) {
+  /// 한국어 기준 라벨. 화면에는 `lib/l10n/item_labels.dart`의 `labelOf`를 쓴다.
+  String get labelKo => switch (this) {
     Season.spring => '봄',
     Season.summer => '여름',
     Season.autumn => '가을',
@@ -158,14 +159,6 @@ extension SeasonLabel on Season {
 /// - [seasonal]: 계절이 지나 잠시 넣어 둔 옷. 다시 꺼낼 예정.
 /// - [noLongerOwned]: 처분·양도 등으로 더 이상 갖고 있지 않은 옷. 기록 보존용.
 enum ArchiveReason { unspecified, seasonal, noLongerOwned }
-
-extension ArchiveReasonLabel on ArchiveReason {
-  String get label => switch (this) {
-    ArchiveReason.unspecified => '사유 없음',
-    ArchiveReason.seasonal => '계절 보관',
-    ArchiveReason.noLongerOwned => '더 이상 갖고 있지 않음',
-  };
-}
 
 /// 사진 표시 규칙(005 FR-513).
 extension ItemPhotoRules on Item {
@@ -217,7 +210,8 @@ enum Category {
 }
 
 extension CategoryLabel on Category {
-  String get label => switch (this) {
+  /// 한국어 기준 라벨. 화면에는 `lib/l10n/item_labels.dart`의 `labelOf`를 쓴다.
+  String get labelKo => switch (this) {
     Category.outer => '아우터',
     Category.top => '상의',
     Category.bottom => '하의',
@@ -255,13 +249,6 @@ enum HomeBucket {
     for (final c in Category.values)
       if (c.homeBucket == this) c,
   };
-
-  String get label => switch (this) {
-    HomeBucket.outer => Category.outer.label,
-    HomeBucket.top => Category.top.label,
-    HomeBucket.bottom => Category.bottom.label,
-    HomeBucket.others => '그 외',
-  };
 }
 
 /// 선택 용도 축(#41, 005 확장). 종류와 독립이며 여러 개를 가질 수 있다. ordinal
@@ -287,30 +274,11 @@ enum ItemPurpose {
   ];
 }
 
-extension ItemPurposeLabel on ItemPurpose {
-  String get label => switch (this) {
-    ItemPurpose.sport => '운동',
-    ItemPurpose.daily => '데일리',
-    ItemPurpose.work => '출근',
-    ItemPurpose.outing => '외출·모임',
-    ItemPurpose.formal => '격식',
-    ItemPurpose.travel => '여행',
-    ItemPurpose.home => '홈웨어',
-  };
-}
-
 /// 관리 방법. ordinal 저장이므로 **끝에만 추가**한다.
 /// [unspecified]('미지정')는 관리 방법을 정하지 않은 옷이다(#45).
 enum CareMethod { dryClean, machine, handWash, unspecified }
 
 extension CareMethodLabel on CareMethod {
-  String get label => switch (this) {
-    CareMethod.dryClean => '드라이클리닝',
-    CareMethod.machine => '기계세탁',
-    CareMethod.handWash => '핸드워시',
-    CareMethod.unspecified => '미지정',
-  };
-
   String get code => switch (this) {
     CareMethod.dryClean => 'DRY CLEAN',
     CareMethod.machine => 'MACHINE',

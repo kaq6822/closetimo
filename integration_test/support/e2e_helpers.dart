@@ -6,8 +6,16 @@
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
+/// 기기 언어와 관계없이 앱을 한국어로 띄운다(007). E2E는 한국어 문구로 화면을 찾는다.
+/// 앱을 시작하기 전에 부른다.
+void useKoreanApp(WidgetTester tester) {
+  tester.platformDispatcher.localesTestValue = const [Locale('ko', 'KR')];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+}
 
 bool _surfaceConverted = false;
 

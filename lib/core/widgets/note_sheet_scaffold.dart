@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/tokens.dart';
 import 'primary_button.dart';
+import '../../l10n/l10n.dart';
 
 const int kNoteMaxLength = 80;
 
@@ -164,7 +165,7 @@ class _NoteSheetScaffoldState extends State<NoteSheetScaffold> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('취소'),
+                    child: Text(context.l10n.cancel),
                   ),
                   const Spacer(),
                   PrimaryButton(

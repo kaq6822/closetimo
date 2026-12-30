@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../l10n/l10n.dart';
 
 /// 분 휠의 간격.
 const int reminderMinuteStep = 5;
@@ -97,9 +98,9 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
                 ),
               ),
               const SizedBox(height: ClosetimoSpacing.space18),
-              const Text(
-                '알림 시간',
-                style: TextStyle(
+              Text(
+                context.l10n.reminderTime,
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -107,9 +108,9 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
                 ),
               ),
               const SizedBox(height: ClosetimoSpacing.xs),
-              const Text(
-                '켜 둔 알림을 모두 이 시간에 보내요.',
-                style: TextStyle(
+              Text(
+                context.l10n.reminderTimeHint,
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 13,
                   color: ClosetimoColors.muted,
@@ -159,11 +160,11 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('취소'),
+                    child: Text(context.l10n.cancel),
                   ),
                   const Spacer(),
                   PrimaryButton(
-                    label: '저장',
+                    label: context.l10n.save,
                     leading: const Icon(Icons.check_rounded),
                     onPressed: _save,
                   ),

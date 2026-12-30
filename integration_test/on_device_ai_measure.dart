@@ -37,9 +37,9 @@ void measureMain(
     )..createSync(recursive: true);
     final out = <String, Object?>{'stage': 'loading photos'};
     Future<void> update() async {
-      File('${outDir.path}/results.json').writeAsStringSync(
-        const JsonEncoder.withIndent(' ').convert(out),
-      );
+      File(
+        '${outDir.path}/results.json',
+      ).writeAsStringSync(const JsonEncoder.withIndent(' ').convert(out));
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -59,7 +59,12 @@ void measureMain(
 
     await update();
     final photos = await loadPhotos();
-    await runAiMeasure(files: photos, out: out, onUpdate: update, aiWait: aiWait);
+    await runAiMeasure(
+      files: photos,
+      out: out,
+      onUpdate: update,
+      aiWait: aiWait,
+    );
     // 결과를 읽을 수 있게 화면을 유지한다(원격 기기에서 스크린샷).
     await Future<void>.delayed(const Duration(minutes: 20));
   }, timeout: const Timeout(Duration(minutes: 60)));

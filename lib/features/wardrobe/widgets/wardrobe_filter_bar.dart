@@ -17,6 +17,8 @@ import '../../../data/models/item_filter.dart';
 import '../../../data/models/item_tags.dart';
 import '../../../data/repositories/item_repository.dart';
 import 'tag_filter_sheet.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class WardrobeFilterBar extends StatelessWidget {
   const WardrobeFilterBar({
@@ -79,8 +81,8 @@ class WardrobeFilterBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
               child: IconButton(
                 tooltip: scope.detailCount == 0
-                    ? '상세 필터'
-                    : '상세 필터 ${scope.detailCount}개 적용됨',
+                    ? context.l10n.detailFilter
+                    : context.l10n.detailFilterActive(scope.detailCount),
                 onPressed: onOpenDetail,
                 icon: Badge(
                   isLabelVisible: scope.detailCount > 0,
@@ -124,13 +126,15 @@ class WardrobeFilterBar extends StatelessWidget {
                 child: Row(
                   children: [
                     ChipFilter(
-                      label: '입을 수 있음',
+                      label: context.l10n.readyToWear,
                       active: readyToWear,
                       onTap: () => onReadyToWearChanged(!readyToWear),
                     ),
                     const SizedBox(width: ClosetimoSpacing.sm),
                     ChipFilter(
-                      label: '${currentSeason.label} 옷',
+                      label: context.l10n.seasonItems(
+                        currentSeason.labelOf(context.l10n),
+                      ),
                       active: seasonOnly,
                       onTap: () => onSeasonOnlyChanged(!seasonOnly),
                     ),
@@ -148,12 +152,14 @@ class WardrobeFilterBar extends StatelessWidget {
           child: !seasonOnly
               ? null
               : Padding(
-                  padding: const EdgeInsets.only(
+                  padding: const EdgeInsetsDirectional.only(
                     top: ClosetimoSpacing.sm,
-                    left: ClosetimoSpacing.space4,
+                    start: ClosetimoSpacing.space4,
                   ),
                   child: Text(
-                    '계절에 ${currentSeason.label}이 있거나 계절을 정하지 않은 옷이에요.',
+                    context.l10n.seasonFilterHint(
+                      currentSeason.labelOf(context.l10n),
+                    ),
                     style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 12,
@@ -167,15 +173,14 @@ class WardrobeFilterBar extends StatelessWidget {
         AnimatedReveal(
           child: !readyToWear
               ? null
-              : const Padding(
-                  padding: EdgeInsets.only(
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(
                     top: ClosetimoSpacing.sm,
-                    left: ClosetimoSpacing.space4,
+                    start: ClosetimoSpacing.space4,
                   ),
                   child: Text(
-                    '관리 권장(세탁 필요) 전이고 세탁 바구니에 없는 옷이에요. '
-                    '기록된 상태 기준이니 실제 상태는 직접 확인해 주세요.',
-                    style: TextStyle(
+                    context.l10n.readyFilterHint,
+                    style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 12,
                       color: ClosetimoColors.muted,
@@ -199,7 +204,7 @@ class WardrobeFilterBar extends StatelessWidget {
           // 다시 올라오므로, 바깥 탭에서 포커스를 해제한다.
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           decoration: InputDecoration(
-            hintText: '옷 이름·색상·브랜드·태그 검색',
+            hintText: context.l10n.searchHint,
             prefixIcon: const Icon(
               Icons.search_rounded,
               color: ClosetimoColors.muted,
@@ -208,7 +213,7 @@ class WardrobeFilterBar extends StatelessWidget {
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: '검색어 지우기',
+                    tooltip: context.l10n.clearSearch,
                     icon: const Icon(
                       Icons.close_rounded,
                       color: ClosetimoColors.muted,
@@ -233,10 +238,10 @@ class WardrobeFilterBar extends StatelessWidget {
         ),
       );
 
-  String _tagChipLabel() => switch (scope.tags.length) {
-    0 => '태그',
-    1 => '태그: ${scope.tags.single}',
-    final n => '태그 $n개',
+  String _tagChipLabel(AppLocalizations l) => switch (scope.tags.length) {
+    0 => l.tagLabel,
+    1 => l.tagFilterSingle(scope.tags.single),
+    final n => l.tagFilterCount(n),
   };
 
   Future<void> _pickTags(BuildContext context) async {
@@ -253,24 +258,28 @@ class WardrobeFilterBar extends StatelessWidget {
 
   List<Widget> _scopeChips(BuildContext context) => [
     ChipFilter(
-      label: '전체',
+      label: context.l10n.all,
       active: scope.categories.isEmpty,
       onTap: () => onScopeChanged(scope.copyWith(categories: {})),
     ),
     // #37 — 홈 '그 외' 카드처럼 여러 종류를 합산한 범위로 들어오면
     // 개별 '기타'와 구분되는 합산 칩을 선택 상태로 보여준다.
     if (scope.groupBucket case final bucket?)
-      ChipFilter(label: '${bucket.label} 전체', active: true, onTap: () {}),
+      ChipFilter(
+        label: context.l10n.bucketAll(bucket.labelOf(context.l10n)),
+        active: true,
+        onTap: () {},
+      ),
     for (final c in Category.selectable)
       ChipFilter(
-        label: c.label,
+        label: c.labelOf(context.l10n),
         active: scope.categories.length == 1 && scope.categories.contains(c),
         onTap: () => onScopeChanged(scope.copyWith(categories: {c})),
       ),
     // #46 — 사용자 태그 축(OR). 기본 접힘: 칩 하나로 시트를 연다.
     if (tagUsages.isNotEmpty || scope.tags.isNotEmpty)
       ChipFilter(
-        label: _tagChipLabel(),
+        label: _tagChipLabel(context.l10n),
         active: scope.tags.isNotEmpty,
         onTap: () => _pickTags(context),
       ),
@@ -278,16 +287,16 @@ class WardrobeFilterBar extends StatelessWidget {
 }
 
 /// 버튼에 보이는 짧은 이름. 메뉴에서는 [_sortLabel]로 설명까지 보인다.
-String _sortShortLabel(WardrobeSort s) => switch (s) {
-  WardrobeSort.statusCleanFirst => '상태순',
-  WardrobeSort.recentlyWorn => '최근 착용순',
-  WardrobeSort.mostWorn => '착용 빈도순',
+String _sortShortLabel(WardrobeSort s, AppLocalizations l) => switch (s) {
+  WardrobeSort.statusCleanFirst => l.sortStatusShort,
+  WardrobeSort.recentlyWorn => l.sortRecentShort,
+  WardrobeSort.mostWorn => l.sortMostWornShort,
 };
 
-String _sortLabel(WardrobeSort s) => switch (s) {
-  WardrobeSort.statusCleanFirst => '정렬: 상태순 (깨끗한 옷 먼저)',
-  WardrobeSort.recentlyWorn => '정렬: 최근 착용순',
-  WardrobeSort.mostWorn => '정렬: 착용 빈도순',
+String _sortLabel(WardrobeSort s, AppLocalizations l) => switch (s) {
+  WardrobeSort.statusCleanFirst => l.sortStatus,
+  WardrobeSort.recentlyWorn => l.sortRecent,
+  WardrobeSort.mostWorn => l.sortMostWorn,
 };
 
 /// 정렬 선택. 메뉴를 루트 Navigator에 열어 하단 탭까지 덮는다(DropdownButton은
@@ -320,7 +329,7 @@ class _SortButtonState extends State<_SortButton> {
         borderRadius: BorderRadius.circular(ClosetimoRadius.lg),
         child: PopupMenuButton<WardrobeSort>(
           key: _menu,
-          tooltip: '정렬 방식 선택',
+          tooltip: context.l10n.sortPicker,
           useRootNavigator: true,
           initialValue: widget.sort,
           onSelected: widget.onChanged,
@@ -334,7 +343,7 @@ class _SortButtonState extends State<_SortButton> {
               PopupMenuItem(
                 value: s,
                 child: Text(
-                  _sortLabel(s),
+                  _sortLabel(s, context.l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textStyle,
@@ -350,8 +359,10 @@ class _SortButtonState extends State<_SortButton> {
               children: [
                 Expanded(
                   child: Text(
-                    _sortShortLabel(widget.sort),
-                    semanticsLabel: '정렬: ${_sortShortLabel(widget.sort)}',
+                    _sortShortLabel(widget.sort, context.l10n),
+                    semanticsLabel: context.l10n.sortLabel(
+                      _sortShortLabel(widget.sort, context.l10n),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textStyle,

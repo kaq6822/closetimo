@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class CareMethodPicker extends StatelessWidget {
   const CareMethodPicker({
@@ -29,7 +31,7 @@ class CareMethodPicker extends StatelessWidget {
     Widget tile(CareMethod m) => Expanded(
       child: _CareTile(
         icon: _iconOf(m),
-        label: m.label,
+        label: m.labelOf(context.l10n),
         active: value == m,
         bg: surfaces.containerLow,
         activeBg: surfaces.tertiarySoft,

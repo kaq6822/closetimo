@@ -1,0 +1,5 @@
+/* tool/l10n/sync_platform.dart가 만든다. 문구는 lib/l10n/app_zh_Hant.arb에서 고친다. */
+"CFBundleDisplayName" = "Closetimo";
+"CFBundleName" = "Closetimo";
+"NSCameraUsageDescription" = "Closetimo 需要使用相機拍攝衣物照片並加入衣櫥。照片只會儲存在這部裝置上。";
+"NSPhotoLibraryUsageDescription" = "Closetimo 需要取用照片，讓你選擇衣物照片並加入衣櫥。所選照片只會儲存在這部裝置上。";

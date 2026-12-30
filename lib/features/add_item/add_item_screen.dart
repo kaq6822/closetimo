@@ -34,6 +34,8 @@ import 'widgets/category_picker.dart';
 import 'widgets/photo_picker_card.dart';
 import 'widgets/tag_input.dart';
 import 'widgets/wash_cycle_stepper.dart';
+import '../../l10n/item_labels.dart';
+import '../../l10n/l10n.dart';
 
 class AddItemScreen extends ConsumerStatefulWidget {
   const AddItemScreen({this.editId, super.key});
@@ -156,7 +158,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
     final item = await ref.read(itemRepositoryProvider).get(widget.editId!);
     if (!mounted) return;
     if (item == null) {
-      showClosetimoToast(context, '옷을 찾을 수 없어요');
+      showClosetimoToast(context, context.l10n.itemNotFound);
       context.pop();
       return;
     }
@@ -338,7 +340,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
       // FR-503 — 등록 모드에서만 이름 키워드로 비어 있는 축을 채운다. 수정 모드는
       // 이미 정리된 옷이라 이름만 고쳐도 속성이 바뀌면 의도치 않은 변경이 된다.
       if (!_isEdit) {
-        final s = AttributeSuggestion.fromName(v);
+        final s = AttributeSuggestion.fromName(
+          v,
+          texts: LocalizedAttributeTexts(context.l10n),
+        );
         _clearStaleNameAxes(s);
         // 이름이 비운 축에는 사진 제안을 되살린다(이름 > 사진 순위는 그대로).
         _applySuggestion(_photoSuggestion, _Rank.photo);
@@ -389,7 +394,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
       if (mounted) {
         showClosetimoToast(
           context,
-          '사진을 불러오지 못했어요. 사진 접근 권한을 확인해 주세요.',
+          context.l10n.photoLoadFailed,
           isError: true,
         );
       }
@@ -405,6 +410,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
     var failed = 0;
     // 등록 중 화면이 사라져도(딥링크·라우터 리셋) 제안을 넘길 수 있게 notifier를 먼저 받아 둔다.
     final suggestions = ref.read(batchSuggestionsProvider.notifier);
+    final texts = LocalizedAttributeTexts(context.l10n);
     await runGuarded(
       () async {
         // 진행 대화상자는 루프가 끝나면 직접 닫으므로 기다리지 않는다.
@@ -437,7 +443,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                 colors: s.colors,
                 tempPhoto: file,
                 tempCutout: analysis.cutout,
-              ).forCreate();
+              ).forCreate(texts);
               final id = await repo.create(draft);
               ids.add(id);
               if (s.category != null) hints[id] = s;
@@ -455,20 +461,20 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
         }
       },
       tag: _SaveAction.batch,
-      failureMessage: '사진을 등록하지 못했어요. 다시 시도해 주세요.',
+      failureMessage: context.l10n.photoAddFailed,
     );
     progress.dispose();
     if (hints.isNotEmpty) suggestions.update((m) => {...m, ...hints});
     if (!mounted) return;
     if (ids.isEmpty) {
-      showClosetimoToast(context, '사진을 등록하지 못했어요. 다시 시도해 주세요.', isError: true);
+      showClosetimoToast(context, context.l10n.photoAddFailed, isError: true);
       return;
     }
     showClosetimoToast(
       context,
       failed == 0
-          ? '${ids.length}벌을 만들었어요. 하나씩 정리해 볼까요?'
-          : '${ids.length}벌을 만들었어요. $failed장은 등록하지 못했어요',
+          ? context.l10n.batchCreated(ids.length)
+          : context.l10n.batchCreatedPartly(ids.length, failed),
       placement: ToastPlacement.top,
     );
     context.pushReplacementNamed(
@@ -495,16 +501,16 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
     final keep = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('작성을 그만두시겠어요?'),
-        content: const Text('지금까지 입력한 내용이 사라져요.'),
+        title: Text(ctx.l10n.discardFormTitle),
+        content: Text(ctx.l10n.discardFormBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('계속 작성'),
+            child: Text(ctx.l10n.keepEditing),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('나가기'),
+            child: Text(ctx.l10n.discard),
           ),
         ],
       ),
@@ -525,8 +531,8 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
       () => _persist(next: next),
       tag: next ? _SaveAction.saveAndNext : _SaveAction.save,
       failureMessage: _isEdit
-          ? '수정에 실패했어요. 다시 시도해 주세요.'
-          : '등록에 실패했어요. 다시 시도해 주세요.',
+          ? context.l10n.editFailed
+          : context.l10n.addFailed,
       // #22 N-02 — 실패 시 수정 화면에 머물고 하단 CTA를 가리지 않도록 상단.
       placement: _isEdit ? ToastPlacement.top : ToastPlacement.bottom,
     );
@@ -534,6 +540,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
 
   Future<void> _persist({required bool next}) async {
     final repo = ref.read(itemRepositoryProvider);
+    // 저장을 기다리는 동안 화면이 사라질 수 있어 문구를 먼저 잡아 둔다.
+    final l10n = context.l10n;
+    final texts = LocalizedAttributeTexts(l10n);
     final String message;
     if (_isEdit) {
       final photoChanged =
@@ -575,10 +584,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
           ..clear()
           ..clearLiveImages();
       }
-      message = '옷 정보를 수정했어요';
+      message = l10n.itemUpdated;
     } else {
-      await repo.create(_draft.forCreate());
-      message = next ? '저장했어요. 다음 옷을 등록해 주세요' : '새 옷이 옷장에 등록됐어요';
+      await repo.create(_draft.forCreate(texts));
+      message = next ? l10n.savedAddNext : l10n.itemAdded;
     }
     if (!context.mounted) return;
     if (next) {
@@ -614,12 +623,13 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
 
   /// 이름 칸 안내. 등록 모드에서 이름을 비우면 자동 이름으로 저장됨을 알린다(FR-502).
   String get _nameNote {
-    if (_isEdit) return '필수';
+    if (_isEdit) return context.l10n.required;
     if (_draft.name.trim().isNotEmpty) return '';
-    final auto = _draft.autoName;
-    return auto == NewItemDraft.untitledName
-        ? '이름 또는 사진 중 하나만 있어도 돼요'
-        : "비워 두면 '$auto'(으)로 저장돼요";
+    final texts = LocalizedAttributeTexts(context.l10n);
+    final auto = _draft.autoNameIn(texts);
+    return auto == texts.untitled
+        ? context.l10n.nameOrPhotoHint
+        : context.l10n.autoNameHint(auto);
   }
 
   @override
@@ -654,7 +664,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
           child: Column(
             children: [
               TopBar(
-                subtitle: _isEdit ? '옷 정보 수정' : '신규 옷 등록',
+                subtitle: _isEdit
+                    ? context.l10n.editItemSubtitle
+                    : context.l10n.newItemSubtitle,
                 onBack: () async {
                   final ok = await _confirmDiscard(context);
                   if (!ok || !context.mounted) return;
@@ -662,7 +674,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                 },
                 rightSlot: TextButton(
                   onPressed: _canSubmit ? _save : null,
-                  child: const Text('저장'),
+                  child: Text(context.l10n.save),
                 ),
               ),
               Expanded(
@@ -698,28 +710,34 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                       // FR-505 — 빈 폼에서만 여러 장 등록을 제안한다(입력 유실 방지).
                       if (!_isEdit && !_isDirty)
                         Align(
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: TextButton.icon(
                             onPressed: actionBusy ? null : _batchImport,
                             icon: const Icon(
                               Icons.photo_library_outlined,
                               size: 18,
                             ),
-                            label: const Text('여러 장 한 번에 등록'),
+                            label: Text(context.l10n.addMultiplePhotos),
                           ),
                         )
                       else
                         const SizedBox(height: ClosetimoSpacing.lg),
-                      _FieldLabel(label: '의류 명칭', note: _nameNote),
+                      _FieldLabel(
+                        label: context.l10n.itemNameLabel,
+                        note: _nameNote,
+                      ),
                       _FieldInput(
                         key: ValueKey('name-$_formGeneration'),
-                        label: '의류 명칭',
+                        label: context.l10n.itemNameLabel,
                         initial: _draft.name,
-                        hint: '예) 베이지 울 코트',
+                        hint: context.l10n.itemNameExample,
                         onChanged: _onNameChanged,
                       ),
                       const SizedBox(height: ClosetimoSpacing.lg),
-                      const _FieldLabel(label: '종류', note: '선택'),
+                      _FieldLabel(
+                        label: context.l10n.categoryLabel,
+                        note: context.l10n.optional,
+                      ),
                       CategoryPicker(
                         value: _draft.category,
                         onChanged: (c) => _setByUser(
@@ -737,7 +755,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                         _draft.category,
                       ).isNotEmpty) ...[
                         const SizedBox(height: ClosetimoSpacing.lg),
-                        const _FieldLabel(label: '세부 종류', note: '선택'),
+                        _FieldLabel(
+                          label: context.l10n.subTypeLabel,
+                          note: context.l10n.optional,
+                        ),
                         SubTypePicker(
                           category: _draft.category,
                           value: _draft.subType,
@@ -748,14 +769,14 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                         ),
                       ] else ...[
                         const SizedBox(height: ClosetimoSpacing.sm),
-                        const _FieldHint('아직 정하지 않았다면 미분류로 두어도 돼요.'),
+                        _FieldHint(context.l10n.categoryHint),
                       ],
                       const SizedBox(height: ClosetimoSpacing.lg),
                       _FieldLabel(
-                        label: '색상',
+                        label: context.l10n.colorLabel,
                         note: _colorsFromPhoto
-                            ? '사진에서 골랐어요. 맞지 않으면 바꿔 주세요'
-                            : '최대 3개, 첫 색이 대표 색',
+                            ? context.l10n.pickedFromPhoto
+                            : context.l10n.colorLimitHint,
                       ),
                       ColorPicker(
                         value: _draft.colors,
@@ -765,7 +786,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                         ),
                       ),
                       const SizedBox(height: ClosetimoSpacing.lg),
-                      const _FieldLabel(label: '계절', note: '선택'),
+                      _FieldLabel(
+                        label: context.l10n.seasonLabel,
+                        note: context.l10n.optional,
+                      ),
                       SeasonPicker(
                         value: _draft.seasons,
                         suggested:
@@ -777,7 +801,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                         ),
                       ),
                       const SizedBox(height: ClosetimoSpacing.lg),
-                      const _FieldLabel(label: '용도', note: '선택'),
+                      _FieldLabel(
+                        label: context.l10n.purposeLabel,
+                        note: context.l10n.optional,
+                      ),
                       PurposePicker(
                         value: _draft.purposes,
                         onChanged: (p) => setState(
@@ -798,18 +825,20 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   const SizedBox(height: ClosetimoSpacing.md),
-                                  const _FieldLabel(label: '브랜드'),
+                                  _FieldLabel(label: context.l10n.brandLabel),
                                   _FieldInput(
                                     key: ValueKey('brand-$_formGeneration'),
-                                    label: '브랜드',
+                                    label: context.l10n.brandLabel,
                                     initial: _draft.brand,
-                                    hint: '예) ZARA',
+                                    hint: context.l10n.brandExample,
                                     onChanged: (v) => setState(
                                       () => _draft = _draft.copyWith(brand: v),
                                     ),
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.lg),
-                                  const _FieldLabel(label: '소재'),
+                                  _FieldLabel(
+                                    label: context.l10n.materialLabel,
+                                  ),
                                   SingleAttributePicker(
                                     options: ItemAttributes.materials,
                                     value: _draft.material,
@@ -819,7 +848,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                     ),
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.lg),
-                                  const _FieldLabel(label: '패턴'),
+                                  _FieldLabel(label: context.l10n.patternLabel),
                                   SingleAttributePicker(
                                     options: ItemAttributes.patterns,
                                     value: _draft.pattern,
@@ -830,9 +859,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.lg),
                                   // #46 — 사용자 태그(선택). 이미 쓴 태그를 제안한다.
-                                  const _FieldLabel(
-                                    label: '태그',
-                                    note: '장소·상황 등 자유롭게',
+                                  _FieldLabel(
+                                    label: context.l10n.tagLabel,
+                                    note: context.l10n.tagNote,
                                   ),
                                   TagInput(
                                     key: ValueKey('tags-$_formGeneration'),
@@ -843,7 +872,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                     ),
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.lg),
-                                  const _FieldLabel(label: '세탁 주기 설정'),
+                                  _FieldLabel(
+                                    label: context.l10n.washCycleLabel,
+                                  ),
                                   // #45 — 횟수 기반 관리 적용 여부. 끄면 주기 값은 보존한다.
                                   _CareModeSwitch(
                                     value:
@@ -876,11 +907,13 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                   const SizedBox(height: ClosetimoSpacing.sm),
                                   _FieldHint(
                                     _draft.careMode == CareMode.wearCycle
-                                        ? "설정한 횟수만큼 착용하면 '세탁 필요'로 표시돼요."
-                                        : '횟수와 관계없이 필요할 때 세탁 바구니에 직접 담아요.',
+                                        ? context.l10n.washCycleOnHint
+                                        : context.l10n.washCycleOffHint,
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.lg),
-                                  const _FieldLabel(label: '세탁 방법'),
+                                  _FieldLabel(
+                                    label: context.l10n.careMethodLabel,
+                                  ),
                                   CareMethodPicker(
                                     value: _draft.careMethod,
                                     onChanged: (m) => setState(
@@ -890,12 +923,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                                     ),
                                   ),
                                   const SizedBox(height: ClosetimoSpacing.sm),
-                                  const _FieldHint(
-                                    '실제 세탁 조건은 옷의 케어 라벨을 따라 주세요. '
-                                    '모르면 미지정으로 두어도 돼요.',
-                                  ),
+                                  _FieldHint(context.l10n.careMethodHint),
                                   const SizedBox(height: ClosetimoSpacing.lg),
-                                  const _FieldLabel(label: '구매일'),
+                                  _FieldLabel(label: context.l10n.purchaseDate),
                                   _DateField(
                                     value: _draft.purchasedAt,
                                     onTap: _pickPurchaseDate,
@@ -921,8 +951,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                   children: [
                     PrimaryButton(
                       label: isActionBusy(_SaveAction.save)
-                          ? '저장 중…'
-                          : (_isEdit ? '수정 완료' : '등록하기'),
+                          ? context.l10n.saving
+                          : (_isEdit
+                                ? context.l10n.saveChanges
+                                : context.l10n.addItemSubmit),
                       trailing: const Icon(Icons.check_rounded),
                       busy: isActionBusy(_SaveAction.save),
                       onPressed: _canSubmit ? _save : null,
@@ -933,8 +965,8 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
                         onPressed: _canSubmit ? () => _save(next: true) : null,
                         child: Text(
                           isActionBusy(_SaveAction.saveAndNext)
-                              ? '저장 중…'
-                              : '저장하고 다음 옷 등록',
+                              ? context.l10n.saving
+                              : context.l10n.saveAndAddNext,
                         ),
                       ),
                   ],
@@ -1020,23 +1052,23 @@ class _OptionalSectionHeader extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '추가 정보 (선택)',
-                        style: TextStyle(
+                        context.l10n.moreInfoOptional,
+                        style: const TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: ClosetimoColors.ink,
                         ),
                       ),
-                      SizedBox(height: ClosetimoSpacing.space2),
+                      const SizedBox(height: ClosetimoSpacing.space2),
                       Text(
-                        '브랜드 · 소재 · 패턴 · 태그 · 세탁 주기 · 세탁 방법 · 구매일',
-                        style: TextStyle(
+                        context.l10n.moreInfoSummary,
+                        style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
                           color: ClosetimoColors.muted,
@@ -1069,7 +1101,7 @@ class _FieldHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: ClosetimoSpacing.xs),
+      padding: const EdgeInsetsDirectional.only(start: ClosetimoSpacing.xs),
       child: Text(
         text,
         style: const TextStyle(
@@ -1105,9 +1137,9 @@ class _CareModeSwitch extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(
             horizontal: ClosetimoSpacing.md,
           ),
-          title: const Text(
-            '착용 횟수로 관리',
-            style: TextStyle(
+          title: Text(
+            context.l10n.trackByWears,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -1147,7 +1179,9 @@ class _DateField extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  hasValue ? formatFullDate(value!) : '구매일 선택',
+                  hasValue
+                      ? formatFullDate(value!, context.l10n)
+                      : context.l10n.pickPurchaseDate,
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
@@ -1256,7 +1290,7 @@ class _BatchProgressDialog extends StatelessWidget {
               LinearProgressIndicator(value: total == 0 ? null : done / total),
               const SizedBox(height: ClosetimoSpacing.md),
               Text(
-                '사진 정리 중… $done / $total',
+                context.l10n.sortingPhotosProgress(done, total),
                 style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 14,
@@ -1264,9 +1298,9 @@ class _BatchProgressDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: ClosetimoSpacing.xs),
-              const Text(
-                '배경을 지우고 색상을 고르고 있어요',
-                style: TextStyle(
+              Text(
+                context.l10n.sortingPhotosHint,
+                style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11,
                   color: ClosetimoColors.muted,

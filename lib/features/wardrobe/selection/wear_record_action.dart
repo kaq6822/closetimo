@@ -16,6 +16,7 @@ import '../../../data/providers/app_providers.dart';
 import '../../../data/repositories/event_repository.dart';
 import 'item_selection.dart';
 import 'selection_action_bar.dart';
+import '../../../l10n/l10n.dart';
 
 /// 선택 바에 넣는 "착용 기록" 액션.
 SelectionAction wearRecordSelectionAction(
@@ -24,7 +25,7 @@ SelectionAction wearRecordSelectionAction(
   Set<int> ids,
 ) {
   return SelectionAction(
-    label: '착용 기록',
+    label: context.l10n.logWearShort,
     icon: Icons.checkroom_rounded,
     onPressed: () => recordWearForSelection(context, ref, ids),
   );
@@ -55,25 +56,35 @@ Future<void> recordWearForSelection(
   } catch (e) {
     debugPrint('Failed to record wear for ${ids.length} items: $e');
     if (!context.mounted) return;
-    showClosetimoToast(context, '착용을 기록하지 못했어요. 선택은 그대로 두었어요.', isError: true);
+    showClosetimoToast(
+      context,
+      context.l10n.logWearFailedKeepSelection,
+      isError: true,
+    );
     return;
   }
   if (!context.mounted) return;
   ref.read(wardrobeSelectionProvider.notifier).exit();
   if (outcome.recorded == 0) {
-    showClosetimoToast(context, '기록할 수 있는 옷이 없어요');
+    showClosetimoToast(context, context.l10n.noLoggableItems);
     return;
   }
-  final day = formatWearDay(result.wornOn, now: now);
-  final skipped = outcome.skipped > 0 ? ' (${outcome.skipped}벌 제외)' : '';
+  final day = formatWearDay(result.wornOn, context.l10n, now: now);
+  final skipped = outcome.skipped > 0
+      ? context.l10n.skippedItems(outcome.skipped)
+      : '';
   showClosetimoToast(
     context,
-    '$day의 착용을 ${outcome.eventIds.length}벌 기록했어요$skipped',
-    actionLabel: '실행 취소',
+    context.l10n.loggedItemsForDaySkipped(
+      day,
+      outcome.eventIds.length,
+      skipped,
+    ),
+    actionLabel: context.l10n.undo,
     onAction: () async {
       await events.deleteWearEvents(outcome.eventIds);
       if (!context.mounted) return;
-      showClosetimoToast(context, '착용 기록을 취소했어요');
+      showClosetimoToast(context, context.l10n.wearLogUndone);
     },
   );
 }

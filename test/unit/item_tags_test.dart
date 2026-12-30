@@ -7,6 +7,7 @@ import 'package:closetimo/data/models/item_filter.dart';
 import 'package:closetimo/data/models/item_tags.dart';
 import 'package:closetimo/features/wardrobe/filter_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 Item _item(
   int id,
@@ -168,6 +169,7 @@ void main() {
     expect(
       describeItemFilter(
         const ItemFilter(categories: {Category.top}, tags: {'여름', '검정'}),
+        koL10n,
       ),
       '상의 · 태그: 검정 또는 여름',
     );

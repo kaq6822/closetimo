@@ -21,6 +21,7 @@ import '../../../data/models/item.dart';
 import '../../../data/models/item_attributes.dart';
 import '../../../data/providers/app_providers.dart';
 import '../../../data/repositories/event_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class TodayWearCard extends ConsumerStatefulWidget {
   const TodayWearCard({super.key});
@@ -60,23 +61,23 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
     WearBatchResult? outcome;
     final ok = await runGuarded(() async {
       outcome = await events.recordWearBatch(ids, wornOn: wornOn, note: note);
-    }, failureMessage: '착용을 기록하지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: context.l10n.logWearFailed);
     final done = outcome;
     if (!ok || done == null || !mounted) return;
     setState(_selected.clear);
     if (done.recorded == 0) {
-      showClosetimoToast(context, '기록할 수 있는 옷이 없어요');
+      showClosetimoToast(context, context.l10n.noLoggableItems);
       return;
     }
-    final day = formatWearDay(wornOn, now: now);
+    final day = formatWearDay(wornOn, context.l10n, now: now);
     showClosetimoToast(
       context,
-      '$day의 착용을 ${done.eventIds.length}벌 기록했어요',
-      actionLabel: '실행 취소',
+      context.l10n.loggedItemsForDay(day, done.eventIds.length),
+      actionLabel: context.l10n.undo,
       onAction: () async {
         await events.deleteWearEvents(done.eventIds);
         if (!mounted) return;
-        showClosetimoToast(context, '착용 기록을 취소했어요');
+        showClosetimoToast(context, context.l10n.wearLogUndone);
       },
     );
   }
@@ -95,7 +96,7 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
       child: StreamStateBuilder<List<Item>>(
         stream: repo.watchAll,
         streamKey: repo,
-        errorMessage: '옷 목록을 불러오지 못했어요',
+        errorMessage: context.l10n.itemsLoadFailed,
         builder: (ctx, all) {
           final candidates = todayWearCandidates(
             all,
@@ -107,9 +108,9 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                '오늘 입은 옷',
-                style: TextStyle(
+              Text(
+                context.l10n.todayWearTitle,
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -119,8 +120,8 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
               const SizedBox(height: ClosetimoSpacing.xs),
               Text(
                 candidates.isEmpty
-                    ? '옷을 등록하면 여기서 바로 착용을 기록할 수 있어요.'
-                    : '입은 옷을 눌러 고른 뒤 한 번에 기록하세요.',
+                    ? context.l10n.todayWearEmptyHint
+                    : context.l10n.todayWearHint,
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
@@ -130,11 +131,11 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
               const SizedBox(height: ClosetimoSpacing.space14),
               if (candidates.isEmpty)
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
                     onPressed: () => context.pushNamed(Routes.addItem),
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('첫 옷 등록하기'),
+                    label: Text(context.l10n.addFirstItem),
                   ),
                 )
               else ...[
@@ -180,8 +181,10 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
                                   icon: const Icon(Icons.check_rounded),
                                   label: Text(
                                     actionBusy
-                                        ? '기록 중…'
-                                        : '오늘 ${selected.length}벌 기록',
+                                        ? context.l10n.logging
+                                        : context.l10n.logTodayItems(
+                                            selected.length,
+                                          ),
                                   ),
                                 ),
                               ),
@@ -190,7 +193,7 @@ class _TodayWearCardState extends ConsumerState<TodayWearCard>
                                 onPressed: actionBusy
                                     ? null
                                     : () => _record(selected, askDate: true),
-                                child: const Text('날짜·메모'),
+                                child: Text(context.l10n.dateAndNote),
                               ),
                             ],
                           ),
@@ -219,7 +222,7 @@ class _WearThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '${item.name} 선택',
+      label: context.l10n.selectItemLabel(item.name),
       checked: selected,
       button: true,
       excludeSemantics: true,
@@ -256,9 +259,9 @@ class _WearThumb extends StatelessWidget {
                     ),
                   ),
                   if (selected)
-                    const Positioned(
+                    const PositionedDirectional(
                       top: ClosetimoSpacing.xs,
-                      right: ClosetimoSpacing.xs,
+                      end: ClosetimoSpacing.xs,
                       child: CircleAvatar(
                         radius: 10,
                         backgroundColor: ClosetimoColors.primary,

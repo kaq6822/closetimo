@@ -219,7 +219,7 @@ void main() {
           seasons: [Season.winter, Season.autumn],
           material: 'wool',
           pattern: 'zebra',
-        ).forCreate(),
+        ).forCreate(const AttributeTexts()),
       );
       final item = isar.items.get(id)!;
       expect(item.name, '검정 니트');

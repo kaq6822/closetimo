@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/tokens.dart';
 import 'min_touch_target.dart';
+import '../../l10n/l10n.dart';
 
 class ColorSwatchChip extends StatelessWidget {
   const ColorSwatchChip({
@@ -29,7 +30,7 @@ class ColorSwatchChip extends StatelessWidget {
         container: true,
         button: true,
         selected: selected,
-        label: '$label 색',
+        label: context.l10n.colorSwatchLabel(label),
         excludeSemantics: true,
         child: Material(
           color: selected

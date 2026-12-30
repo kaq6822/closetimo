@@ -126,137 +126,130 @@ class _FrameTimingSample {
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    '옷 100점 기준 검색·필터·정렬 지연과 프레임 빌드를 측정한다',
-    (tester) async {
-      const mode = kReleaseMode
-          ? 'release'
-          : kProfileMode
-          ? 'profile'
-          : 'debug';
-      final report = <String>[
-        '=== closetimo perf (T080 / SC-004) ===',
-        'mode: $mode',
-        'platform: ${Platform.operatingSystem} '
-            '${Platform.operatingSystemVersion}',
-        'seed items: $kSeedItemCount',
-        'repeat: $kPerfRepeatCount',
-        'SC-004 budget: ${kSearchFilterBudgetMs}ms '
-            '(condition change to UI layout)',
-        if (mode == 'debug')
-          'WARNING: debug measurements require a profile rerun.',
-      ];
+  testWidgets('옷 100점 기준 검색·필터·정렬 지연과 프레임 빌드를 측정한다', (tester) async {
+    const mode = kReleaseMode
+        ? 'release'
+        : kProfileMode
+        ? 'profile'
+        : 'debug';
+    final report = <String>[
+      '=== closetimo perf (T080 / SC-004) ===',
+      'mode: $mode',
+      'platform: ${Platform.operatingSystem} '
+          '${Platform.operatingSystemVersion}',
+      'seed items: $kSeedItemCount',
+      'repeat: $kPerfRepeatCount',
+      'SC-004 budget: ${kSearchFilterBudgetMs}ms '
+          '(condition change to UI layout)',
+      if (mode == 'debug')
+        'WARNING: debug measurements require a profile rerun.',
+    ];
 
-      // main.dart의 진입점과 이름이 겹치므로 접두사로 호출한다.
-      await app.main();
-      await tester.pumpAndSettle();
+    // main.dart의 진입점과 이름이 겹치므로 접두사로 호출한다.
+    useKoreanApp(tester);
+    await app.main();
+    await tester.pumpAndSettle();
 
-      final isar = await _appIsar(tester);
+    final isar = await _appIsar(tester);
+    expect(
+      isar.items.count(),
+      0,
+      reason: 'Performance tests require an empty dedicated test device.',
+    );
+    _seedItems(isar);
+    final seeded = isar.items.count();
+    report.add('seeded items: $seeded');
+    expect(
+      seeded,
+      kSeedItemCount,
+      reason: 'Expected exactly 100 seeded items.',
+    );
+
+    await tester.tap(find.text('옷장'));
+    await tester.pumpAndSettle();
+    expect(find.text('내 옷장'), findsOneWidget);
+
+    // 조건 변경 콜백부터 production 스트림 결과의 레이아웃 완료까지 잰다.
+    final samples = <_PerfSample>[
+      await _measureUi(tester, 'category outer', category: Category.outer),
+      await _measureUi(tester, 'category top', category: Category.top),
+      await _measureUi(tester, 'search coat', query: '코트'),
+      await _measureUi(tester, 'search brand', query: 'ZARA'),
+      await _measureUi(
+        tester,
+        'sort clean',
+        sort: WardrobeSort.statusCleanFirst,
+      ),
+      await _measureUi(tester, 'sort recent', sort: WardrobeSort.recentlyWorn),
+      await _measureUi(tester, 'sort wears', sort: WardrobeSort.mostWorn),
+      await _measureUi(
+        tester,
+        'combined',
+        category: Category.outer,
+        query: '코트',
+        sort: WardrobeSort.mostWorn,
+      ),
+    ];
+
+    for (final s in samples) {
+      report.add(
+        '[SC-004] ${s.scenario}: median=${s.medianMs.toStringAsFixed(2)}ms '
+        'max=${s.maxMs.toStringAsFixed(2)}ms '
+        '${s.withinBudget ? "PASS" : "FAIL"} '
+        '(samples ${s.samples.join(', ')}us)',
+      );
+    }
+
+    // ── B. 프레임 지연 (T080, SC-004와 별개) ──────────
+    // 엔진이 실제로 소비한 프레임 시간을 쓴다. 60fps 예산은 16.67ms/frame.
+    final firstFrame = await _measureFirstFrame(tester);
+    report.add(
+      '[FRAME] ${firstFrame.label} ${firstFrame.timings.length} samples: '
+      'total median=${firstFrame.medianMs.toStringAsFixed(2)}ms '
+      'max=${firstFrame.maxMs.toStringAsFixed(2)}ms '
+      '(build ${firstFrame.medianBuildMs.toStringAsFixed(2)}ms / '
+      'raster ${firstFrame.medianRasterMs.toStringAsFixed(2)}ms)',
+    );
+
+    final scrollSample = await _measureScrollFrames(tester);
+    report.add(
+      '[FRAME] ${scrollSample.label} ${scrollSample.timings.length} samples: '
+      'total median=${scrollSample.medianMs.toStringAsFixed(2)}ms '
+      'max=${scrollSample.maxMs.toStringAsFixed(2)}ms '
+      '(build ${scrollSample.medianBuildMs.toStringAsFixed(2)}ms / '
+      'raster ${scrollSample.medianRasterMs.toStringAsFixed(2)}ms) '
+      'frames over 60fps budget '
+      '${scrollSample.overBudgetRatioPercent.toStringAsFixed(1)}%',
+    );
+    await takeShot(binding, tester, 'perf_wardrobe_100');
+
+    final text = report.join('\n');
+    binding.reportData ??= <String, dynamic>{};
+    binding.reportData!['perfReport'] = text;
+    debugPrint(text);
+    await _writeReport(text);
+
+    // ── 판정 ──────────────────────────────────────────
+    // SC-004는 검색·필터·정렬 지연에만 적용한다. 첫 프레임·스크롤은 별도
+    // 지표이므로 200ms 예산을 그대로 적용하지 않는다.
+    final failed = samples
+        .where((s) => !s.withinBudget)
+        .map((s) => '${s.scenario} (max ${s.maxMs.toStringAsFixed(2)}ms)')
+        .toList();
+    expect(failed, isEmpty, reason: 'SC-004 budget exceeded: $failed\n$text');
+    if (kProfileMode || kReleaseMode) {
       expect(
-        isar.items.count(),
+        firstFrame.maxMs,
+        lessThanOrEqualTo(200),
+        reason: 'Frame latency exceeded the T080 budget.',
+      );
+      expect(
+        scrollSample.overBudgetRatioPercent,
         0,
-        reason: 'Performance tests require an empty dedicated test device.',
+        reason: 'Scroll build/raster samples exceeded the 60fps budget.',
       );
-      _seedItems(isar);
-      final seeded = isar.items.count();
-      report.add('seeded items: $seeded');
-      expect(
-        seeded,
-        kSeedItemCount,
-        reason: 'Expected exactly 100 seeded items.',
-      );
-
-      await tester.tap(find.text('옷장'));
-      await tester.pumpAndSettle();
-      expect(find.text('내 옷장'), findsOneWidget);
-
-      // 조건 변경 콜백부터 production 스트림 결과의 레이아웃 완료까지 잰다.
-      final samples = <_PerfSample>[
-        await _measureUi(tester, 'category outer', category: Category.outer),
-        await _measureUi(tester, 'category top', category: Category.top),
-        await _measureUi(tester, 'search coat', query: '코트'),
-        await _measureUi(tester, 'search brand', query: 'ZARA'),
-        await _measureUi(
-          tester,
-          'sort clean',
-          sort: WardrobeSort.statusCleanFirst,
-        ),
-        await _measureUi(
-          tester,
-          'sort recent',
-          sort: WardrobeSort.recentlyWorn,
-        ),
-        await _measureUi(tester, 'sort wears', sort: WardrobeSort.mostWorn),
-        await _measureUi(
-          tester,
-          'combined',
-          category: Category.outer,
-          query: '코트',
-          sort: WardrobeSort.mostWorn,
-        ),
-      ];
-
-      for (final s in samples) {
-        report.add(
-          '[SC-004] ${s.scenario}: median=${s.medianMs.toStringAsFixed(2)}ms '
-          'max=${s.maxMs.toStringAsFixed(2)}ms '
-          '${s.withinBudget ? "PASS" : "FAIL"} '
-          '(samples ${s.samples.join(', ')}us)',
-        );
-      }
-
-      // ── B. 프레임 지연 (T080, SC-004와 별개) ──────────
-      // 엔진이 실제로 소비한 프레임 시간을 쓴다. 60fps 예산은 16.67ms/frame.
-      final firstFrame = await _measureFirstFrame(tester);
-      report.add(
-        '[FRAME] ${firstFrame.label} ${firstFrame.timings.length} samples: '
-        'total median=${firstFrame.medianMs.toStringAsFixed(2)}ms '
-        'max=${firstFrame.maxMs.toStringAsFixed(2)}ms '
-        '(build ${firstFrame.medianBuildMs.toStringAsFixed(2)}ms / '
-        'raster ${firstFrame.medianRasterMs.toStringAsFixed(2)}ms)',
-      );
-
-      final scrollSample = await _measureScrollFrames(tester);
-      report.add(
-        '[FRAME] ${scrollSample.label} ${scrollSample.timings.length} samples: '
-        'total median=${scrollSample.medianMs.toStringAsFixed(2)}ms '
-        'max=${scrollSample.maxMs.toStringAsFixed(2)}ms '
-        '(build ${scrollSample.medianBuildMs.toStringAsFixed(2)}ms / '
-        'raster ${scrollSample.medianRasterMs.toStringAsFixed(2)}ms) '
-        'frames over 60fps budget '
-        '${scrollSample.overBudgetRatioPercent.toStringAsFixed(1)}%',
-      );
-      await takeShot(binding, tester, 'perf_wardrobe_100');
-
-      final text = report.join('\n');
-      binding.reportData ??= <String, dynamic>{};
-      binding.reportData!['perfReport'] = text;
-      debugPrint(text);
-      await _writeReport(text);
-
-      // ── 판정 ──────────────────────────────────────────
-      // SC-004는 검색·필터·정렬 지연에만 적용한다. 첫 프레임·스크롤은 별도
-      // 지표이므로 200ms 예산을 그대로 적용하지 않는다.
-      final failed = samples
-          .where((s) => !s.withinBudget)
-          .map((s) => '${s.scenario} (max ${s.maxMs.toStringAsFixed(2)}ms)')
-          .toList();
-      expect(failed, isEmpty, reason: 'SC-004 budget exceeded: $failed\n$text');
-      if (kProfileMode || kReleaseMode) {
-        expect(
-          firstFrame.maxMs,
-          lessThanOrEqualTo(200),
-          reason: 'Frame latency exceeded the T080 budget.',
-        );
-        expect(
-          scrollSample.overBudgetRatioPercent,
-          0,
-          reason: 'Scroll build/raster samples exceeded the 60fps budget.',
-        );
-      }
-    },
-    timeout: const Timeout(Duration(minutes: 15)),
-  );
+    }
+  }, timeout: const Timeout(Duration(minutes: 15)));
 }
 
 /// 실행 중인 앱의 실제 Isar 인스턴스를 가져온다.

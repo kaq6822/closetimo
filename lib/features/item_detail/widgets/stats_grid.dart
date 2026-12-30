@@ -6,6 +6,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/l10n.dart';
 
 class StatsGrid extends StatelessWidget {
   const StatsGrid({required this.item, super.key});
@@ -27,19 +28,19 @@ class StatsGrid extends StatelessWidget {
             children: [
               Expanded(
                 child: _StatCard(
-                  label: '세탁 후 착용 횟수',
+                  label: context.l10n.wearsSinceWash,
                   value: '${item.wearSinceWash}',
-                  trailing: ' /${item.washCycle}회',
-                  hint: '• 목표: ${item.washCycle}회 착용 후 세탁',
+                  trailing: context.l10n.wearsOfCycle(item.washCycle),
+                  hint: context.l10n.washGoal(item.washCycle),
                   bg: surfaces.containerLowest,
                 ),
               ),
               const SizedBox(width: ClosetimoSpacing.space10),
               Expanded(
                 child: _StatCard(
-                  label: '총 착용 횟수',
+                  label: context.l10n.totalWears,
                   value: '${item.totalWears}',
-                  trailing: '회',
+                  trailing: context.l10n.timesSuffix,
                   bg: surfaces.containerLowest,
                 ),
               ),
@@ -50,10 +51,10 @@ class StatsGrid extends StatelessWidget {
             children: [
               Expanded(
                 child: _StatCard(
-                  label: '마지막 세탁',
+                  label: context.l10n.lastWashed,
                   value: item.lastWashedAt == null
                       ? '—'
-                      : formatMonthDayOrDash(item.lastWashedAt),
+                      : formatMonthDayOrDash(item.lastWashedAt, context.l10n),
                   smallValue: true,
                   bg: surfaces.containerLowest,
                 ),
@@ -61,10 +62,10 @@ class StatsGrid extends StatelessWidget {
               const SizedBox(width: ClosetimoSpacing.space10),
               Expanded(
                 child: _StatCard(
-                  label: '구매일',
+                  label: context.l10n.purchaseDate,
                   value: item.purchasedAt == null
                       ? '—'
-                      : formatFullDate(item.purchasedAt!),
+                      : formatFullDate(item.purchasedAt!, context.l10n),
                   smallValue: true,
                   bg: surfaces.containerLowest,
                 ),
@@ -116,6 +117,8 @@ class _StatCard extends StatelessWidget {
           ),
           const SizedBox(height: ClosetimoSpacing.sm),
           RichText(
+            // "0 /5"·"12×"는 아랍어·히브리어에서도 숫자 순서를 유지한다.
+            textDirection: TextDirection.ltr,
             text: TextSpan(
               text: value,
               style: TextStyle(

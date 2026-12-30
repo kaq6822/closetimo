@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 /// 좁은 휴대폰(320dp)에서 텍스트 배율 2.0으로 [child]를 띄운다.
 Future<void> _pumpLarge(WidgetTester tester, Widget child) async {
@@ -60,7 +61,11 @@ void main() {
       ),
     );
     for (final m in CareMethod.values) {
-      expect(_lineCount(tester, m.label), 1, reason: m.label);
+      expect(
+        _lineCount(tester, m.labelOf(koL10n)),
+        1,
+        reason: m.labelOf(koL10n),
+      );
     }
     expect(tester.takeException(), isNull);
   });

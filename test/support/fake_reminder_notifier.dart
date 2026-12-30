@@ -42,6 +42,7 @@ class FakeReminderNotifier implements ReminderNotifier {
   Future<void> replaceAll(
     List<Reminder> reminders, {
     required DateTime now,
+    required ReminderChannel channel,
   }) async {
     if (scheduleError case final e?) throw e;
     plans.add(reminders);

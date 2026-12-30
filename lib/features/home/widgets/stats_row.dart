@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../data/repositories/item_repository.dart';
+import '../../../l10n/l10n.dart';
 
 class StatsRow extends StatelessWidget {
   const StatsRow({required this.stats, super.key});
@@ -25,21 +26,21 @@ class StatsRow extends StatelessWidget {
           Expanded(
             child: _StatCell(
               value: stats.total,
-              label: '전체 아이템',
+              label: context.l10n.statTotal,
               color: ClosetimoColors.primary,
             ),
           ),
           Expanded(
             child: _StatCell(
               value: stats.clean,
-              label: '깨끗한 의류',
+              label: context.l10n.statClean,
               color: ClosetimoColors.ink,
             ),
           ),
           Expanded(
             child: _StatCell(
               value: stats.dirty,
-              label: '관리 필요',
+              label: context.l10n.statNeedsCare,
               color: ClosetimoColors.tertiary,
             ),
           ),

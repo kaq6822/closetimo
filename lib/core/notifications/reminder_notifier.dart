@@ -38,6 +38,15 @@ class Reminder {
   String toString() => 'Reminder(${kind.name}, $at, $body)';
 }
 
+/// Android 알림 채널의 이름·설명. 휴대폰 설정 화면에 앱 언어로 보인다(007).
+@immutable
+class ReminderChannel {
+  const ReminderChannel({required this.name, required this.description});
+
+  final String name;
+  final String description;
+}
+
 abstract interface class ReminderNotifier {
   /// 알림을 누르면 [onOpen]을 부른다. 권한은 요청하지 않는다.
   Future<void> initialize({required void Function(ReminderKind) onOpen});
@@ -57,7 +66,11 @@ abstract interface class ReminderNotifier {
   ///
   /// [now] 직전에 울렸어야 하지만 OS가 늦추고 있는 알림은 그대로 둔다. 한 종류의 실패는
   /// 로그만 남기고 나머지를 계속한다.
-  Future<void> replaceAll(List<Reminder> reminders, {required DateTime now});
+  Future<void> replaceAll(
+    List<Reminder> reminders, {
+    required DateTime now,
+    required ReminderChannel channel,
+  });
 }
 
 class LocalReminderNotifier implements ReminderNotifier {
@@ -66,14 +79,16 @@ class LocalReminderNotifier implements ReminderNotifier {
 
   final FlutterLocalNotificationsPlugin _plugin;
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'reminders',
-      '옷장 알림',
-      channelDescription: '세탁, 주간 리포트, 오래 입지 않은 옷 알림',
-    ),
-    iOS: DarwinNotificationDetails(),
-  );
+  // 채널 id는 바꾸지 않는다. 이름·설명은 같은 id로 다시 예약할 때 갱신된다.
+  static NotificationDetails _details(ReminderChannel channel) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'reminders',
+          channel.name,
+          channelDescription: channel.description,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -161,6 +176,7 @@ class LocalReminderNotifier implements ReminderNotifier {
   Future<void> replaceAll(
     List<Reminder> reminders, {
     required DateTime now,
+    required ReminderChannel channel,
   }) async {
     final byKind = {for (final r in reminders) r.kind: r};
     final late = byKind.isEmpty ? const <int>{} : await _lateIds(now);
@@ -168,7 +184,9 @@ class LocalReminderNotifier implements ReminderNotifier {
       final r = byKind[kind];
       if (r != null && late.contains(kind.index)) continue;
       try {
-        await (r == null ? _plugin.cancel(id: kind.index) : _schedule(r));
+        await (r == null
+            ? _plugin.cancel(id: kind.index)
+            : _schedule(r, channel));
       } catch (error) {
         debugPrint('Failed to update ${kind.name} reminder: $error');
       }
@@ -176,15 +194,16 @@ class LocalReminderNotifier implements ReminderNotifier {
   }
 
   // 단발 예약이므로 절대 시각(UTC)이면 충분하다. 같은 id는 덮어쓴다.
-  Future<void> _schedule(Reminder r) => _plugin.zonedSchedule(
-    id: r.kind.index,
-    title: r.title,
-    body: r.body,
-    payload: _payload(r),
-    scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
-    notificationDetails: _details,
-    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-  );
+  Future<void> _schedule(Reminder r, ReminderChannel channel) =>
+      _plugin.zonedSchedule(
+        id: r.kind.index,
+        title: r.title,
+        body: r.body,
+        payload: _payload(r),
+        scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
+        notificationDetails: _details(channel),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
 }
 
 final reminderNotifierProvider = Provider<ReminderNotifier>(

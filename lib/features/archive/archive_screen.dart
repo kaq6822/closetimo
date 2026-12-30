@@ -18,6 +18,8 @@ import '../../core/widgets/top_bar.dart';
 import '../../core/widgets/item_photo.dart';
 import '../../data/models/item.dart';
 import '../../data/providers/app_providers.dart';
+import '../../l10n/item_labels.dart';
+import '../../l10n/l10n.dart';
 
 class ArchiveScreen extends ConsumerStatefulWidget {
   const ArchiveScreen({super.key});
@@ -31,8 +33,8 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen>
   Future<void> _restore(Item item) => runGuarded(() async {
     await ref.read(archiveRepositoryProvider).restore(item.id);
     if (!mounted) return;
-    showClosetimoToast(context, '${item.name}을(를) 옷장으로 꺼냈어요');
-  }, failureMessage: '옷장으로 꺼내지 못했어요. 다시 시도해 주세요.');
+    showClosetimoToast(context, context.l10n.itemUnarchived(item.name));
+  }, failureMessage: context.l10n.unarchiveFailed);
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +43,16 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen>
       body: SafeArea(
         child: Column(
           children: [
-            TopBar(subtitle: '보관함', onBack: () => context.pop()),
+            TopBar(
+              subtitle: context.l10n.archiveTitle,
+              onBack: () => context.pop(),
+            ),
             if (actionBusy) const LinearProgressIndicator(),
             Expanded(
               child: StreamStateBuilder<List<Item>>(
                 stream: repo.watchArchived,
                 streamKey: repo,
-                errorMessage: '보관함을 불러오지 못했어요',
+                errorMessage: context.l10n.archiveLoadFailed,
                 builder: (context, items) {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(
@@ -57,10 +62,9 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen>
                       ClosetimoSpacing.space76,
                     ),
                     children: [
-                      const Text(
-                        '보관한 옷은 옷장·홈 통계·세탁 바구니에서 빠지고\n'
-                        '착용·세탁 기록은 그대로 남아요.',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.archiveIntro,
+                        style: const TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 13,
                           color: ClosetimoColors.muted,
@@ -68,14 +72,14 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen>
                       ),
                       const SizedBox(height: ClosetimoSpacing.xl),
                       if (items.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(
+                        Padding(
+                          padding: const EdgeInsets.only(
                             top: ClosetimoSpacing.space40,
                           ),
                           child: Center(
                             child: Text(
-                              '보관한 옷이 없어요',
-                              style: TextStyle(
+                              context.l10n.archiveEmpty,
+                              style: const TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 14,
                                 color: ClosetimoColors.muted,
@@ -117,11 +121,11 @@ class _ArchivedTile extends ConsumerWidget {
     final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
     final reason = item.archiveReason == ArchiveReason.unspecified
         ? null
-        : item.archiveReason.label;
+        : item.archiveReason.labelOf(context.l10n);
     final meta = [
       ?reason,
-      '${formatFullDate(item.archivedAt!)} 보관',
-      '총 착용 ${item.totalWears}회',
+      context.l10n.archivedOn(formatFullDate(item.archivedAt!, context.l10n)),
+      context.l10n.totalWearsMeta(item.totalWears),
     ].join(' · ');
     return Container(
       padding: const EdgeInsets.all(ClosetimoSpacing.space14),
@@ -135,7 +139,11 @@ class _ArchivedTile extends ConsumerWidget {
             child: Semantics(
               container: true,
               button: true,
-              label: '${item.name} 상세 보기, ${item.category.label}, $meta',
+              label: context.l10n.archiveItemSemantics(
+                item.name,
+                item.category.labelOf(context.l10n),
+                meta,
+              ),
               excludeSemantics: true,
               onTap: () => _openDetail(context),
               child: PressOverlay(
@@ -162,7 +170,7 @@ class _ArchivedTile extends ConsumerWidget {
                           ),
                           const SizedBox(height: ClosetimoSpacing.space4),
                           Text(
-                            '${item.category.label} · $meta',
+                            '${item.category.labelOf(context.l10n)} · $meta',
                             style: const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 12,
@@ -181,9 +189,9 @@ class _ArchivedTile extends ConsumerWidget {
           TextButton(
             onPressed: onRestore,
             child: Semantics(
-              label: '${item.name} 옷장으로 꺼내기',
+              label: context.l10n.unarchiveItemLabel(item.name),
               excludeSemantics: true,
-              child: const Text('꺼내기'),
+              child: Text(context.l10n.unarchiveShort),
             ),
           ),
         ],

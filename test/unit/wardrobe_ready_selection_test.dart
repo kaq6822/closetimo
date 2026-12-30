@@ -6,6 +6,7 @@ import 'package:closetimo/features/wardrobe/filter_summary.dart';
 import 'package:closetimo/features/wardrobe/selection/item_selection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 Item _item({
   ItemStatus status = ItemStatus.clean,
@@ -69,7 +70,7 @@ void main() {
 
   group('describeItemFilter', () {
     test('조건이 없으면 전체', () {
-      expect(describeItemFilter(const ItemFilter()), '전체');
+      expect(describeItemFilter(const ItemFilter(), koL10n), '전체');
     });
 
     test('종류·용도·입을 수 있음·검색어를 순서대로 잇는다', () {
@@ -79,12 +80,15 @@ void main() {
         readyToWear: true,
         query: ' 니트 ',
       );
-      expect(describeItemFilter(filter), '상의 · 용도: 운동 · 입을 수 있음 · 검색 "니트"');
+      expect(
+        describeItemFilter(filter, koL10n),
+        '상의 · 용도: 운동 · 입을 수 있음 · 검색 "니트"',
+      );
     });
 
     test('홈 합산 범위는 "그 외 전체"로 표시한다', () {
       expect(
-        describeItemFilter(ItemFilter.homeBucket(HomeBucket.others)),
+        describeItemFilter(ItemFilter.homeBucket(HomeBucket.others), koL10n),
         '그 외 전체',
       );
     });

@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/item_photo.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/l10n.dart';
 
 class HeroImage extends ConsumerWidget {
   const HeroImage({required this.item, super.key});
@@ -69,8 +70,8 @@ class HeroImage extends ConsumerWidget {
           ),
         ),
         if (item.brand != null && item.brand!.isNotEmpty)
-          Positioned(
-            left: -12,
+          PositionedDirectional(
+            start: -12,
             bottom: 18,
             child: Container(
               padding: const EdgeInsets.symmetric(
@@ -142,10 +143,10 @@ class _CompactHeader extends StatelessWidget {
                     color: ClosetimoColors.primary,
                   ),
                 ),
-              const Text(
-                '사진 없음 · 수정하기에서 추가할 수 있어요',
+              Text(
+                context.l10n.noPhotoHint,
                 maxLines: 2,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11,
                   color: ClosetimoColors.muted,

@@ -15,7 +15,7 @@ abstract interface class BackupFileGateway {
   Future<Directory> workDirectory();
 
   /// OS 공유 시트로 [file]을 내보낸다. 사용자가 시트를 닫으면 false.
-  Future<bool> share(File file);
+  Future<bool> share(File file, {required String subject});
 
   /// OS 문서 선택기로 파일 하나를 고르고 [workDirectory] 안 사본을 돌려준다.
   /// 취소하면 null.
@@ -36,9 +36,9 @@ class PlatformBackupFileGateway implements BackupFileGateway {
   }
 
   @override
-  Future<bool> share(File file) async {
+  Future<bool> share(File file, {required String subject}) async {
     final result = await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: '옷장이모 백업'),
+      ShareParams(files: [XFile(file.path)], subject: subject),
     );
     // Android 일부 런처는 결과를 알려주지 않는다(unavailable) — 내보냄으로 본다.
     return result.status != ShareResultStatus.dismissed;

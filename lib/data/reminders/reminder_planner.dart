@@ -11,6 +11,17 @@ import '../models/wear_event.dart';
 /// 이 일수 이상 입지 않으면 "오래 입지 않은 옷"으로 센다(FR-606).
 const int unwornReminderDays = 60;
 
+/// 알림 문구(007). `lib/l10n/reminder_texts.dart`가 앱 언어로 구현한다.
+abstract interface class ReminderTexts {
+  String get laundryTitle;
+  String laundryBody(int count);
+  String get weeklyTitle;
+  String get weeklyEmptyBody;
+  String weeklyBody(int items, int wears);
+  String get unwornTitle;
+  String unwornBody(int days, int count);
+}
+
 /// [now]보다 뒤인 첫 알림 시각.
 DateTime nextReminderTime(DateTime now, int minutes) {
   final today = _at(now.year, now.month, now.day, minutes);
@@ -47,6 +58,7 @@ List<Reminder> planReminders({
   required List<Item> items,
   required List<WearEvent> events,
   required DateTime now,
+  required ReminderTexts texts,
 }) {
   final active = [
     for (final i in items)
@@ -54,13 +66,19 @@ List<Reminder> planReminders({
   ];
   if (active.isEmpty) return const [];
   return [
-    if (prefs.notifWash) ?_laundry(active, now, prefs.notifMinutes),
-    if (prefs.notifWeekly) _weekly(active, events, now, prefs.notifMinutes),
-    if (prefs.notifUnworn) ?_unworn(active, now, prefs.notifMinutes),
+    if (prefs.notifWash) ?_laundry(active, now, prefs.notifMinutes, texts),
+    if (prefs.notifWeekly)
+      _weekly(active, events, now, prefs.notifMinutes, texts),
+    if (prefs.notifUnworn) ?_unworn(active, now, prefs.notifMinutes, texts),
   ];
 }
 
-Reminder? _laundry(List<Item> active, DateTime now, int minutes) {
+Reminder? _laundry(
+  List<Item> active,
+  DateTime now,
+  int minutes,
+  ReminderTexts texts,
+) {
   final count = active
       .where((i) => i.inLaundry || i.status == ItemStatus.dirty)
       .length;
@@ -68,8 +86,8 @@ Reminder? _laundry(List<Item> active, DateTime now, int minutes) {
   return Reminder(
     kind: ReminderKind.laundry,
     at: nextReminderTime(now, minutes),
-    title: '세탁할 옷이 있어요',
-    body: '세탁을 기다리는 옷이 $count벌이에요.',
+    title: texts.laundryTitle,
+    body: texts.laundryBody(count),
   );
 }
 
@@ -78,6 +96,7 @@ Reminder _weekly(
   List<WearEvent> events,
   DateTime now,
   int minutes,
+  ReminderTexts texts,
 ) {
   final at = nextSundayReminder(now, minutes);
   final from = DateTime(at.year, at.month, at.day - 6);
@@ -95,14 +114,17 @@ Reminder _weekly(
   return Reminder(
     kind: ReminderKind.weekly,
     at: at,
-    title: '이번 주 옷장 리포트',
-    body: wears == 0
-        ? '이번 주 착용 기록이 아직 없어요. 오늘 입은 옷부터 남겨 보세요.'
-        : '이번 주에 옷 $worn벌을 $wears번 입었어요.',
+    title: texts.weeklyTitle,
+    body: wears == 0 ? texts.weeklyEmptyBody : texts.weeklyBody(worn, wears),
   );
 }
 
-Reminder? _unworn(List<Item> active, DateTime now, int minutes) {
+Reminder? _unworn(
+  List<Item> active,
+  DateTime now,
+  int minutes,
+  ReminderTexts texts,
+) {
   final at = nextFirstSaturdayReminder(now, minutes);
   final season = Season.ofMonth(at.month);
   final limit = _at(at.year, at.month, at.day - unwornReminderDays, minutes);
@@ -117,7 +139,7 @@ Reminder? _unworn(List<Item> active, DateTime now, int minutes) {
   return Reminder(
     kind: ReminderKind.unworn,
     at: at,
-    title: '오래 입지 않은 옷이 있어요',
-    body: '$unwornReminderDays일 넘게 입지 않은 옷이 $count벌이에요. 한번 꺼내 보세요.',
+    title: texts.unwornTitle,
+    body: texts.unwornBody(unwornReminderDays, count),
   );
 }

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/features/add_item/new_item_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:closetimo/data/models/item_attributes.dart';
 
 Item _item({required int id, String name = '코트', int washCycle = 5}) => Item(
   name: name,
@@ -45,15 +46,15 @@ void main() {
       final draft = NewItemDraft(tempPhoto: File('photo.jpg'));
       expect(draft.canSave, isFalse); // 수정 모드 기준은 여전히 명칭 필수
       expect(draft.canQuickSave, isTrue);
-      final created = draft.forCreate();
-      expect(created.name, NewItemDraft.untitledName);
+      final created = draft.forCreate(const AttributeTexts());
+      expect(created.name, untitledItemName);
       expect(created.tempPhoto, same(draft.tempPhoto));
     });
 
     test('명칭이 있으면 forCreate는 그대로 둔다', () {
       const draft = NewItemDraft(name: '흰 셔츠');
       expect(draft.canQuickSave, isTrue);
-      expect(draft.forCreate(), draft);
+      expect(draft.forCreate(const AttributeTexts()), draft);
     });
   });
 }

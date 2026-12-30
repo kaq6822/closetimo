@@ -1,0 +1,1149 @@
+{
+  "@@locale": "en",
+  "itemDetailTitle": "Item details",
+  "editItemTitle": "Edit item",
+  "reminderChannelName": "Wardrobe reminders",
+  "reminderChannelDescription": "Laundry, weekly report and unworn item reminders",
+  "errorDataSafeRetry": "Your saved data is safe. Please try again.",
+  "retry": "Try again",
+  "navHome": "Home",
+  "navWardrobe": "Wardrobe",
+  "navLaundry": "Laundry",
+  "settingsTitle": "Settings",
+  "colorSwatchLabel": "Color: {color}",
+  "@colorSwatchLabel": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "statusClean": "Clean",
+  "statusNeedsWash": "Needs washing",
+  "appName": "Closetimo",
+  "goBack": "Back",
+  "addItemAction": "Add item",
+  "wearDate": "Date worn",
+  "ok": "OK",
+  "wearSheetTitle": "Worn: {day}",
+  "@wearSheetTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "wearSheetMultiHint": "{n, plural, one{Log the selected item for this date.} other{Log the {n} selected items for the same date.}} You can leave the note empty.",
+  "@wearSheetMultiHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wearSheetSingleHint": "Add a short note if you like, or leave it empty.",
+  "wearNoteExample": "e.g. Office meeting, a bit warm",
+  "logItemsButton": "{n, plural, one{Log 1 item} other{Log {n} items}}",
+  "@logItemsButton": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logButton": "Log",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "pickDate": "Pick a date",
+  "itemNotFound": "Item not found",
+  "photoLoadFailed": "Couldn't load the photo. Please check photo access.",
+  "photoAddFailed": "Couldn't add the photos. Please try again.",
+  "batchCreated": "{n, plural, one{1 item added.} other{{n} items added.}} Organize them one by one?",
+  "@batchCreated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "batchCreatedPartly": "{n, plural, one{1 item added.} other{{n} items added.}} {failed, plural, one{1 photo couldn't be added} other{{failed} photos couldn't be added}}",
+  "@batchCreatedPartly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "discardFormTitle": "Leave without saving?",
+  "discardFormBody": "What you've entered so far will be lost.",
+  "keepEditing": "Keep editing",
+  "discard": "Leave",
+  "editFailed": "Couldn't save changes. Please try again.",
+  "addFailed": "Couldn't add the item. Please try again.",
+  "itemUpdated": "Item updated",
+  "savedAddNext": "Saved. Add your next item",
+  "itemAdded": "Added to your wardrobe",
+  "required": "Required",
+  "nameOrPhotoHint": "A name or a photo is enough",
+  "autoNameHint": "Leave empty to save as \"{name}\"",
+  "@autoNameHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editItemSubtitle": "Edit item",
+  "newItemSubtitle": "New item",
+  "save": "Save",
+  "addMultiplePhotos": "Add several at once",
+  "itemNameLabel": "Name",
+  "itemNameExample": "e.g. Beige wool coat",
+  "categoryLabel": "Category",
+  "optional": "Optional",
+  "subTypeLabel": "Type",
+  "categoryHint": "Not sure yet? You can leave it uncategorized.",
+  "colorLabel": "Color",
+  "pickedFromPhoto": "Picked from your photo. Change it if it's off",
+  "colorLimitHint": "Up to 3. The first is the main color",
+  "seasonLabel": "Season",
+  "purposeLabel": "Occasion",
+  "brandLabel": "Brand",
+  "brandExample": "e.g. ZARA",
+  "materialLabel": "Material",
+  "patternLabel": "Pattern",
+  "tagLabel": "Tags",
+  "tagNote": "Places, situations, anything",
+  "washCycleLabel": "Wash frequency",
+  "washCycleOnHint": "Marked \"Needs washing\" after this many wears.",
+  "washCycleOffHint": "Add it to the laundry basket yourself whenever it needs a wash.",
+  "careMethodLabel": "Care method",
+  "careMethodHint": "Always follow the care label on the garment. Not sure? Leave it unspecified.",
+  "purchaseDate": "Purchased",
+  "saving": "Saving…",
+  "saveChanges": "Save changes",
+  "addItemSubmit": "Add item",
+  "saveAndAddNext": "Save and add another",
+  "moreInfoOptional": "More details (optional)",
+  "moreInfoSummary": "Brand · Material · Pattern · Tags · Wash frequency · Care · Purchase date",
+  "trackByWears": "Track by number of wears",
+  "pickPurchaseDate": "Pick purchase date",
+  "sortingPhotosProgress": "Preparing photos… {done} / {total}",
+  "@sortingPhotosProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sortingPhotosHint": "Removing backgrounds and picking colors",
+  "saveFailed": "Couldn't save. Please try again.",
+  "sortedItems": "{n, plural, one{1 item organized} other{{n} items organized}}",
+  "@sortedItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortItemsTitle": "Organize items",
+  "later": "Later",
+  "saveAndFinish": "Save and finish",
+  "saveAndNext": "Save and next",
+  "nothingToSort": "Nothing to organize",
+  "goBackButton": "Go back",
+  "allSeasons": "All seasons",
+  "suggestedSeasons": "Suggested: {seasons}",
+  "@suggestedSeasons": {
+    "placeholders": {
+      "seasons": {
+        "type": "String"
+      }
+    }
+  },
+  "takePhoto": "Take a photo",
+  "chooseFromAlbum": "Choose from album",
+  "useOriginalPhoto": "Use original photo",
+  "useOriginalPhotoHint": "Shows the photo as taken, with its background",
+  "removePhoto": "Remove photo",
+  "changeItemPhoto": "Change item photo",
+  "addItemPhoto": "Add item photo",
+  "addPhotoHint": "Add a photo and we'll pick the colors",
+  "analyzingPhoto": "Analyzing photo…",
+  "removeTagLabel": "Remove tag {tag}",
+  "@removeTagLabel": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagExample": "e.g. black, summer",
+  "addTag": "Add tag",
+  "attachTagLabel": "Add tag {tag}",
+  "@attachTagLabel": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "wearCount": "Wears",
+  "decreaseWearCount": "Decrease number of wears",
+  "increaseWearCount": "Increase number of wears",
+  "itemUnarchived": "{name} is back in your wardrobe",
+  "@itemUnarchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unarchiveFailed": "Couldn't move it back to your wardrobe. Please try again.",
+  "archiveTitle": "Archive",
+  "archiveLoadFailed": "Couldn't load the archive",
+  "archiveIntro": "Archived items are left out of your wardrobe, home stats and laundry basket.\nTheir wear and wash history is kept.",
+  "archiveEmpty": "No archived items",
+  "archivedOn": "Archived {date}",
+  "@archivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "totalWearsMeta": "{n, plural, one{1 wear in total} other{{n} wears in total}}",
+  "@totalWearsMeta": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveItemSemantics": "View {name}, {category}, {meta}",
+  "@archiveItemSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "meta": {
+        "type": "String"
+      }
+    }
+  },
+  "unarchiveItemLabel": "Move {name} back to wardrobe",
+  "@unarchiveItemLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unarchiveShort": "Restore",
+  "homeLoadFailed": "Couldn't load your wardrobe",
+  "homeGreeting": "{greeting}, curator",
+  "@homeGreeting": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      }
+    }
+  },
+  "todaysWardrobe": "Today's wardrobe",
+  "laundryLoadFailed": "Couldn't load the laundry basket",
+  "laundryBasket": "Laundry basket",
+  "itemsWaiting": "{n, plural, one{1 waiting} other{{n} waiting}}",
+  "@itemsWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "moreItems": "+{n} more",
+  "@moreItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openLaundry": "Open laundry ›",
+  "expertTip": "Expert tip: {tip}",
+  "@expertTip": {
+    "placeholders": {
+      "tip": {
+        "type": "String"
+      }
+    }
+  },
+  "laundryPreviewEmpty": "Your basket is empty. Long-press items in your wardrobe, or tap \"Laundry basket\" on an item, to collect them here.",
+  "sortPending": "{n, plural, one{1 item to organize} other{{n} items to organize}}",
+  "@sortPending": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortPendingHint": "Tap to set category, color and season",
+  "statTotal": "All items",
+  "statClean": "Clean items",
+  "statNeedsCare": "Needs washing",
+  "logWearFailed": "Couldn't log the wear. Please try again.",
+  "noLoggableItems": "No items to log",
+  "loggedItemsForDay": "{n, plural, one{1 item logged} other{{n} items logged}} · {day}",
+  "@loggedItemsForDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "Undo",
+  "wearLogUndone": "Wear log undone",
+  "itemsLoadFailed": "Couldn't load your items",
+  "todayWearTitle": "Worn today",
+  "todayWearEmptyHint": "Add your clothes and log what you wear right here.",
+  "todayWearHint": "Tap what you're wearing, then log it all at once.",
+  "addFirstItem": "Add your first item",
+  "logging": "Logging…",
+  "logTodayItems": "{n, plural, one{Log 1 item for today} other{Log {n} items for today}}",
+  "@logTodayItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dateAndNote": "Date & note",
+  "selectItemLabel": "Select {name}",
+  "@selectItemLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wearLoggedForDay": "Wear logged · {day}",
+  "@wearLoggedForDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "undoWearFailed": "Couldn't undo the wear log. Please try again.",
+  "changeWearDateFailed": "Couldn't change the date. Please try again.",
+  "wearDateChanged": "Date changed to {date}",
+  "@wearDateChanged": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBasketFailed": "Couldn't update the laundry basket. Please try again.",
+  "removedFromBasket": "Removed from the laundry basket",
+  "addedToBasket": "Added to the laundry basket",
+  "editNoteFailed": "Couldn't edit the note. Please try again.",
+  "noteEdited": "Note updated",
+  "deleteWearFailed": "Couldn't delete the wear log. Please try again.",
+  "wearDeleted": "Wear log deleted",
+  "archiveFailed": "Couldn't archive the item. Please try again.",
+  "itemArchived": "Moved to the archive. Its history is kept",
+  "itemBackInWardrobe": "Back in your wardrobe",
+  "deleteItemFailed": "Couldn't delete the item. Please try again.",
+  "itemDeleted": "Item deleted from your wardrobe",
+  "itemLoadFailed": "Couldn't load the item",
+  "menuEdit": "Edit",
+  "menuUnarchive": "Move back to wardrobe",
+  "menuArchive": "Archive",
+  "menuDelete": "Delete",
+  "logWear": "Log wear",
+  "logWearShort": "Log wear",
+  "removeFromBasketShort": "Remove from basket",
+  "wearHistory": "Wear history",
+  "archivedStatus": "Archived",
+  "archivedNotice": "Left out of your wardrobe, home stats and laundry basket. Its wear and wash history is kept.",
+  "archiveDialogTitle": "Archive this item?",
+  "archiveDialogBody": "It will be left out of your wardrobe, home stats and laundry basket.\nIts photo and wear and wash history are kept.\nYou can bring it back from the archive anytime.",
+  "archiveReasonOptional": "Reason (optional)",
+  "archiveConfirm": "Archive",
+  "deleteWearTitle": "Delete this wear log?",
+  "deleteWearBody": "The item's wear count and status will be adjusted too. This can't be undone.",
+  "delete": "Delete",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemBody": "Its photo and all wear and wash history will be deleted.\nThis can't be undone.\nTo keep the history, use \"Archive\" instead.",
+  "editNote": "Edit note",
+  "editNoteSubtitle": "Only this log's note changes. Counts and status stay the same.",
+  "editNoteExample": "e.g. Outdoor event, a bit warm",
+  "noPhotoHint": "No photo · Add one from Edit",
+  "editDate": "Edit date",
+  "deleteLog": "Delete log",
+  "historyLoadFailed": "Couldn't load the wear history",
+  "historyEmpty": "Nothing logged yet.",
+  "eventWashed": "Washed",
+  "wearLog": "Worn",
+  "manageLog": "Manage log",
+  "wearsSinceWash": "Wears since wash",
+  "wearsOfCycle": " /{n}",
+  "@wearsOfCycle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "washGoal": "{n, plural, one{• Goal: wash after 1 wear} other{• Goal: wash after {n} wears}}",
+  "@washGoal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "totalWears": "Total wears",
+  "timesSuffix": "×",
+  "lastWashed": "Last washed",
+  "washedItems": "{n, plural, one{1 item washed} other{{n} items washed}}",
+  "@washedItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "washFailed": "Couldn't mark items as washed. Please try again.",
+  "laundryIntro": "Items you put in the basket or that need washing.\nWash them in groups by color and care method, then mark them as washed.",
+  "washing": "Marking as washed…",
+  "markSelectedWashed": "Mark selected as washed",
+  "laundryWaiting": "{n, plural, one{1 item to wash} other{{n} items to wash}}",
+  "@laundryWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Clear selection",
+  "selectAll": "Select all",
+  "laundryEmpty": "Nothing to wash.",
+  "clearGroup": "Deselect group",
+  "selectGroup": "Select group",
+  "laundryItemSemantics": "View {name}, {category} · {care}, worn {wears}/{cycle}",
+  "@laundryItemSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "care": {
+        "type": "String"
+      },
+      "wears": {
+        "type": "int"
+      },
+      "cycle": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSubject": "Closetimo backup",
+  "backupCreating": "Creating the backup file",
+  "backupFailed": "Couldn't back up",
+  "backupExportFailed": "Couldn't export the backup file",
+  "backupCanceled": "Backup canceled",
+  "backupExported": "Backup file exported",
+  "backupExportedMissing": "Backup file exported · {n, plural, one{1 photo wasn't found} other{{n} photos weren't found}}",
+  "@backupExportedMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreCanceled": "Restore canceled",
+  "backupChecking": "Checking the backup file",
+  "restoreUnavailable": "Can't restore",
+  "restoring": "Restoring",
+  "restoreFailed": "Couldn't restore",
+  "restoreDone": "Backup restored · {items, plural, one{1 item} other{{items} items}}, {logs, plural, one{1 log} other{{logs} logs}}",
+  "@restoreDone": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrorFormat": "Can't read the backup file.\nIt may be damaged or not a Closetimo backup.",
+  "backupErrorNewer": "This backup was made with a newer version of the app.\nUpdate the app and try again.",
+  "backupErrorVersion": "This backup format isn't supported.",
+  "backupErrorStorage": "Not enough storage.\nFree up some space and try again.",
+  "backupErrorIo": "Couldn't process the file.\nPlease try again later.",
+  "backupErrorUnknown": "Something went wrong.\nPlease try again later.",
+  "backupErrorDialogBody": "{message}\nYour existing data hasn't changed.",
+  "@backupErrorDialogBody": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDialogTitle": "Restore from backup?",
+  "restoreDialogBody": "Backup: {created}\nItems: {items} · Logs: {logs} · Photos: {photos}\n\nYour current wardrobe (items: {currentItems} · logs: {currentLogs})\nwill be erased and replaced with the backup.\nThis can't be undone.",
+  "@restoreDialogBody": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "items": {
+        "type": "int"
+      },
+      "logs": {
+        "type": "int"
+      },
+      "photos": {
+        "type": "int"
+      },
+      "currentItems": {
+        "type": "int"
+      },
+      "currentLogs": {
+        "type": "int"
+      }
+    }
+  },
+  "restore": "Restore",
+  "browserOpenFailed": "Couldn't open the browser. Please try again later.",
+  "settingsLoadFailed": "Couldn't load settings",
+  "settingsIntro": "Make the app your own.",
+  "manageItemsSection": "Manage items",
+  "manageTags": "Manage tags",
+  "dataSection": "Data",
+  "dataSectionCaption": "Backup files are saved only where you choose (Files, iCloud Drive, Google Drive and so on). They contain your item photos and history.",
+  "backupData": "Back up data",
+  "restoreFromBackup": "Restore from backup",
+  "otherSection": "Other",
+  "privacyPolicy": "Privacy policy",
+  "appInfo": "App version",
+  "photoAnalysisSection": "Photo analysis",
+  "photoAnalysisCaptionAndroid": "Photos are analyzed only on this device and never leave it. Google ML Kit may send diagnostic information (such as device model and performance metrics) to Google. Results are only suggestions you can change anytime.",
+  "photoAnalysisCaption": "Photos are analyzed only on this device and never sent anywhere. Results are only suggestions you can change anytime.",
+  "suggestPhotoColors": "Suggest colors from photos",
+  "alwaysOn": "Always on",
+  "autoRemoveBackground": "Remove photo backgrounds",
+  "onDeviceAi": "Detailed on-device AI analysis",
+  "onDeviceAiPreparing": "Detailed on-device AI analysis (preparing model)",
+  "onDeviceAiNeedsAppleIntelligence": "Turn on Apple Intelligence to use this",
+  "curatorInitial": "C",
+  "curatorName": "Curator",
+  "curatorSinceToday": "Your journey starts today",
+  "curatorMonths": "{n, plural, one{Curating for 1 month} other{Curating for {n} months}}",
+  "@curatorMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderChangeFailed": "Couldn't change the reminder. Please try again.",
+  "notificationsDeniedTitle": "Notifications are off",
+  "notificationsDeniedBody": "Allow notifications for Closetimo in your phone's settings, then turn this on again.",
+  "close": "Close",
+  "openSettings": "Open settings",
+  "openSettingsFailed": "Couldn't open your phone's settings.",
+  "remindersSection": "Reminders",
+  "remindersCaption": "Scheduled only on this device, without using the internet.",
+  "laundryReminder": "Laundry reminder",
+  "laundryReminderDescription": "When you have items to wash",
+  "weeklyReport": "Weekly wardrobe report",
+  "weeklyReportDescription": "Your week in outfits, every Sunday",
+  "unwornReminder": "Unworn items",
+  "unwornReminderDescription": "On the first Saturday of each month, items not worn for over {days} days",
+  "@unwornReminderDescription": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTime": "Reminder time",
+  "reminderTimeHint": "All active reminders are sent at this time.",
+  "mergeTagsTitle": "Merge tags?",
+  "mergeTagsBody": "\"{from}\" ({fromCount}) will be merged into \"{to}\" ({toCount}). Items with both tags will keep just one.",
+  "@mergeTagsBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromCount": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toCount": {
+        "type": "int"
+      }
+    }
+  },
+  "merge": "Merge",
+  "changeTagFailed": "Couldn't change the tag. Please try again.",
+  "tagMerged": "Merged into \"{tag}\"",
+  "@tagMerged": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagRenamed": "Renamed to \"{tag}\"",
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTagTitle": "Delete the tag \"{tag}\"?",
+  "@deleteTagTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTagBody": "{n, plural, one{The tag will be removed from 1 item.} other{The tag will be removed from {n} items.}} The clothes and their wear history are kept.",
+  "@deleteTagBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteTagConfirm": "Delete",
+  "deleteTagFailed": "Couldn't delete the tag. Please try again.",
+  "tagDeleted": "Tag \"{tag}\" deleted",
+  "@tagDeleted": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsLoadFailed": "Couldn't load tags",
+  "tagManageIntro": "Renaming a tag updates every item that has it. Using an existing name merges the two tags. Deleting a tag keeps your clothes and wear history.",
+  "tagsEmpty": "No tags yet.\nAdd them when editing an item, or select several items in your wardrobe.",
+  "itemCount": "{n, plural, one{1 item} other{{n} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "renameTagLabel": "Rename \"{tag}\"",
+  "@renameTagLabel": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTagLabel": "Delete \"{tag}\"",
+  "@deleteTagLabel": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "renameTagTitle": "Rename tag",
+  "newName": "New name",
+  "change": "Rename",
+  "bucketAll": "All: {bucket}",
+  "@bucketAll": {
+    "placeholders": {
+      "bucket": {
+        "type": "String"
+      }
+    }
+  },
+  "readyToWear": "Ready to wear",
+  "seasonItems": "{season} items",
+  "@seasonItems": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "all": "All",
+  "noTagToRemove": "None of these items had the tag",
+  "tagAlreadyAttached": "All items already have it",
+  "tagRemovedFromItems": "Tag \"{tag}\" removed from {n, plural, one{1 item} other{{n} items}}",
+  "@tagRemovedFromItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagAddedToItems": "Tag \"{tag}\" added to {n, plural, one{1 item} other{{n} items}}",
+  "@tagAddedToItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "editTagsForSelected": "{n, plural, one{Edit tags for 1 item} other{Edit tags for {n} items}}",
+  "@editTagsForSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsToAdd": "Tags to add",
+  "newTagHint": "New tag (e.g. black, summer)",
+  "attach": "Add",
+  "attachExistingTags": "Add a tag you've used",
+  "detachFromSelected": "Remove from selected items",
+  "detachTagLabel": "Remove tag {tag}, {n, plural, one{1 item} other{{n} items}}",
+  "@detachTagLabel": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detachTagHint": "Removing a tag keeps your clothes and wear history.",
+  "processingCount": "{n, plural, one{Processing 1 item…} other{Processing {n} items…}}",
+  "@processingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "selectedCount": "{n} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSummaryLabel": "Filter: {summary}",
+  "@filterSummaryLabel": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "resetSelection": "Clear",
+  "exitSelection": "Exit selection",
+  "actionFailed": "Couldn't finish that. Please try again.",
+  "logWearFailedKeepSelection": "Couldn't log the wear. Your selection is unchanged.",
+  "skippedItems": " ({n} skipped)",
+  "@skippedItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "loggedItemsForDaySkipped": "{n, plural, one{1 item logged} other{{n} items logged}} · {day}{skipped}",
+  "@loggedItemsForDaySkipped": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "addToBasketFailed": "Couldn't add to the laundry basket. Please try again.",
+  "allInBasketAlready": "All of them are already in the laundry basket",
+  "itemsAddedToBasket": "{n, plural, one{1 item added to the laundry basket} other{{n} items added to the laundry basket}}",
+  "@itemsAddedToBasket": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noSearchResults": "No matching items.",
+  "wardrobeEmpty": "No items yet.\nTap + at the top to add your first one.",
+  "myWardrobe": "My wardrobe",
+  "wardrobeIntro": "Your collection, arranged by cleanliness and how often you wear it.",
+  "wardrobeLoadFailed": "Couldn't load your wardrobe",
+  "addToBasketShort": "Add to basket",
+  "detailFilter": "Filters",
+  "detailFilterHint": "Items must match at least one choice in every row you use.",
+  "showItems": "{n, plural, one{Show 1 item} other{Show {n} items}}",
+  "@showItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resultCount": "{n, plural, one{1 result} other{{n} results}}",
+  "@resultCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resetFilters": "Reset filters",
+  "todayWearLogged": "Wear logged for today",
+  "quickActionsLabel": "Quick actions for {name}",
+  "@quickActionsLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromBasket": "Remove from laundry basket",
+  "addToBasket": "Add to laundry basket",
+  "findByTag": "Find by tag",
+  "findByTagHint": "Shows items with any of the chosen tags. Works together with category and occasion filters.",
+  "showAll": "Show all",
+  "applyTags": "{n, plural, one{Apply 1 tag} other{Apply {n} tags}}",
+  "@applyTags": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFilterActive": "{n, plural, one{Filters, 1 applied} other{Filters, {n} applied}}",
+  "@detailFilterActive": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonFilterHint": "Items marked for {season}, or with no season set.",
+  "@seasonFilterHint": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "readyFilterHint": "Items not yet due for a wash and not in the laundry basket. This is based on your logs, so check the actual condition yourself.",
+  "searchHint": "Search name, color, brand, tag",
+  "clearSearch": "Clear search",
+  "tagFilterSingle": "Tag: {tag}",
+  "@tagFilterSingle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagFilterCount": "{n, plural, one{1 tag} other{{n} tags}}",
+  "@tagFilterCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sortStatusShort": "Status",
+  "sortRecentShort": "Recently worn",
+  "sortMostWornShort": "Most worn",
+  "sortStatus": "Sort: Status (clean first)",
+  "sortRecent": "Sort: Recently worn",
+  "sortMostWorn": "Sort: Most worn",
+  "sortPicker": "Choose sort order",
+  "sortLabel": "Sort: {sort}",
+  "@sortLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "initFailed": "Couldn't start the app.\n{error}",
+  "@initFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "subTypeTshirt": "T-shirt",
+  "subTypeShirt": "Shirt or blouse",
+  "subTypeKnit": "Knitwear",
+  "subTypeSweatshirt": "Sweatshirt",
+  "subTypeHoodie": "Hoodie",
+  "subTypeSleeveless": "Sleeveless top",
+  "subTypePolo": "Polo shirt",
+  "subTypeJeans": "Jeans",
+  "subTypeSlacks": "Dress pants",
+  "subTypeCottonPants": "Chinos",
+  "subTypeShorts": "Shorts",
+  "subTypeSkirt": "Skirt",
+  "subTypeJogger": "Joggers",
+  "subTypeLeggings": "Leggings",
+  "subTypeCoat": "Coat",
+  "subTypePadding": "Puffer",
+  "subTypeJacket": "Jacket",
+  "subTypeBlazer": "Blazer",
+  "subTypeJumper": "Casual jacket",
+  "subTypeCardigan": "Cardigan",
+  "subTypeVest": "Vest",
+  "subTypeDress": "Dress",
+  "subTypeJumpsuit": "Jumpsuit",
+  "subTypeSneakers": "Sneakers",
+  "subTypeDressShoes": "Dress shoes",
+  "subTypeBoots": "Boots",
+  "subTypeSandals": "Sandals or slides",
+  "subTypeLoafers": "Loafers",
+  "subTypeBackpack": "Backpack",
+  "subTypeShoulderBag": "Shoulder bag",
+  "subTypeToteBag": "Tote bag",
+  "subTypeCrossBag": "Crossbody bag",
+  "subTypeClutch": "Clutch",
+  "subTypeHat": "Hat",
+  "subTypeScarf": "Scarf",
+  "subTypeBelt": "Belt",
+  "subTypeGloves": "Gloves",
+  "subTypeSocks": "Socks",
+  "subTypeJewelry": "Jewelry",
+  "subTypeWatch": "Watch",
+  "subTypeEyewear": "Glasses or sunglasses",
+  "subTypeTie": "Tie",
+  "colorBlack": "Black",
+  "colorWhite": "White",
+  "colorGray": "Gray",
+  "colorIvory": "Ivory",
+  "colorBeige": "Beige",
+  "colorCamel": "Camel",
+  "colorBrown": "Brown",
+  "colorNavy": "Navy",
+  "colorBlue": "Blue",
+  "colorSkyblue": "Light blue",
+  "colorDenim": "Denim",
+  "colorGreen": "Green",
+  "colorKhaki": "Khaki",
+  "colorRed": "Red",
+  "colorBurgundy": "Burgundy",
+  "colorPink": "Pink",
+  "colorPurple": "Purple",
+  "colorYellow": "Yellow",
+  "colorOrange": "Orange",
+  "materialCotton": "Cotton",
+  "materialWool": "Wool or knit",
+  "materialCashmere": "Cashmere",
+  "materialDenim": "Denim",
+  "materialLeather": "Leather",
+  "materialLinen": "Linen",
+  "materialSilk": "Silk",
+  "materialSynthetic": "Technical or synthetic",
+  "patternSolid": "Solid",
+  "patternStripe": "Striped",
+  "patternCheck": "Checked",
+  "patternDot": "Polka dot",
+  "patternGraphic": "Graphic or logo",
+  "patternFloral": "Floral",
+  "categoryOuter": "Outerwear",
+  "categoryTop": "Tops",
+  "categoryBottom": "Bottoms",
+  "categoryOnepiece": "Dresses",
+  "categoryShoes": "Shoes",
+  "categoryBag": "Bags",
+  "categoryAccessory": "Accessories",
+  "categoryActivewear": "Activewear",
+  "categoryEtc": "Other",
+  "categoryUncategorized": "Uncategorized",
+  "bucketOthers": "Everything else",
+  "seasonSpring": "Spring",
+  "seasonSummer": "Summer",
+  "seasonAutumn": "Fall",
+  "seasonWinter": "Winter",
+  "archiveReasonNone": "No reason",
+  "archiveReasonSeasonal": "Out of season",
+  "archiveReasonNoLongerOwned": "No longer own it",
+  "purposeSport": "Sport",
+  "purposeDaily": "Everyday",
+  "purposeWork": "Work",
+  "purposeOuting": "Going out",
+  "purposeFormal": "Formal",
+  "purposeTravel": "Travel",
+  "purposeHome": "At home",
+  "careDryClean": "Dry clean",
+  "careMachine": "Machine wash",
+  "careHandWash": "Hand wash",
+  "careUnspecified": "Unspecified",
+  "washGroupHandCare": "Hand wash or dry clean",
+  "washGroupDenim": "Denim",
+  "washGroupLight": "Whites and lights",
+  "washGroupDark": "Darks and colors",
+  "washGroupUnsorted": "No color set",
+  "untitledItem": "Untitled item",
+  "autoNameGenericItem": "item",
+  "autoNameColorKind": "{color} {kind}",
+  "@autoNameColorKind": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "daysAgo": "{n, plural, one{1 day ago} other{{n} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderLaundryTitle": "Time to do laundry",
+  "reminderLaundryBody": "{n, plural, one{1 item is waiting to be washed.} other{{n} items are waiting to be washed.}}",
+  "@reminderLaundryBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderWeeklyTitle": "Your weekly wardrobe report",
+  "reminderWeeklyEmptyBody": "Nothing logged this week yet. Start with what you're wearing today.",
+  "reminderWeeklyBody": "You wore {items, plural, one{1 item} other{{items} items}} this week, for {wears, plural, one{1 wear} other{{wears} wears}} in total.",
+  "@reminderWeeklyBody": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "wears": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderUnwornTitle": "Some clothes miss you",
+  "reminderUnwornBody": "{n, plural, one{1 item hasn't} other{{n} items haven't}} been worn for over {days} days. Why not take a look?",
+  "@reminderUnwornBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filterOr": "{a} or {b}",
+  "@filterOr": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "filterColors": "Color: {values}",
+  "@filterColors": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "filterSeasons": "Season: {values}",
+  "@filterSeasons": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "filterPurpose": "Occasion: {value}",
+  "@filterPurpose": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "filterTags": "Tags: {values}",
+  "@filterTags": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "filterQuery": "Search \"{query}\"",
+  "@filterQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "iosCameraUsage": "Closetimo uses the camera to photograph your clothes and add them to your wardrobe. Photos are stored only on this device.",
+  "iosPhotoLibraryUsage": "Closetimo needs photo access so you can add pictures of your clothes to your wardrobe. The photos you choose are stored only on this device.",
+  "nameKeywordsSubTypes": "tshirt=t-shirts,tshirts,tees,tee shirt;shirt=blouses,shirts,button-down,button-up;knit=jumper,pullover,sweaters,wool jumper,knit jumper,knitted jumper,turtleneck;sweatshirt=sweatshirts,crewneck sweatshirt;hoodie=hoodies,hooded sweatshirt;sleeveless=sleeveless,tank top,tank,camisole,cami;jeans=denim pants;slacks=dress pants,trousers,suit pants;cotton_pants=chinos,khakis,khaki pants;jogger=joggers,sweatpants,track pants;padding=puffer jacket,puffer coat,down jacket,down coat,parka;coat=overcoat,trench,peacoat;jacket=windbreaker;jumper=bomber,bomber jacket;vest=waistcoat,gilet;dress=dresses,sundress,gown;jumpsuit=overalls,romper;dress_shoes=dress shoes,dress shoe,oxfords,heels,pumps;sneakers=trainers,sneaker;boots=boot;sandals=sandal,slides,flip-flops,flip flops;loafers=loafer;backpack=rucksack;shoulder_bag=shoulder bag;tote_bag=tote bag;cross_bag=crossbody,crossbody bag,messenger bag,belt bag,fanny pack;clutch=clutch;hat=hat,cap,bucket hat;scarf=scarves,shawl;gloves=glove,mittens;socks=sock;jewelry=necklace,ring,earrings,earring,bracelet;eyewear=glasses;tie=tie,bow tie",
+  "nameKeywordsColors": "gray=charcoal;ivory=off-white,off white;beige=oatmeal;camel=tan;navy=navy blue,dark blue;blue=cobalt;skyblue=light blue,sky blue,baby blue;purple=lavender,lilac,violet;yellow=mustard;burgundy=wine,maroon",
+  "nameKeywordsMaterials": "wool=merino,lambswool;leather=suede;silk=satin;synthetic=nylon,polyester,fleece,gore-tex,spandex",
+  "nameKeywordsPatterns": "solid=solid;stripe=striped,stripes,pinstripe;check=checked,checkered,plaid,gingham,tartan;dot=polka dot,polka dots,dotted;graphic=graphic,logo;floral=flower,flowers",
+  "laundryTip1": "Wash linen in cold water to protect its natural fibers.",
+  "laundryTip2": "Hand wash cashmere knits, then dry them flat in the shade.",
+  "laundryTip3": "Turn denim inside out and wash it cold to slow fading.",
+  "laundryTip4": "Hand washing with a mild detergent is safest for silk blouses.",
+  "laundryTip5": "Separate dark clothes by color and wash them on their own the first time.",
+  "laundryTip6": "Dry clean wool coats at the end of the season and store them somewhere airy.",
+  "laundryTip7": "Drying white T-shirts briefly in the sun can help keep them bright.",
+  "laundryTip8": "Wash heavy fabrics like towels and bedding separately to reduce friction.",
+  "laundryTip9": "Cutting the spin by one minute is gentler on clothes and can help them last longer.",
+  "laundryTip10": "After a day out, air clothes for 30 minutes before putting them away to keep odors from settling in."
+}

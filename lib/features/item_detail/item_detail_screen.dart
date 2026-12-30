@@ -32,6 +32,8 @@ import 'widgets/edit_note_sheet.dart';
 import 'widgets/hero_image.dart';
 import 'widgets/history_timeline.dart';
 import 'widgets/stats_grid.dart';
+import '../../l10n/item_labels.dart';
+import '../../l10n/l10n.dart';
 
 class ItemDetailScreen extends ConsumerStatefulWidget {
   const ItemDetailScreen({required this.id, super.key});
@@ -81,7 +83,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
       _loadFailed = false;
     });
     if (item == null && context.mounted) {
-      showClosetimoToast(context, '옷을 찾을 수 없어요');
+      showClosetimoToast(context, context.l10n.itemNotFound);
       context.pop();
     }
   }
@@ -97,6 +99,15 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     final repo = ref.read(itemRepositoryProvider);
     final item = await repo.get(widget.id);
     if (mounted) setState(() => _item = item);
+  }
+
+  /// 토스트의 실행 취소처럼 화면을 떠난 뒤에도 불릴 수 있어 문구를 잡아 둔다(007).
+  late AppLocalizations _l10n;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _l10n = context.l10n;
   }
 
   /// #48 FR-030 — 쓰기 액션을 한 번에 하나만 실행하고 실패하면 상단 오류 토스트.
@@ -128,7 +139,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
         await _refresh();
       },
       tag: _DetailAction.wear,
-      failureMessage: '착용을 기록하지 못했어요. 다시 시도해 주세요.',
+      failureMessage: _l10n.logWearFailed,
     );
     if (!ok || !context.mounted) return;
     final id = eventId;
@@ -137,9 +148,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     // #39 FR-010e — 직후 실행 취소.
     showClosetimoToast(
       context,
-      '${formatWearDay(result.wornOn, now: now)}의 착용이 기록되었어요',
+      context.l10n.wearLoggedForDay(
+        formatWearDay(result.wornOn, context.l10n, now: now),
+      ),
       placement: ToastPlacement.top,
-      actionLabel: id == null ? null : '실행 취소',
+      actionLabel: id == null ? null : context.l10n.undo,
       onAction: id == null ? null : () => _undoWear(events, id),
     );
   }
@@ -148,9 +161,13 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     final ok = await _guard(() async {
       await events.deleteWearEvents([eventId]);
       await _refresh();
-    }, failureMessage: '착용 기록을 취소하지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: _l10n.undoWearFailed);
     if (!ok || !mounted) return;
-    showClosetimoToast(context, '착용 기록을 취소했어요', placement: ToastPlacement.top);
+    showClosetimoToast(
+      context,
+      context.l10n.wearLogUndone,
+      placement: ToastPlacement.top,
+    );
   }
 
   // #39 FR-010c — 기록 날짜 수정. 카운터·상태 재계산은 repository가 맡는다.
@@ -165,11 +182,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     final ok = await _guard(() async {
       await ref.read(eventRepositoryProvider).updateWearDate(event.id, picked);
       await _refresh();
-    }, failureMessage: '착용 날짜를 바꾸지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: _l10n.changeWearDateFailed);
     if (!ok || !context.mounted) return;
     showClosetimoToast(
       context,
-      '착용 날짜를 ${formatMonthDay(picked)}로 바꿨어요',
+      context.l10n.wearDateChanged(formatMonthDay(picked, context.l10n)),
       placement: ToastPlacement.top,
     );
   }
@@ -180,11 +197,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     final ok = await _guard(() async {
       await ref.read(laundryRepositoryProvider).toggle(widget.id);
       await _refresh();
-    }, failureMessage: '세탁 바구니를 바꾸지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: _l10n.changeBasketFailed);
     if (!ok || !context.mounted) return;
     showClosetimoToast(
       context,
-      wasIn ? '세탁 바구니에서 제외됐어요' : '세탁 바구니에 담겼어요',
+      wasIn ? context.l10n.removedFromBasket : context.l10n.addedToBasket,
       placement: ToastPlacement.top,
     );
   }
@@ -196,10 +213,14 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
       () => ref
           .read(eventRepositoryProvider)
           .updateEventNote(event.id, result.note),
-      failureMessage: '메모를 수정하지 못했어요. 다시 시도해 주세요.',
+      failureMessage: _l10n.editNoteFailed,
     );
     if (!ok || !context.mounted) return;
-    showClosetimoToast(context, '메모를 수정했어요', placement: ToastPlacement.top);
+    showClosetimoToast(
+      context,
+      context.l10n.noteEdited,
+      placement: ToastPlacement.top,
+    );
   }
 
   Future<void> _deleteEvent(WearEvent event) async {
@@ -208,9 +229,13 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     final ok = await _guard(() async {
       await ref.read(eventRepositoryProvider).deleteWearEvent(event.id);
       await _refresh();
-    }, failureMessage: '착용 기록을 삭제하지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: _l10n.deleteWearFailed);
     if (!ok || !context.mounted) return;
-    showClosetimoToast(context, '착용 기록을 삭제했어요', placement: ToastPlacement.top);
+    showClosetimoToast(
+      context,
+      context.l10n.wearDeleted,
+      placement: ToastPlacement.top,
+    );
   }
 
   // 002 FR-001 — 수정 화면 진입 후 복귀 시 상세를 갱신한다.
@@ -231,11 +256,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
           .read(archiveRepositoryProvider)
           .archive(widget.id, reason: reason);
       await _refresh();
-    }, failureMessage: '보관하지 못했어요. 다시 시도해 주세요.');
+    }, failureMessage: _l10n.archiveFailed);
     if (!ok || !context.mounted) return;
     showClosetimoToast(
       context,
-      '보관함으로 옮겼어요. 기록은 그대로 남아요',
+      context.l10n.itemArchived,
       placement: ToastPlacement.top,
     );
   }
@@ -248,10 +273,14 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
         await _refresh();
       },
       tag: _DetailAction.restore,
-      failureMessage: '옷장으로 꺼내지 못했어요. 다시 시도해 주세요.',
+      failureMessage: _l10n.unarchiveFailed,
     );
     if (!ok || !context.mounted) return;
-    showClosetimoToast(context, '옷장으로 다시 꺼냈어요', placement: ToastPlacement.top);
+    showClosetimoToast(
+      context,
+      context.l10n.itemBackInWardrobe,
+      placement: ToastPlacement.top,
+    );
   }
 
   // 002 FR-008~012 — 확인 후 옷을 삭제하고 옷장으로 복귀한다.
@@ -260,10 +289,10 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
     if (!confirmed) return;
     final ok = await _guard(
       () => ref.read(itemRepositoryProvider).delete(widget.id),
-      failureMessage: '옷을 삭제하지 못했어요. 다시 시도해 주세요.',
+      failureMessage: _l10n.deleteItemFailed,
     );
     if (!ok || !context.mounted) return;
-    showClosetimoToast(context, '옷을 옷장에서 삭제했어요');
+    showClosetimoToast(context, context.l10n.itemDeleted);
     // FR-012 — 삭제 후에는 진입 경로(홈·세탁 타일 포함)와 무관하게 옷장 탭으로
     // 복귀해야 한다. pop()은 진입 스택으로 돌아가므로 goNamed로 탭을 전환한다.
     // 단, 옷장에서 push로 들어왔다면(push 아래 기준 URI가 옷장) pop해서
@@ -289,7 +318,10 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
           child: Column(
             children: [
               TopBar(onBack: () => context.pop()),
-              AsyncErrorView(message: '옷 정보를 불러오지 못했어요', onRetry: _retryLoad),
+              AsyncErrorView(
+                message: context.l10n.itemLoadFailed,
+                onRetry: _retryLoad,
+              ),
             ],
           ),
         ),
@@ -323,15 +355,24 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
                 },
                 // #44 — 보관(기록 유지)과 삭제(기록까지 제거)를 나란히 두어 구분한다.
                 itemBuilder: (ctx) => [
-                  const PopupMenuItem(value: 'edit', child: Text('수정하기')),
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text(context.l10n.menuEdit),
+                  ),
                   if (item.isArchived)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'restore',
-                      child: Text('옷장으로 꺼내기'),
+                      child: Text(context.l10n.menuUnarchive),
                     )
                   else
-                    const PopupMenuItem(value: 'archive', child: Text('보관하기')),
-                  const PopupMenuItem(value: 'delete', child: Text('삭제하기')),
+                    PopupMenuItem(
+                      value: 'archive',
+                      child: Text(context.l10n.menuArchive),
+                    ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(context.l10n.menuDelete),
+                  ),
                 ],
               ),
             ),
@@ -366,8 +407,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
                       runSpacing: ClosetimoSpacing.sm,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _InfoTag(item.category.label),
-                        _InfoTag(item.careMethod.label),
+                        _InfoTag(item.category.labelOf(context.l10n)),
+                        _InfoTag(item.careMethod.labelOf(context.l10n)),
                         // FR-009a — 상태를 이름 바로 아래에서 확인한다.
                         StatusLabel(
                           variant: item.status == ItemStatus.dirty
@@ -386,21 +427,23 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
                       _ArchivedNotice(item: item),
                       const SizedBox(height: ClosetimoSpacing.space12),
                       PrimaryButton(
-                        label: '옷장으로 꺼내기',
+                        label: context.l10n.menuUnarchive,
                         leading: const Icon(Icons.unarchive_outlined),
                         busy: isActionBusy(_DetailAction.restore),
                         onPressed: busy ? null : _restore,
                       ),
                     ] else ...[
                       PrimaryButton(
-                        label: '착용 기록하기',
+                        label: context.l10n.logWear,
                         leading: const Icon(Icons.add_rounded),
                         busy: isActionBusy(_DetailAction.wear),
                         onPressed: busy ? null : _recordWear,
                       ),
                       const SizedBox(height: ClosetimoSpacing.space12),
                       SoftButton(
-                        label: item.inLaundry ? '바구니에서 제외' : '세탁 바구니',
+                        label: item.inLaundry
+                            ? context.l10n.removeFromBasketShort
+                            : context.l10n.laundryBasket,
                         leading: const Icon(
                           Icons.local_laundry_service_rounded,
                         ),
@@ -410,9 +453,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen>
                     const SizedBox(height: ClosetimoSpacing.space26),
                     StatsGrid(item: item),
                     const SizedBox(height: ClosetimoSpacing.xxl),
-                    const Text(
-                      '착용 히스토리',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.wearHistory,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
@@ -481,11 +524,11 @@ class _ArchivedNotice extends StatelessWidget {
     final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
     final reason = item.archiveReason == ArchiveReason.unspecified
         ? null
-        : item.archiveReason.label;
+        : item.archiveReason.labelOf(context.l10n);
     final headline = [
-      '보관 중',
+      context.l10n.archivedStatus,
       ?reason,
-      '${formatFullDate(item.archivedAt!)} 보관',
+      context.l10n.archivedOn(formatFullDate(item.archivedAt!, context.l10n)),
     ].join(' · ');
     return Container(
       padding: const EdgeInsets.all(ClosetimoSpacing.md),
@@ -506,9 +549,9 @@ class _ArchivedNotice extends StatelessWidget {
             ),
           ),
           const SizedBox(height: ClosetimoSpacing.space4),
-          const Text(
-            '옷장·홈 통계·세탁 바구니에서 빠져 있어요. 착용·세탁 기록은 그대로 남아 있어요.',
-            style: TextStyle(
+          Text(
+            context.l10n.archivedNotice,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 12,
               color: ClosetimoColors.muted,
@@ -532,14 +575,14 @@ class _AttributeSummary extends StatelessWidget {
       for (final code in item.colors) ?ItemAttributes.color(code),
     ];
     final texts = [
-      ?ItemAttributes.subType(item.subType)?.label,
+      ?ItemAttributes.subType(item.subType)?.labelOf(context.l10n),
       if (item.seasons.isNotEmpty)
         item.seasons.length == Season.values.length
-            ? '사계절'
-            : item.seasons.map((s) => s.label).join('·'),
-      for (final p in item.purposes) p.label,
-      ?ItemAttributes.material(item.material)?.label,
-      ?ItemAttributes.pattern(item.pattern)?.label,
+            ? context.l10n.allSeasons
+            : item.seasons.map((s) => s.labelOf(context.l10n)).join('·'),
+      for (final p in item.purposes) p.labelOf(context.l10n),
+      ?ItemAttributes.material(item.material)?.labelOf(context.l10n),
+      ?ItemAttributes.pattern(item.pattern)?.labelOf(context.l10n),
     ];
     if (colors.isEmpty && texts.isEmpty) return const SizedBox.shrink();
     const style = TextStyle(
@@ -560,7 +603,7 @@ class _AttributeSummary extends StatelessWidget {
               children: [
                 ColorDot(color: Color(c.argb)),
                 const SizedBox(width: ClosetimoSpacing.xs),
-                Text(c.label, style: style),
+                Text(c.labelOf(context.l10n), style: style),
               ],
             ),
           for (final t in texts) Text(t, style: style),

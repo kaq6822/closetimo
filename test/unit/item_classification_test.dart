@@ -4,6 +4,7 @@ import 'package:closetimo/app/router.dart';
 import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/data/models/item_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 Item _item(
   Category category, {
@@ -82,8 +83,8 @@ void main() {
     });
 
     test("'그 외'는 개별 '기타'와 달리 미분류·신발·가방 등을 합산한다", () {
-      expect(HomeBucket.others.label, '그 외');
-      expect(Category.etc.label, '기타');
+      expect(HomeBucket.others.labelOf(koL10n), '그 외');
+      expect(Category.etc.labelOf(koL10n), '기타');
       expect(HomeBucket.others.categories, {
         Category.onepiece,
         Category.shoes,
@@ -252,7 +253,7 @@ void main() {
       expect(item.careMethod, CareMethod.unspecified);
       expect(item.careMode, CareMode.wearCycle);
       expect(item.purposes, isEmpty);
-      expect(CareMethod.unspecified.label, '미지정');
+      expect(CareMethod.unspecified.labelOf(koL10n), '미지정');
     });
   });
 }

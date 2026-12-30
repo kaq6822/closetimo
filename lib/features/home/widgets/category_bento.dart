@@ -9,6 +9,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_filter.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class CategoryBento extends StatelessWidget {
   const CategoryBento({required this.perBucket, super.key});
@@ -94,7 +96,10 @@ class _BentoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: ClosetimoSpacing.space6),
                   Text(
-                    entry.bucket.label,
+                    entry.bucket.labelOf(context.l10n),
+                    // 카드 높이가 정해져 있어 긴 번역은 한 줄로 줄인다.
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 12,

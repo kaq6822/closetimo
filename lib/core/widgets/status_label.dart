@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 
 enum StatusLabelVariant { clean, dirty }
 
@@ -22,7 +23,9 @@ class StatusLabel extends StatelessWidget {
         : surfaces.containerHighest;
     final fg = isClean ? ClosetimoColors.tertiary : ClosetimoColors.inkSoft;
     final icon = isClean ? Icons.check_rounded : Icons.opacity_rounded;
-    final text = isClean ? '깨끗함' : '세탁 필요';
+    final text = isClean
+        ? context.l10n.statusClean
+        : context.l10n.statusNeedsWash;
 
     return Container(
       padding: const EdgeInsets.symmetric(

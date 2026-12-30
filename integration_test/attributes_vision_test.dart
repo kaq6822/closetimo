@@ -144,6 +144,7 @@ void main() {
   });
 
   testWidgets('칩만으로 등록 → 오늘 입은 옷 기록 → 상세 필터 → 사진 분석 설정', (tester) async {
+    useKoreanApp(tester);
     await app.main();
     await pumpUntilFound(tester, find.text('오늘 입은 옷'));
     await shot(tester, '005_01_home_empty');

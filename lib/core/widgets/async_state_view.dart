@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// 최초 로딩 표시.
 class AsyncLoadingView extends StatelessWidget {
@@ -67,10 +68,10 @@ class AsyncErrorView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: ClosetimoSpacing.xs),
-          const Text(
-            '저장된 데이터는 그대로예요. 다시 시도해 주세요.',
+          Text(
+            context.l10n.errorDataSafeRetry,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 13,
               color: ClosetimoColors.muted,
@@ -80,7 +81,7 @@ class AsyncErrorView extends StatelessWidget {
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('다시 시도'),
+            label: Text(context.l10n.retry),
           ),
         ],
       ),

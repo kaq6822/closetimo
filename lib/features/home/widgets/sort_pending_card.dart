@@ -9,6 +9,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../data/models/item.dart';
 import '../../../data/providers/app_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// 정리 대기 = 보관하지 않은 미분류 옷.
 int pendingSortCount(Iterable<Item> items) => items
@@ -60,7 +61,7 @@ class SortPendingCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '정리 대기 $count벌',
+                            context.l10n.sortPending(count),
                             style: const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 15,
@@ -69,9 +70,9 @@ class SortPendingCard extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: ClosetimoSpacing.space2),
-                          const Text(
-                            '종류·색상·계절을 탭으로 골라 정리해요',
-                            style: TextStyle(
+                          Text(
+                            context.l10n.sortPendingHint,
+                            style: const TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 12,
                               color: ClosetimoColors.muted,

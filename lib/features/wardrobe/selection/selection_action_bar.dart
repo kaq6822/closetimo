@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/action_guard.dart';
+import '../../../l10n/l10n.dart';
 
 /// 선택 바에 노출하는 선택 대상 액션 1개.
 class SelectionAction {
@@ -77,7 +78,7 @@ class _SelectionActionBarState extends State<SelectionActionBar>
     return Material(
       color: surfaces.containerLow,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           ClosetimoSpacing.lg,
           ClosetimoSpacing.sm,
           ClosetimoSpacing.sm,
@@ -97,7 +98,9 @@ class _SelectionActionBarState extends State<SelectionActionBar>
                         Semantics(
                           liveRegion: true,
                           child: Text(
-                            actionBusy ? '$count개 처리 중…' : '$count개 선택',
+                            actionBusy
+                                ? context.l10n.processingCount(count)
+                                : context.l10n.selectedCount(count),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -109,7 +112,7 @@ class _SelectionActionBarState extends State<SelectionActionBar>
                           ),
                         ),
                         Text(
-                          '필터: ${widget.filterSummary}',
+                          context.l10n.filterSummaryLabel(widget.filterSummary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: muted,
@@ -128,17 +131,17 @@ class _SelectionActionBarState extends State<SelectionActionBar>
                       children: [
                         TextButton(
                           onPressed: widget.onSelectAll,
-                          child: const Text('모두 선택'),
+                          child: Text(context.l10n.selectAll),
                         ),
                         TextButton(
                           onPressed: count == 0 ? null : widget.onClear,
-                          child: const Text('선택 초기화'),
+                          child: Text(context.l10n.resetSelection),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    tooltip: '선택 종료',
+                    tooltip: context.l10n.exitSelection,
                     onPressed: widget.onExit,
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -148,7 +151,9 @@ class _SelectionActionBarState extends State<SelectionActionBar>
             if (actions.isNotEmpty) ...[
               const SizedBox(height: ClosetimoSpacing.xs),
               Padding(
-                padding: const EdgeInsets.only(right: ClosetimoSpacing.space14),
+                padding: const EdgeInsetsDirectional.only(
+                  end: ClosetimoSpacing.space14,
+                ),
                 child: Row(
                   children: [
                     for (final (i, a) in actions.indexed) ...[
@@ -160,7 +165,7 @@ class _SelectionActionBarState extends State<SelectionActionBar>
                               ? null
                               : () => runGuarded(
                                   () async => await a.onPressed(),
-                                  failureMessage: '작업을 완료하지 못했어요. 다시 시도해 주세요.',
+                                  failureMessage: context.l10n.actionFailed,
                                 ),
                         ),
                       ),

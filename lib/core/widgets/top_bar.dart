@@ -4,20 +4,22 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// 브랜드 심볼 에셋 경로. 해상도별 변형은 `assets/images/2.0x`, `3.0x`에 있다.
 const closetimoSymbolAsset = 'assets/images/closetimo_symbol.png';
 
 class TopBar extends StatelessWidget {
   const TopBar({
-    this.title = '옷장이모',
+    this.title,
     this.subtitle,
     this.onBack,
     this.rightSlot,
     super.key,
   });
 
-  final String title;
+  /// 없으면 앱 이름.
+  final String? title;
   final String? subtitle;
   final VoidCallback? onBack;
   final Widget? rightSlot;
@@ -27,7 +29,7 @@ class TopBar extends StatelessWidget {
     return Padding(
       // #49 — 뒤로 버튼은 48×48 터치 영역 안에 여백을 가지므로 좌측 패딩을
       // 줄여 아이콘의 시각 위치를 유지한다.
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         onBack != null ? ClosetimoSpacing.sm : ClosetimoSpacing.md,
         ClosetimoSpacing.sm,
         ClosetimoSpacing.lg,
@@ -43,7 +45,7 @@ class TopBar extends StatelessWidget {
             if (onBack != null)
               _IconButton(
                 icon: Icons.arrow_back_ios_new_rounded,
-                semanticLabel: '뒤로 가기',
+                semanticLabel: context.l10n.goBack,
                 onTap: onBack!,
               ),
             if (onBack != null) const SizedBox(width: ClosetimoSpacing.space2),
@@ -60,7 +62,7 @@ class TopBar extends StatelessWidget {
             // 제목이 남는 폭만 쓰고 말줄임한다.
             Expanded(
               child: Text(
-                subtitle ?? title,
+                subtitle ?? title ?? context.l10n.appName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -123,7 +125,7 @@ class TopBarPlusAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return _IconButton(
       icon: Icons.add_rounded,
-      semanticLabel: '옷 등록',
+      semanticLabel: context.l10n.addItemAction,
       onTap: onTap,
     );
   }

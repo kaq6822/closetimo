@@ -11,6 +11,8 @@ import '../core/widgets/bottom_nav.dart';
 import '../data/models/item.dart';
 import '../data/providers/app_providers.dart';
 import '../data/reminders/reminder_planner.dart';
+import '../l10n/l10n.dart';
+import '../l10n/reminder_texts.dart';
 import 'router.dart';
 
 /// 알림을 눌렀을 때 여는 탭.
@@ -52,6 +54,16 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     );
     ref.listenManual(preferencesStreamProvider, (_, _) => _sync());
     _start();
+  }
+
+  /// 앱 언어. 바뀌면 이미 예약한 알림 문구도 새 언어로 다시 쓴다(007).
+  late AppLocalizations _l10n;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _l10n = context.l10n;
+    _sync();
   }
 
   Future<void> _start() async {
@@ -110,15 +122,26 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     final enabled =
         allowed && (prefs.notifWash || prefs.notifWeekly || prefs.notifUnworn);
     if (!enabled) {
-      await _notifier.replaceAll(const [], now: now);
+      await _notifier.replaceAll(
+        const [],
+        now: now,
+        channel: reminderChannelOf(_l10n),
+      );
       return;
     }
     final events = await ref
         .read(wearHistoryRepositoryProvider)
         .eventsSince(DateTime(now.year, now.month, now.day - 7));
     await _notifier.replaceAll(
-      planReminders(prefs: prefs, items: items, events: events, now: now),
+      planReminders(
+        prefs: prefs,
+        items: items,
+        events: events,
+        now: now,
+        texts: LocalizedReminderTexts(_l10n),
+      ),
       now: now,
+      channel: reminderChannelOf(_l10n),
     );
   }
 
