@@ -22,6 +22,17 @@ void main() {
     expect(_read(activity), startsWith('package $_appId\n'));
   });
 
+  test('설정 화면의 앱 정보는 pubspec 버전과 같다', () {
+    final version = RegExp(
+      r'^version: ([\d.]+)\+\d+$',
+      multiLine: true,
+    ).firstMatch(_read('pubspec.yaml'))!.group(1);
+    expect(
+      _read('lib/features/settings/settings_screen.dart'),
+      contains("label: '앱 정보', textValue: 'v$version'"),
+    );
+  });
+
   test('iOS 번들 ID는 Android 앱 ID와 같다', () {
     final ids = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);')
         .allMatches(_read('ios/Runner.xcodeproj/project.pbxproj'))

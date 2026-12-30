@@ -140,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
                           label: '개인정보 처리방침',
                           onTap: () => _openPrivacyPolicy(context, ref),
                         ),
-                        const PreferenceRow(label: '앱 정보', textValue: 'v1.0.0'),
+                        const PreferenceRow(label: '앱 정보', textValue: 'v1.0.1'),
                       ],
                     ),
                   ],

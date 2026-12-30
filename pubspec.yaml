@@ -1,7 +1,7 @@
 name: closetimo
 description: "옷장이모(Closetimo) — 큐레이팅하는 디지털 옷장"
 publish_to: 'none'
-version: 1.0.0+5
+version: 1.0.1+6
 
 environment:
   sdk: ^3.9.2
