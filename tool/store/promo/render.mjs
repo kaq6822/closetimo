@@ -22,6 +22,7 @@ const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio
 const AUDIO = ['-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', '-c:a', 'aac', '-b:a', '320k', '-t', `${LENGTH}`, '-movflags', '+faststart'];
 const wav = join(WORK, 'music.wav');
 
+mkdirSync(WORK, { recursive: true });
 if (audioOnly) {
   renderAudio(wav, LENGTH);
   const next = join(WORK, 'audio-swap.mp4');
@@ -91,7 +92,6 @@ async function openPage(port) {
   return { send, run };
 }
 
-mkdirSync(WORK, { recursive: true });
 // 장면 확인은 뽑아 둔 프레임을 다시 쓰되, 녹화가 더 새것이면 다시 뽑는다.
 const cached = join(WORK, 'frames/0600.jpg');
 const fresh = existsSync(cached) && ['raw.mp4', 'video.log'].every((f) => statSync(join(RAW, f)).mtimeMs < statSync(cached).mtimeMs);

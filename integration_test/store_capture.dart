@@ -47,18 +47,22 @@ void main() {
 
   Finder tab(String label) => find.text(label).last;
 
+  /// 화면에 있는 사진이 모두 디코딩될 때까지 기다린다. 끝나지 않으면 빈 칸을 남기지 않고 실패한다.
+  Future<void> imagesLoaded(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 800));
+    final loading = find.byWidgetPredicate(
+      (widget) => widget is RawImage && widget.image == null,
+    );
+    for (var i = 0; i < 50 && loading.evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(loading, findsNothing, reason: 'Images still loading');
+    await tester.pumpAndSettle();
+  }
+
   Future<void> shots(WidgetTester tester) async {
     Future<void> shot(String name) async {
-      // 화면에 있는 사진이 모두 디코딩된 뒤에 찍는다. 끝나지 않으면 빈 칸을 남기지 않고 실패한다.
-      await tester.pump(const Duration(milliseconds: 800));
-      final loading = find.byWidgetPredicate(
-        (widget) => widget is RawImage && widget.image == null,
-      );
-      for (var i = 0; i < 50 && loading.evaluate().isNotEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-      expect(loading, findsNothing, reason: 'Images still loading: $name');
-      await tester.pumpAndSettle();
+      await imagesLoaded(tester);
       await takeShot(binding, tester, name);
     }
 
@@ -97,6 +101,11 @@ void main() {
   }
 
   Future<void> video(WidgetTester tester) async {
+    // 녹화 중 빈 칸이 보이지 않도록 나올 화면의 사진을 미리 불러 둔다.
+    for (final label in ['옷장', '세탁', '홈']) {
+      await tester.tap(tab(label));
+      await imagesLoaded(tester);
+    }
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     binding.shouldPropagateDevicePointerEvents = true;
     Future<void> hold(int ms) => tester.pump(Duration(milliseconds: ms));
