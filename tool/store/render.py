@@ -5,6 +5,7 @@ HTML을 헤드리스 Chrome으로 그린다. 문구·색·배치는 이 파일�
 사용법: python3 tool/store/render.py [이름 일부 ...]
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "build/store/raw"
@@ -192,6 +194,10 @@ def jobs():
 
 def render(job):
     name, w, h, html = job
+    # 원본이 없으면 빈 화면이 그려지므로 먼저 막는다.
+    for uri in re.findall(r'file://[^")]+', html):
+        if not Path(unquote(urlparse(uri).path)).is_file():
+            raise FileNotFoundError(f"{name}: missing {uri}")
     out = OUT / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)

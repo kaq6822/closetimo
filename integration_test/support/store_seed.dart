@@ -307,7 +307,8 @@ Future<void> seedStoreWardrobe(Isar isar, String garmentsDir) async {
       lastWornAt: wornAt(0),
       lastWashedAt: washedAt,
       inLaundry: g.basket,
-      createdAt: now.subtract(Duration(days: 200 - i)),
+      // 가장 오래된 착용 기록(약 226일 전)보다 앞서 등록한 것으로 둔다.
+      createdAt: now.subtract(Duration(days: 240 - i)),
       subType: g.subType,
       colors: g.colors,
       seasons: g.seasons,

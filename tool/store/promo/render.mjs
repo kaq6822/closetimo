@@ -3,7 +3,7 @@
 //         node tool/store/promo/render.mjs 2 7.5 9     지정한 초만 이미지로 확인
 //         node tool/store/promo/render.mjs audio       이미 만든 영상의 소리만 교체
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -58,6 +58,10 @@ async function connect(url) {
     waiting.delete(m.id);
     m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result);
   });
+  ws.addEventListener('close', () => {
+    for (const w of waiting.values()) w.reject(new Error('Chrome connection closed'));
+    waiting.clear();
+  });
   const send = (method, params = {}) => new Promise((ok, no) => {
     waiting.set(++id, { resolve: ok, reject: no });
     ws.send(JSON.stringify({ id, method, params }));
@@ -88,7 +92,10 @@ async function openPage(port) {
 }
 
 mkdirSync(WORK, { recursive: true });
-const frames = stills.length && existsSync(join(WORK, 'frames/0600.jpg')) ? join(WORK, 'frames') : extractFrames();
+// 장면 확인은 뽑아 둔 프레임을 다시 쓰되, 녹화가 더 새것이면 다시 뽑는다.
+const cached = join(WORK, 'frames/0600.jpg');
+const fresh = existsSync(cached) && ['raw.mp4', 'video.log'].every((f) => statSync(join(RAW, f)).mtimeMs < statSync(cached).mtimeMs);
+const frames = stills.length && fresh ? join(WORK, 'frames') : extractFrames();
 const count = readdirSync(frames).length;
 const profile = mkdtempSync(join(tmpdir(), 'closetimo-promo-'));
 const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -128,7 +135,8 @@ try {
   }
   console.log(stills.length ? shots : OUT);
 } finally {
-  const gone = new Promise((ok) => chrome.once('exit', ok));
+  const running = chrome.exitCode === null && chrome.signalCode === null;
+  const gone = running ? new Promise((ok) => chrome.once('exit', ok)) : null;
   chrome.kill('SIGKILL'); // 헤드리스 Chrome은 SIGTERM으로 끝나지 않을 때가 있다.
   await gone;
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

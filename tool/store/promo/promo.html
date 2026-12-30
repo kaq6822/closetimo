@@ -12,8 +12,8 @@ body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:P;
 .line{display:block;overflow:hidden;white-space:pre;padding:.04em .06em .1em;margin:-.04em -.06em -.02em}
 .line span{display:inline-block}
 .title{position:absolute;font-size:112px;line-height:1.2;letter-spacing:-.03em}
-#phone{width:468px;height:1008px;border-radius:62px;background:#1d221f;padding:10px;box-shadow:0 50px 90px rgba(15,28,24,.38)}
-#phone canvas{display:block;width:448px;height:988px;border-radius:52px;background:#FAFAF5}
+#phone{width:468px;height:983px;border-radius:62px;background:#1d221f;padding:10px;box-shadow:0 50px 90px rgba(15,28,24,.38)}
+#phone canvas{display:block;width:448px;height:963px;border-radius:52px;background:#FAFAF5}
 .tap{position:absolute;border-radius:50%;width:120px;height:120px;margin:-60px 0 0 -60px}
 .badge{background:#47645E;color:#fff;border-radius:60px;font-size:46px;padding:12px 30px;white-space:nowrap;box-shadow:0 12px 26px rgba(20,34,30,.3)}
 .card{background:#fff;border-radius:44px;box-shadow:0 26px 56px rgba(20,34,30,.18)}
@@ -124,8 +124,9 @@ title(['가진 옷을','한눈에'],880,180,11.5,15.6,{size:128,accent:1,accentC
 title(['옷마다 쌓이는','착용 기록'],130,130,16.5,20.65,{accent:1,accentColor:'#576342'});
 title(['빨 때가 된 옷만','모아서 한 번에'],880,160,21.5,25.55,{color:'#fff',accent:1,accentColor:'#CAE9E2'});
 
+// 캔버스 비율은 render.mjs가 뽑는 프레임(896×1926)과 같아야 화면이 늘어나지 않는다.
 const rig=el('a');rig.style.cssText+='width:0;height:0;perspective:2200px';
-const phone=el('a','<canvas width="896" height="1976"></canvas>',rig);phone.id='phone';const cv=phone.firstChild,cx=cv.getContext('2d');cx.imageSmoothingQuality='high';
+const phone=el('a','<canvas width="896" height="1926"></canvas>',rig);phone.id='phone';const cv=phone.firstChild,cx=cv.getContext('2d');cx.imageSmoothingQuality='high';
 // 누른 자리의 물결. 좌표는 녹화 원본(1080×2400) 기준이다.
 const CROP=78;
 const TAPS=[[7.5,203,820],[8,437,820],[9,380,1102],[11,412,2150],[16,250,1166],[21,661,2150],[22.5,916,830],[23.5,540,626]].map(([at,x,y])=>{const a=el('tap','',phone),b=el('tap','',phone);
@@ -149,6 +150,6 @@ window.load=async(n,dir)=>{frames=[...Array(n)].map((_,i)=>{const m=new Image();
   await document.fonts.load('700 20px P','옷');await document.fonts.load('500 20px P','옷');await document.fonts.ready;
   await Promise.all([...document.images].map(m=>m.decode()));return true};
 window.seek=async t=>{const f=frames[clamp(Math.round(srcTime(t)*30),0,frames.length-1)];
-  if(f&&t>5.8&&t<26.4){await f.decode();cx.drawImage(f,0,0,cv.width,cv.height)}
+  if(f&&t>5.8&&t<26.4){await f.decode();if(f.naturalHeight!==cv.height)throw new Error(`Frame height ${f.naturalHeight}, expected ${cv.height}`);cx.drawImage(f,0,0,cv.width,cv.height)}
   for(const u of updates)u(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
 </script></body></html>
