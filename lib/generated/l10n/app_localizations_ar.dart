@@ -274,7 +274,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagNote => 'أماكن أو مناسبات أو أي شيء';
 
   @override
-  String get washCycleLabel => 'الغسل بعد';
+  String get washCycleLabel => 'وتيرة الغسل';
 
   @override
   String get washCycleOnHint =>
@@ -311,7 +311,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreInfoSummary =>
-      'العلامة التجارية · الخامة · النقشة · الوسوم · دورة الغسل · العناية · تاريخ الشراء';
+      'العلامة التجارية · الخامة · النقشة · الوسوم · وتيرة الغسل · طريقة العناية · تاريخ الشراء';
 
   @override
   String get trackByWears => 'التتبع حسب مرات الارتداء';
@@ -681,10 +681,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuDelete => 'حذف';
 
   @override
-  String get logWear => 'تسجيل ارتداء';
+  String get logWear => 'تسجيل الارتداء';
 
   @override
-  String get logWearShort => 'تسجيل ارتداء';
+  String get logWearShort => 'تسجيل الارتداء';
 
   @override
   String get removeFromBasketShort => 'إزالة من الغسيل';
@@ -811,17 +811,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get washFailed => 'تعذّر تحديد القطع كمغسولة. حاول مرة أخرى.';
+  String get washFailed => 'تعذّر تمييز القطع كمغسولة. حاول مرة أخرى.';
 
   @override
   String get laundryIntro =>
-      'قطع أضفتها أو تحتاج إلى غسل.\nاغسلها حسب اللون وطريقة العناية، ثم حدّدها كمغسولة.';
+      'قطع أضفتها أو تحتاج إلى غسل.\nاغسلها حسب اللون وطريقة العناية، ثم ميّزها كمغسولة.';
 
   @override
-  String get washing => 'جارٍ التحديد كمغسولة…';
+  String get washing => 'جارٍ تمييزها كمغسولة…';
 
   @override
-  String get markSelectedWashed => 'تحديد المختارة كمغسولة';
+  String get markSelectedWashed => 'تمييز القطع المحددة كمغسولة';
 
   @override
   String laundryWaiting(int n) {
@@ -975,7 +975,7 @@ class AppLocalizationsAr extends AppLocalizations {
     int currentItems,
     int currentLogs,
   ) {
-    return 'النسخة الاحتياطية: $created\nالقطع: $items · السجلات: $logs · الصور: $photos\n\nستُمحى خزانتك الحالية (القطع: $currentItems · السجلات: $currentLogs)\nوتحل محلها النسخة الاحتياطية.\nلا يمكن التراجع عن ذلك.';
+    return 'النسخة الاحتياطية: $created\nالقطع: $items · السجلات: $logs · الصور: $photos\n\nستُمحى بالكامل خزانتك الحالية (القطع: $currentItems · السجلات: $currentLogs)\nوتحل محلها النسخة الاحتياطية.\nلا يمكن التراجع عن ذلك.';
   }
 
   @override
@@ -1056,7 +1056,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get curatorName => 'مجموعتي';
 
   @override
-  String get curatorSinceToday => 'تبدأ رحلتنا معًا اليوم';
+  String get curatorSinceToday => 'بدأت رحلتنا للتو';
 
   @override
   String curatorMonths(int n) {
@@ -2048,7 +2048,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'اقلب الجينز بحيث يصبح وجهه الداخلي للخارج واغسله بالماء البارد لإبطاء بهتان لونه.';
 
   @override
-  String get laundryTip4 => 'الأفضل لبلوزات الحرير منظف لطيف وغسل يدوي.';
+  String get laundryTip4 =>
+      'الأكثر أمانًا لبلوزات الحرير هو غسلها يدويًا بمنظف لطيف.';
 
   @override
   String get laundryTip5 =>

@@ -405,7 +405,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting、キュレーターさん';
+    return '$greeting';
   }
 
   @override
@@ -644,10 +644,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyEmpty => 'まだ記録がありません。';
 
   @override
-  String get eventWashed => '洗濯済み';
+  String get eventWashed => '洗濯';
 
   @override
-  String get wearLog => '着用記録';
+  String get wearLog => '着用';
 
   @override
   String get manageLog => '記録を管理';
@@ -707,7 +707,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get laundryEmpty => '洗濯する服はありません。';
 
   @override
-  String get clearGroup => 'グループの選択を解除';
+  String get clearGroup => '選択を解除';
 
   @override
   String get selectGroup => 'グループを選択';
@@ -883,7 +883,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get curatorName => 'キュレーター';
 
   @override
-  String get curatorSinceToday => '今日からスタート';
+  String get curatorSinceToday => 'はじめたばかり';
 
   @override
   String curatorMonths(int n) {
@@ -913,7 +913,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remindersSection => 'お知らせ';
 
   @override
-  String get remindersCaption => 'このデバイス内だけで予約し、インターネットは使いません。';
+  String get remindersCaption => 'お知らせはこのデバイス内だけで管理し、インターネットは使いません。';
 
   @override
   String get laundryReminder => '洗濯のお知らせ';
@@ -994,7 +994,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'タグの名前を変えると、そのタグが付いたすべてのアイテムに反映されます。すでにある名前に変えると、2つのタグが統合されます。タグを削除しても、服と着用記録は残ります。';
 
   @override
-  String get tagsEmpty => 'まだタグがありません。\nアイテムの編集画面か、クローゼットで複数選択して追加できます。';
+  String get tagsEmpty => 'まだタグがありません。\nアイテムの編集画面や、クローゼットの複数選択から追加できます。';
 
   @override
   String itemCount(int n) {
@@ -1138,7 +1138,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get myWardrobe => 'マイクローゼット';
 
   @override
-  String get wardrobeIntro => '清潔さと着用頻度で整理された、あなたのコレクションです。';
+  String get wardrobeIntro => '服の状態と着用頻度をもとに並べた、あなたのコレクションです。';
 
   @override
   String get wardrobeLoadFailed => 'クローゼットを読み込めませんでした';
@@ -1151,7 +1151,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get detailFilterHint =>
-      '同じ行の中ではどれか1つでも当てはまり、選んだ行すべての条件を満たすアイテムを表示します。';
+      '同じ行で複数選ぶと「いずれか」に、行をまたいで選ぶと「すべて」に当てはまるアイテムを表示します。';
 
   @override
   String showItems(int n) {
@@ -1160,7 +1160,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String resultCount(int n) {
-    return '$n点見つかりました';
+    return '該当 $n点';
   }
 
   @override
@@ -1690,7 +1690,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'solid=無地;stripe=ストライプ,ボーダー,縞,縞模様,しましま,ボーダープリント;check=チェック,チェック柄,ギンガムチェック,タータンチェック,格子柄,チェックプリント,千鳥格子;dot=ドット,ドット柄,水玉,水玉模様,ドットプリント;graphic=グラフィック,ロゴ,プリント;floral=花柄,フローラル,小花柄,ボタニカル,花柄プリント,フラワー,フラワープリント';
 
   @override
-  String get laundryTip1 => 'リネンは冷たい水で洗うと、天然繊維をいたわれます。';
+  String get laundryTip1 => 'リネンは冷たい水で洗うと、天然の繊維を傷めにくくなります。';
 
   @override
   String get laundryTip2 => 'カシミヤのニットは手洗いし、平らに広げて陰干ししましょう。';

@@ -459,7 +459,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, küratör';
+    return '$greeting!';
   }
 
   @override
@@ -520,7 +520,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statClean => 'Temiz parçalar';
 
   @override
-  String get statNeedsCare => 'Yıkanacak';
+  String get statNeedsCare => 'Yıkanacaklar';
 
   @override
   String get logWearFailed => 'Giyme kaydı eklenemedi. Lütfen tekrar deneyin.';
@@ -659,7 +659,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get logWear => 'Giyildi olarak kaydet';
 
   @override
-  String get logWearShort => 'Giyildi olarak kaydet';
+  String get logWearShort => 'Giydim';
 
   @override
   String get removeFromBasketShort => 'Çamaşırdan çıkar';
@@ -783,7 +783,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get laundryIntro =>
-      'Sepete eklediğiniz veya yıkanması gereken parçalar.\nRenk ve yıkama yöntemine göre yıkayın, bitince yıkandı olarak işaretleyin.';
+      'Sepete eklediğiniz veya yıkanması gereken parçalar.\nRenk ve yıkama yöntemine göre ayırıp yıkayın, bitince yıkandı olarak işaretleyin.';
 
   @override
   String get washing => 'Yıkandı olarak işaretleniyor…';
@@ -803,7 +803,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get clearSelection => 'Seçimi temizle';
+  String get clearSelection => 'Seçimi kaldır';
 
   @override
   String get selectAll => 'Tümünü seç';
@@ -1008,18 +1008,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get curatorInitial => 'K';
 
   @override
-  String get curatorName => 'Küratör';
+  String get curatorName => 'Koleksiyonum';
 
   @override
-  String get curatorSinceToday => 'Yolculuğunuz bugün başlıyor';
+  String get curatorSinceToday => 'Yolculuğumuz yeni başladı';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n aydır küratör',
-      one: '$n aydır küratör',
+      other: '$n aydır birlikteyiz',
+      one: '$n aydır birlikteyiz',
     );
     return '$_temp0';
   }

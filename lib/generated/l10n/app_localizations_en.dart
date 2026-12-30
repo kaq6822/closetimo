@@ -456,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, curator';
+    return '$greeting';
   }
 
   @override
@@ -514,7 +514,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statTotal => 'All items';
 
   @override
-  String get statClean => 'Clean items';
+  String get statClean => 'Clean';
 
   @override
   String get statNeedsCare => 'To wash';
@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get laundryIntro =>
-      'Items you put in the basket or that need washing.\nWash them in groups by color and care method, then mark them as washed.';
+      'Items in your basket or due for a wash.\nWash them in groups by color and care method, then mark them as washed.';
 
   @override
   String get washing => 'Marking as washed…';
@@ -1000,21 +1000,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on Apple Intelligence to use this';
 
   @override
-  String get curatorInitial => 'C';
+  String get curatorInitial => 'M';
 
   @override
-  String get curatorName => 'Curator';
+  String get curatorName => 'My wardrobe';
 
   @override
-  String get curatorSinceToday => 'Your journey starts today';
+  String get curatorSinceToday => 'Just getting started';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Curating for $n months',
-      one: 'Curating for 1 month',
+      other: '$n months with Closetimo',
+      one: '1 month with Closetimo',
     );
     return '$_temp0';
   }
@@ -1063,7 +1063,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unwornReminderDescription(int days) {
-    return 'On the first Saturday of each month, items not worn for over $days days';
+    return 'On the first Saturday of each month, items not worn in over $days days';
   }
 
   @override
@@ -1184,7 +1184,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTagToRemove => 'None of these items had the tag';
 
   @override
-  String get tagAlreadyAttached => 'All items already have it';
+  String get tagAlreadyAttached => 'All of these items already have the tag';
 
   @override
   String tagRemovedFromItems(int n, String tag) {
@@ -1692,7 +1692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternStripe => 'Striped';
 
   @override
-  String get patternCheck => 'Checked';
+  String get patternCheck => 'Plaid or checked';
 
   @override
   String get patternDot => 'Polka dot';
@@ -1871,11 +1871,11 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$wears wears',
       one: '1 wear',
     );
-    return 'You wore $_temp0 this week, for $_temp1 in total.';
+    return 'This week you wore $_temp0 and logged $_temp1.';
   }
 
   @override
-  String get reminderUnwornTitle => 'Some clothes miss you';
+  String get reminderUnwornTitle => 'Clothes you haven\'t worn in a while';
 
   @override
   String reminderUnwornBody(int days, int n) {
@@ -1885,7 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$n items haven\'t',
       one: '1 item hasn\'t',
     );
-    return '$_temp0 been worn for over $days days. Why not take a look?';
+    return '$_temp0 been worn in over $days days. Why not take a look?';
   }
 
   @override
@@ -1976,7 +1976,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get laundryTip9 =>
-      'Cutting the spin by one minute is gentler on clothes and can help them last longer.';
+      'Cutting the spin cycle by a minute is gentler on clothes and can help them last longer.';
 
   @override
   String get laundryTip10 =>

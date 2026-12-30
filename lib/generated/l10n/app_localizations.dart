@@ -860,7 +860,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeGreeting.
   ///
   /// In en, this message translates to:
-  /// **'{greeting}, curator'**
+  /// **'{greeting}'**
   String homeGreeting(String greeting);
 
   /// No description provided for @todaysWardrobe.
@@ -932,7 +932,7 @@ abstract class AppLocalizations {
   /// No description provided for @statClean.
   ///
   /// In en, this message translates to:
-  /// **'Clean items'**
+  /// **'Clean'**
   String get statClean;
 
   /// No description provided for @statNeedsCare.
@@ -1358,7 +1358,7 @@ abstract class AppLocalizations {
   /// No description provided for @laundryIntro.
   ///
   /// In en, this message translates to:
-  /// **'Items you put in the basket or that need washing.\nWash them in groups by color and care method, then mark them as washed.'**
+  /// **'Items in your basket or due for a wash.\nWash them in groups by color and care method, then mark them as washed.'**
   String get laundryIntro;
 
   /// No description provided for @washing.
@@ -1695,25 +1695,25 @@ abstract class AppLocalizations {
   /// No description provided for @curatorInitial.
   ///
   /// In en, this message translates to:
-  /// **'C'**
+  /// **'M'**
   String get curatorInitial;
 
   /// No description provided for @curatorName.
   ///
   /// In en, this message translates to:
-  /// **'Curator'**
+  /// **'My wardrobe'**
   String get curatorName;
 
   /// No description provided for @curatorSinceToday.
   ///
   /// In en, this message translates to:
-  /// **'Your journey starts today'**
+  /// **'Just getting started'**
   String get curatorSinceToday;
 
   /// No description provided for @curatorMonths.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, one{Curating for 1 month} other{Curating for {n} months}}'**
+  /// **'{n, plural, one{1 month with Closetimo} other{{n} months with Closetimo}}'**
   String curatorMonths(int n);
 
   /// No description provided for @reminderChangeFailed.
@@ -1797,7 +1797,7 @@ abstract class AppLocalizations {
   /// No description provided for @unwornReminderDescription.
   ///
   /// In en, this message translates to:
-  /// **'On the first Saturday of each month, items not worn for over {days} days'**
+  /// **'On the first Saturday of each month, items not worn in over {days} days'**
   String unwornReminderDescription(int days);
 
   /// No description provided for @reminderTime.
@@ -1965,7 +1965,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagAlreadyAttached.
   ///
   /// In en, this message translates to:
-  /// **'All items already have it'**
+  /// **'All of these items already have the tag'**
   String get tagAlreadyAttached;
 
   /// No description provided for @tagRemovedFromItems.
@@ -2739,7 +2739,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternCheck.
   ///
   /// In en, this message translates to:
-  /// **'Checked'**
+  /// **'Plaid or checked'**
   String get patternCheck;
 
   /// No description provided for @patternDot.
@@ -3033,19 +3033,19 @@ abstract class AppLocalizations {
   /// No description provided for @reminderWeeklyBody.
   ///
   /// In en, this message translates to:
-  /// **'You wore {items, plural, one{1 item} other{{items} items}} this week, for {wears, plural, one{1 wear} other{{wears} wears}} in total.'**
+  /// **'This week you wore {items, plural, one{1 item} other{{items} items}} and logged {wears, plural, one{1 wear} other{{wears} wears}}.'**
   String reminderWeeklyBody(int items, int wears);
 
   /// No description provided for @reminderUnwornTitle.
   ///
   /// In en, this message translates to:
-  /// **'Some clothes miss you'**
+  /// **'Clothes you haven\'t worn in a while'**
   String get reminderUnwornTitle;
 
   /// No description provided for @reminderUnwornBody.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, one{1 item hasn\'t} other{{n} items haven\'t}} been worn for over {days} days. Why not take a look?'**
+  /// **'{n, plural, one{1 item hasn\'t} other{{n} items haven\'t}} been worn in over {days} days. Why not take a look?'**
   String reminderUnwornBody(int days, int n);
 
   /// No description provided for @filterOr.
@@ -3171,7 +3171,7 @@ abstract class AppLocalizations {
   /// No description provided for @laundryTip9.
   ///
   /// In en, this message translates to:
-  /// **'Cutting the spin by one minute is gentler on clothes and can help them last longer.'**
+  /// **'Cutting the spin cycle by a minute is gentler on clothes and can help them last longer.'**
   String get laundryTip9;
 
   /// No description provided for @laundryTip10.

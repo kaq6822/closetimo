@@ -237,7 +237,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pickedFromPhoto =>
-      'Wybrano ze zdjęcia. Zmień, jeśli się nie zgadza';
+      'Rozpoznano na zdjęciu. Zmień, jeśli się nie zgadza';
 
   @override
   String get colorLimitHint => 'Maks. 3. Pierwszy to kolor główny';
@@ -307,7 +307,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Marka · Materiał · Wzór · Tagi · Częstotliwość prania · Sposób prania · Data zakupu';
 
   @override
-  String get trackByWears => 'Licz założenia';
+  String get trackByWears => 'Według liczby założeń';
 
   @override
   String get pickPurchaseDate => 'Wybierz datę zakupu';
@@ -318,7 +318,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get sortingPhotosHint => 'Usuwanie tła i dobieranie kolorów';
+  String get sortingPhotosHint => 'Usuwanie tła i rozpoznawanie kolorów';
 
   @override
   String get saveFailed => 'Nie udało się zapisać. Spróbuj ponownie.';
@@ -384,7 +384,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addItemPhoto => 'Dodaj zdjęcie ubrania';
 
   @override
-  String get addPhotoHint => 'Dodaj zdjęcie, a my dobierzemy kolory';
+  String get addPhotoHint => 'Dodaj zdjęcie, a my rozpoznamy kolory';
 
   @override
   String get analyzingPhoto => 'Analizowanie zdjęcia…';
@@ -476,7 +476,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get todaysWardrobe => 'Dzisiejsza szafa';
+  String get todaysWardrobe => 'Twoja szafa dziś';
 
   @override
   String get laundryLoadFailed => 'Nie udało się wczytać kosza na pranie';
@@ -540,8 +540,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statNeedsCare => 'Do prania';
 
   @override
-  String get logWearFailed =>
-      'Nie udało się zapisać noszenia. Spróbuj ponownie.';
+  String get logWearFailed => 'Nie udało się zapisać wpisu. Spróbuj ponownie.';
 
   @override
   String get noLoggableItems => 'Brak ubrań do zapisania';
@@ -563,7 +562,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get undo => 'Cofnij';
 
   @override
-  String get wearLogUndone => 'Cofnięto wpis noszenia';
+  String get wearLogUndone => 'Cofnięto wpis';
 
   @override
   String get itemsLoadFailed => 'Nie udało się wczytać ubrań';
@@ -607,12 +606,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String wearLoggedForDay(String day) {
-    return 'Zapisano noszenie · $day';
+    return 'Oznaczono jako noszone · $day';
   }
 
   @override
-  String get undoWearFailed =>
-      'Nie udało się cofnąć wpisu noszenia. Spróbuj ponownie.';
+  String get undoWearFailed => 'Nie udało się cofnąć wpisu. Spróbuj ponownie.';
 
   @override
   String get changeWearDateFailed =>
@@ -642,10 +640,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get deleteWearFailed =>
-      'Nie udało się usunąć wpisu noszenia. Spróbuj ponownie.';
+      'Nie udało się usunąć wpisu. Spróbuj ponownie.';
 
   @override
-  String get wearDeleted => 'Usunięto wpis noszenia';
+  String get wearDeleted => 'Usunięto wpis';
 
   @override
   String get archiveFailed =>
@@ -681,10 +679,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get menuDelete => 'Usuń';
 
   @override
-  String get logWear => 'Zapisz noszenie';
+  String get logWear => 'Oznacz jako noszone';
 
   @override
-  String get logWearShort => 'Zapisz noszenie';
+  String get logWearShort => 'Oznacz jako noszone';
 
   @override
   String get removeFromBasketShort => 'Usuń z prania';
@@ -713,7 +711,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get archiveConfirm => 'Archiwizuj';
 
   @override
-  String get deleteWearTitle => 'Usunąć ten wpis noszenia?';
+  String get deleteWearTitle => 'Usunąć ten wpis?';
 
   @override
   String get deleteWearBody =>
@@ -734,7 +732,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editNoteSubtitle =>
-      'Zmieni się tylko notatka tego wpisu. Liczniki i stan pozostaną bez zmian.';
+      'Zmieni się tylko notatka tego wpisu. Liczba założeń i stan pozostaną bez zmian.';
 
   @override
   String get editNoteExample => 'np. Impreza w plenerze, trochę za ciepło';
@@ -764,7 +762,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get manageLog => 'Zarządzaj wpisem';
 
   @override
-  String get wearsSinceWash => 'Założenia od prania';
+  String get wearsSinceWash => 'Noszone od prania';
 
   @override
   String wearsOfCycle(int n) {
@@ -785,7 +783,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get totalWears => 'Założenia łącznie';
+  String get totalWears => 'Noszone łącznie';
 
   @override
   String get timesSuffix => '×';
@@ -808,7 +806,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get washFailed =>
-      'Nie udało się oznaczyć ubrań jako wyprane. Spróbuj ponownie.';
+      'Nie udało się oznaczyć ubrań jako wypranych. Spróbuj ponownie.';
 
   @override
   String get laundryIntro =>
@@ -929,7 +927,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get backupErrorFormat =>
-      'Nie można odczytać kopii zapasowej.\nPlik może być uszkodzony lub nie jest kopią Closetimo.';
+      'Nie można odczytać kopii zapasowej.\nPlik może być uszkodzony lub nie być kopią zapasową Closetimo.';
 
   @override
   String get backupErrorNewer =>
@@ -1050,7 +1048,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get curatorName => 'Ikona stylu';
 
   @override
-  String get curatorSinceToday => 'Twoja przygoda zaczyna się dziś';
+  String get curatorSinceToday => 'Twoja przygoda właśnie się zaczyna';
 
   @override
   String curatorMonths(int n) {
@@ -1287,7 +1285,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get attach => 'Dodaj';
 
   @override
-  String get attachExistingTags => 'Dodaj używany już tag';
+  String get attachExistingTags => 'Dodaj wcześniej używany tag';
 
   @override
   String get detachFromSelected => 'Usuń z wybranych ubrań';
@@ -1336,7 +1334,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get resetSelection => 'Odznacz';
 
   @override
-  String get exitSelection => 'Zakończ wybieranie';
+  String get exitSelection => 'Zakończ zaznaczanie';
 
   @override
   String get actionFailed =>
@@ -1344,7 +1342,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get logWearFailedKeepSelection =>
-      'Nie udało się zapisać noszenia. Twój wybór pozostał bez zmian.';
+      'Nie udało się zapisać wpisu. Zaznaczenie pozostało bez zmian.';
 
   @override
   String skippedItems(int n) {
@@ -1441,7 +1439,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get resetFilters => 'Resetuj filtry';
 
   @override
-  String get todayWearLogged => 'Zapisano noszenie na dziś';
+  String get todayWearLogged => 'Oznaczono jako noszone dzisiaj';
 
   @override
   String quickActionsLabel(String name) {
@@ -1711,7 +1709,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get colorSkyblue => 'Błękitny';
 
   @override
-  String get colorDenim => 'Dżinsowy';
+  String get colorDenim => 'Jeansowy';
 
   @override
   String get colorGreen => 'Zielony';
@@ -1747,7 +1745,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get materialCashmere => 'Kaszmir';
 
   @override
-  String get materialDenim => 'Dżins';
+  String get materialDenim => 'Jeans';
 
   @override
   String get materialLeather => 'Skóra';
@@ -1870,7 +1868,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get washGroupHandCare => 'Pranie ręczne lub chemiczne';
 
   @override
-  String get washGroupDenim => 'Dżins';
+  String get washGroupDenim => 'Jeans';
 
   @override
   String get washGroupLight => 'Białe i jasne';
@@ -1939,7 +1937,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'W tym tygodniu noszone ubrania: $items, łącznie założeń: $wears.';
+    return 'Ubrania noszone w tym tygodniu: $items. Łączna liczba założeń: $wears.';
   }
 
   @override
@@ -2022,7 +2020,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get laundryTip3 =>
-      'Wywróć dżins na lewą stronę i pierz w zimnej wodzie, aby wolniej tracił kolor.';
+      'Wywróć jeansy na lewą stronę i pierz w zimnej wodzie, aby wolniej traciły kolor.';
 
   @override
   String get laundryTip4 =>
@@ -2050,5 +2048,5 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get laundryTip10 =>
-      'Zanim schowasz ubrania, wietrz je przez 30 minut, aby nie przesiąkły zapachami.';
+      'Po całym dniu noszenia wietrz ubrania przez 30 minut, zanim schowasz je do szafy, aby nie przesiąkły zapachami.';
 }

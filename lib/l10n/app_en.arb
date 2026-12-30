@@ -251,7 +251,7 @@
   },
   "unarchiveShort": "Restore",
   "homeLoadFailed": "Couldn't load your wardrobe",
-  "homeGreeting": "{greeting}, curator",
+  "homeGreeting": "{greeting}",
   "@homeGreeting": {
     "placeholders": {
       "greeting": {
@@ -298,7 +298,7 @@
   },
   "sortPendingHint": "Tap to set category, color and season",
   "statTotal": "All items",
-  "statClean": "Clean items",
+  "statClean": "Clean",
   "statNeedsCare": "To wash",
   "logWearFailed": "Couldn't log the wear. Please try again.",
   "noLoggableItems": "No items to log",
@@ -428,7 +428,7 @@
     }
   },
   "washFailed": "Couldn't mark items as washed. Please try again.",
-  "laundryIntro": "Items you put in the basket or that need washing.\nWash them in groups by color and care method, then mark them as washed.",
+  "laundryIntro": "Items in your basket or due for a wash.\nWash them in groups by color and care method, then mark them as washed.",
   "washing": "Marking as washed…",
   "markSelectedWashed": "Mark selected as washed",
   "laundryWaiting": "{n, plural, one{1 item to wash} other{{n} items to wash}}",
@@ -554,10 +554,10 @@
   "onDeviceAi": "Detailed on-device AI analysis",
   "onDeviceAiPreparing": "Detailed on-device AI analysis (preparing model)",
   "onDeviceAiNeedsAppleIntelligence": "Turn on Apple Intelligence to use this",
-  "curatorInitial": "C",
-  "curatorName": "Curator",
-  "curatorSinceToday": "Your journey starts today",
-  "curatorMonths": "{n, plural, one{Curating for 1 month} other{Curating for {n} months}}",
+  "curatorInitial": "M",
+  "curatorName": "My wardrobe",
+  "curatorSinceToday": "Just getting started",
+  "curatorMonths": "{n, plural, one{1 month with Closetimo} other{{n} months with Closetimo}}",
   "@curatorMonths": {
     "placeholders": {
       "n": {
@@ -578,7 +578,7 @@
   "weeklyReport": "Weekly wardrobe report",
   "weeklyReportDescription": "Your week in outfits, every Sunday",
   "unwornReminder": "Unworn items",
-  "unwornReminderDescription": "On the first Saturday of each month, items not worn for over {days} days",
+  "unwornReminderDescription": "On the first Saturday of each month, items not worn in over {days} days",
   "@unwornReminderDescription": {
     "placeholders": {
       "days": {
@@ -699,7 +699,7 @@
   },
   "all": "All",
   "noTagToRemove": "None of these items had the tag",
-  "tagAlreadyAttached": "All items already have it",
+  "tagAlreadyAttached": "All of these items already have the tag",
   "tagRemovedFromItems": "Tag \"{tag}\" removed from {n, plural, one{1 item} other{{n} items}}",
   "@tagRemovedFromItems": {
     "placeholders": {
@@ -983,7 +983,7 @@
   "materialSynthetic": "Technical or synthetic",
   "patternSolid": "Solid",
   "patternStripe": "Striped",
-  "patternCheck": "Checked",
+  "patternCheck": "Plaid or checked",
   "patternDot": "Polka dot",
   "patternGraphic": "Graphic or logo",
   "patternFloral": "Floral",
@@ -1056,7 +1056,7 @@
   },
   "reminderWeeklyTitle": "Your weekly wardrobe report",
   "reminderWeeklyEmptyBody": "Nothing logged this week yet. Start with what you're wearing today.",
-  "reminderWeeklyBody": "You wore {items, plural, one{1 item} other{{items} items}} this week, for {wears, plural, one{1 wear} other{{wears} wears}} in total.",
+  "reminderWeeklyBody": "This week you wore {items, plural, one{1 item} other{{items} items}} and logged {wears, plural, one{1 wear} other{{wears} wears}}.",
   "@reminderWeeklyBody": {
     "placeholders": {
       "items": {
@@ -1067,8 +1067,8 @@
       }
     }
   },
-  "reminderUnwornTitle": "Some clothes miss you",
-  "reminderUnwornBody": "{n, plural, one{1 item hasn't} other{{n} items haven't}} been worn for over {days} days. Why not take a look?",
+  "reminderUnwornTitle": "Clothes you haven't worn in a while",
+  "reminderUnwornBody": "{n, plural, one{1 item hasn't} other{{n} items haven't}} been worn in over {days} days. Why not take a look?",
   "@reminderUnwornBody": {
     "placeholders": {
       "days": {
@@ -1144,6 +1144,6 @@
   "laundryTip6": "Dry clean wool coats at the end of the season and store them somewhere airy.",
   "laundryTip7": "Drying white T-shirts briefly in the sun can help keep them bright.",
   "laundryTip8": "Wash heavy fabrics like towels and bedding separately to reduce friction.",
-  "laundryTip9": "Cutting the spin by one minute is gentler on clothes and can help them last longer.",
+  "laundryTip9": "Cutting the spin cycle by a minute is gentler on clothes and can help them last longer.",
   "laundryTip10": "After a day out, air clothes for 30 minutes before putting them away to keep odors from settling in."
 }

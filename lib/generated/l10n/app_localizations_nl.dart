@@ -261,7 +261,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get tagNote => 'Plekken, gelegenheden, wat je maar wilt';
 
   @override
-  String get washCycleLabel => 'Wassen na';
+  String get washCycleLabel => 'Wasfrequentie';
 
   @override
   String get washCycleOnHint =>
@@ -301,7 +301,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Merk · Materiaal · Patroon · Tags · Wasfrequentie · Wasmethode · Aankoopdatum';
 
   @override
-  String get trackByWears => 'Bijhouden op aantal keer gedragen';
+  String get trackByWears => 'Op basis van aantal keer gedragen';
 
   @override
   String get pickPurchaseDate => 'Kies aankoopdatum';
@@ -312,7 +312,8 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get sortingPhotosHint => 'Achtergronden verwijderen en kleuren kiezen';
+  String get sortingPhotosHint =>
+      'Achtergronden verwijderen en kleuren herkennen';
 
   @override
   String get saveFailed => 'Opslaan is niet gelukt. Probeer het opnieuw.';
@@ -377,7 +378,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get addItemPhoto => 'Foto toevoegen';
 
   @override
-  String get addPhotoHint => 'Voeg een foto toe, dan kiezen wij de kleuren';
+  String get addPhotoHint => 'Voeg een foto toe, dan herkennen we de kleuren';
 
   @override
   String get analyzingPhoto => 'Foto analyseren…';
@@ -463,7 +464,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, stijlkenner';
+    return '$greeting, stijlicoon';
   }
 
   @override
@@ -488,7 +489,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String moreItems(int n) {
-    return '+$n meer';
+    return 'En nog $n';
   }
 
   @override
@@ -518,10 +519,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sortPendingHint => 'Tik om categorie, kleur en seizoen te kiezen';
 
   @override
-  String get statTotal => 'Alle items';
+  String get statTotal => 'Totaal';
 
   @override
-  String get statClean => 'Schone items';
+  String get statClean => 'Schoon';
 
   @override
   String get statNeedsCare => 'Te wassen';
@@ -894,8 +895,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       logs,
       locale: localeName,
-      other: '$logs registraties',
-      one: '1 registratie',
+      other: '$logs draag- en wasbeurten',
+      one: '1 draag- of wasbeurt',
     );
     return 'Back-up teruggezet · $_temp0, $_temp1';
   }
@@ -940,7 +941,7 @@ class AppLocalizationsNl extends AppLocalizations {
     int currentItems,
     int currentLogs,
   ) {
-    return 'Back-up: $created\nItems: $items · Registraties: $logs · Foto’s: $photos\n\nJe huidige kledingkast (items: $currentItems · registraties: $currentLogs)\nwordt volledig gewist en vervangen door de back-up.\nDit kan niet ongedaan worden gemaakt.';
+    return 'Back-up: $created\nItems: $items · Draag- en wasbeurten: $logs · Foto’s: $photos\n\nJe huidige kledingkast (items: $currentItems · draag- en wasbeurten: $currentLogs)\nwordt volledig gewist en vervangen door de back-up.\nDit kan niet ongedaan worden gemaakt.';
   }
 
   @override
@@ -1019,10 +1020,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get curatorInitial => 'S';
 
   @override
-  String get curatorName => 'Stijlkenner';
+  String get curatorName => 'Stijlicoon';
 
   @override
-  String get curatorSinceToday => 'Vandaag begint het';
+  String get curatorSinceToday => 'Net erbij';
 
   @override
   String curatorMonths(int n) {
@@ -1044,7 +1045,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notificationsDeniedBody =>
-      'Sta meldingen voor Closetimo toe in de instellingen van je telefoon en zet dit daarna weer aan.';
+      'Sta meldingen voor Closetimo toe in de instellingen van je telefoon en zet de herinnering daarna weer aan.';
 
   @override
   String get close => 'Sluiten';
@@ -1070,7 +1071,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get laundryReminderDescription => 'Als er items in de was moeten';
 
   @override
-  String get weeklyReport => 'Weekoverzicht kledingkast';
+  String get weeklyReport => 'Weekoverzicht';
 
   @override
   String get weeklyReportDescription => 'Elke zondag: wat je die week droeg';
@@ -1186,7 +1187,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String bucketAll(String bucket) {
-    return 'Alles: $bucket';
+    return '$bucket';
   }
 
   @override
@@ -1597,7 +1598,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get subTypeClutch => 'Clutch';
 
   @override
-  String get subTypeHat => 'Hoed/pet';
+  String get subTypeHat => 'Pet/muts/hoed';
 
   @override
   String get subTypeScarf => 'Sjaal';
@@ -1720,13 +1721,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get patternGraphic => 'Print/logo';
 
   @override
-  String get patternFloral => 'Bloemen';
+  String get patternFloral => 'Gebloemd';
 
   @override
   String get categoryOuter => 'Jassen';
 
   @override
-  String get categoryTop => 'Tops';
+  String get categoryTop => 'Shirts & truien';
 
   @override
   String get categoryBottom => 'Broeken & rokken';
@@ -1878,11 +1879,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Gedragen items deze week: $items, totaal aantal keer gedragen: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items items',
+      one: '1 item',
+    );
+    return 'Deze week droeg je $_temp0, in totaal $wears keer.';
   }
 
   @override
-  String get reminderUnwornTitle => 'Sommige kleren missen je';
+  String get reminderUnwornTitle => 'Tijd voor een comeback?';
 
   @override
   String reminderUnwornBody(int days, int n) {

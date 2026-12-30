@@ -1012,21 +1012,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ative o Apple Intelligence para usar';
 
   @override
-  String get curatorInitial => 'E';
+  String get curatorInitial => 'S';
 
   @override
-  String get curatorName => 'Estilista';
+  String get curatorName => 'Seu perfil';
 
   @override
-  String get curatorSinceToday => 'Sua jornada começa hoje';
+  String get curatorSinceToday => 'Começando agora com o Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Estilista há $n meses',
-      one: 'Estilista há $n mês',
+      other: 'Com o Closetimo há $n meses',
+      one: 'Com o Closetimo há $n mês',
     );
     return '$_temp0';
   }
@@ -1210,7 +1210,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$n peças',
       one: '$n peça',
     );
-    return 'Tag $tag removida de $_temp0';
+    return 'Tag “$tag” removida de $_temp0';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$n peças',
       one: '$n peça',
     );
-    return 'Tag $tag adicionada a $_temp0';
+    return 'Tag “$tag” adicionada a $_temp0';
   }
 
   @override
@@ -1453,7 +1453,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Peças que ainda não precisam de lavagem e não estão no cesto de roupas. Isso se baseia nos seus registros, então confira o estado real da peça.';
 
   @override
-  String get searchHint => 'Busque nome, cor, marca, tag';
+  String get searchHint => 'Busque por nome, cor, marca, tag';
 
   @override
   String get clearSearch => 'Limpar busca';
@@ -1806,7 +1806,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get purposeHome => 'Ficar em casa';
 
   @override
-  String get careDryClean => 'Lavagem a seco';
+  String get careDryClean => 'Lavar a seco';
 
   @override
   String get careMachine => 'Lavar à máquina';
@@ -1886,7 +1886,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Peças usadas nesta semana: $items, total de usos: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items peças',
+      one: '$items peça',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      wears,
+      locale: localeName,
+      other: '$wears usos',
+      one: '$wears uso',
+    );
+    return 'Nesta semana, você usou $_temp0, com $_temp1 no total.';
   }
 
   @override
@@ -1975,7 +1987,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get laundryTip5 =>
-      'Separe as roupas escuras por cor e lave-as sozinhas na primeira vez.';
+      'Separe as roupas escuras por cor e lave-as à parte na primeira vez.';
 
   @override
   String get laundryTip6 =>

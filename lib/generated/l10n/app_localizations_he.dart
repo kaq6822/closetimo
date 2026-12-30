@@ -134,7 +134,7 @@ class AppLocalizationsHe extends AppLocalizations {
       two: 'נוספו שני פריטים.',
       one: 'נוסף פריט אחד.',
     );
-    return '$_temp0 רוצים למיין עכשיו?';
+    return '$_temp0 רוצים לסדר עכשיו?';
   }
 
   @override
@@ -204,7 +204,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get save => 'שמירה';
 
   @override
-  String get addMultiplePhotos => 'הוספת כמה יחד';
+  String get addMultiplePhotos => 'הוספת כמה תמונות';
 
   @override
   String get itemNameLabel => 'שם';
@@ -258,13 +258,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tagNote => 'מקומות, אירועים, מה שבא לכם';
 
   @override
-  String get washCycleLabel => 'כביסה אחרי';
+  String get washCycleLabel => 'תדירות כביסה';
 
   @override
   String get washCycleOnHint => 'אחרי מספר הלבישות הזה הפריט יסומן \"לכביסה\".';
 
   @override
-  String get washCycleOffHint => 'מוסיפים לסל הכביסה לבד, מתי שצריך.';
+  String get washCycleOffHint => 'הוסיפו לסל הכביסה בעצמכם, כשצריך.';
 
   @override
   String get careMethodLabel => 'אופן הכביסה';
@@ -317,15 +317,15 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n פריטים מוינו',
-      two: 'שני פריטים מוינו',
-      one: 'פריט אחד מוין',
+      other: '$n פריטים סודרו',
+      two: 'שני פריטים סודרו',
+      one: 'פריט אחד סודר',
     );
     return '$_temp0';
   }
 
   @override
-  String get sortItemsTitle => 'מיון פריטים';
+  String get sortItemsTitle => 'סידור פריטים';
 
   @override
   String get later => 'אחר כך';
@@ -337,7 +337,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get saveAndNext => 'שמירה והבא';
 
   @override
-  String get nothingToSort => 'אין מה למיין';
+  String get nothingToSort => 'אין מה לסדר';
 
   @override
   String get goBackButton => 'חזרה';
@@ -504,9 +504,9 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n פריטים למיון',
-      two: 'שני פריטים למיון',
-      one: 'פריט אחד למיון',
+      other: '$n פריטים לסידור',
+      two: 'שני פריטים לסידור',
+      one: 'פריט אחד לסידור',
     );
     return '$_temp0';
   }
@@ -728,7 +728,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get historyEmpty => 'עדיין אין רישומים.';
 
   @override
-  String get eventWashed => 'נכבס';
+  String get eventWashed => 'כובס';
 
   @override
   String get wearLog => 'נלבש';
@@ -930,7 +930,7 @@ class AppLocalizationsHe extends AppLocalizations {
     int currentItems,
     int currentLogs,
   ) {
-    return 'גיבוי: $created\nפריטים: $items · רישומים: $logs · תמונות: $photos\n\nהארון הנוכחי (פריטים: $currentItems · רישומים: $currentLogs)\nיימחק ויוחלף בתוכן הגיבוי.\nאי אפשר לבטל את הפעולה.';
+    return 'גיבוי: $created\nפריטים: $items · רישומים: $logs · תמונות: $photos\n\nהארון הנוכחי (פריטים: $currentItems · רישומים: $currentLogs)\nיימחק כולו ויוחלף בתוכן הגיבוי.\nאי אפשר לבטל את הפעולה.';
   }
 
   @override
@@ -1005,13 +1005,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'כדי להשתמש בזה, הפעילו את Apple Intelligence';
 
   @override
-  String get curatorInitial => 'א';
+  String get curatorInitial => 'ה';
 
   @override
   String get curatorName => 'האוסף שלי';
 
   @override
-  String get curatorSinceToday => 'מתחילים היום';
+  String get curatorSinceToday => 'רק התחלנו';
 
   @override
   String curatorMonths(int n) {
@@ -1067,7 +1067,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String unwornReminderDescription(int days) {
-    return 'בשבת הראשונה של כל חודש: פריטים שלא נלבשו יותר מ-$days ימים';
+    return 'בשבת הראשונה של כל חודש: פריטים שלא נלבשו יותר מ-$days יום';
   }
 
   @override
@@ -1272,7 +1272,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String selectedCount(int n) {
-    return '$n נבחרו';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n נבחרו',
+      two: 'נבחרו שניים',
+      one: 'נבחר אחד',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1295,7 +1302,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String skippedItems(int n) {
-    return ' ($n לא נכללו)';
+    return ' (דילגנו על $n)';
   }
 
   @override
@@ -1875,7 +1882,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'השבוע: פריטים שנלבשו: $items, סך הלבישות: $wears.';
+    return 'פריטים שנלבשו השבוע: $items, סך הלבישות: $wears.';
   }
 
   @override
@@ -1890,7 +1897,7 @@ class AppLocalizationsHe extends AppLocalizations {
       two: 'שני פריטים לא נלבשו',
       one: 'פריט אחד לא נלבש',
     );
-    return '$_temp0 יותר מ-$days ימים. אולי שווה להציץ?';
+    return '$_temp0 יותר מ-$days יום. אולי שווה להציץ?';
   }
 
   @override
@@ -1933,7 +1940,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get nameKeywordsSubTypes =>
-      'tshirt=טי שירט,טישירט,טי-שירט,חולצת טי,חולצות טי,חולצה קצרה,חולצה,חולצות,חולצת;shirt=חולצה מכופתרת,חולצות מכופתרות,מכופתרת,חולצת כפתורים,בלוזה,בלוזות,חולצה אלגנטית,חולצה מחויטת,חולצת ג\'ינס,חולצת ג׳ינס;knit=סריג,סריגים,סוודר,סוודרים,גולף;sweatshirt=סווטשירט,סווטשרט,סווטשירטים,מיזע,פוטר;hoodie=קפוצ\'ון,קפוצ׳ון,קפוצון,קפוצ\'ונים,קפוצ׳ונים,הודי;sleeveless=גופייה,גופיה,גופיות,ללא שרוולים,בלי שרוולים,חולצה ללא שרוולים,חולצה בלי שרוולים;polo=פולו,חולצת פולו,חולצות פולו;jeans=ג\'ינס,ג׳ינס,גינס,ג\'ינסים,ג׳ינסים,מכנסי ג\'ינס,מכנסי ג׳ינס;slacks=מכנסיים מחויטים,מכנס מחויט,מכנסי חליפה,מכנסיים אלגנטיים,מכנסיים,מכנס,מכנסי;cotton_pants=צ\'ינו,צ׳ינו,מכנסי צ\'ינו,מכנסי צ׳ינו,מכנסי כותנה;shorts=מכנסיים קצרים,מכנס קצר,מכנסונים,שורט,שורטס,ברמודה;skirt=חצאית,חצאיות;jogger=טרנינג,מכנסי טרנינג,מכנסי ג\'וגר,מכנסי ג׳וגר,ג\'וגר,ג׳וגר,ג\'וגרים,ג׳וגרים,מכנסי ריצה;leggings=טייץ,טייצים,לגינס;coat=מעיל,מעילים,מעיל ארוך,מעיל צמר,טרנץ\',טרנץ׳;padding=מעיל פוך,מעילי פוך,פוך,פארקה,דובון,מעיל נפוח;jacket=ז\'קט,ז׳קט,ז\'קטים,ז׳קטים,ג\'קט,ג׳קט,ג\'קטים,ג׳קטים,מעיל רוח,מעיל קצר,מעיל עור;blazer=בלייזר,בלייזרים,מקטורן,חליפה,חליפות;jumper=בומבר,ג\'קט בומבר,ג׳קט בומבר,מעיל בומבר,מעיל טייסים,ג\'קט קז\'ואל,ג׳קט קז׳ואל;cardigan=קרדיגן,קרדיגנים,עליונית;vest=אפודה,וסט,וסטים,ווסט,ז\'ילט,ז׳ילט;dress=שמלה,שמלות,שמלת;jumpsuit=אוברול,אוברולים,סרבל,סרבלים;sneakers=סניקרס,סניקרסים,נעלי ספורט,נעלי ריצה,נעלי התעמלות;dress_shoes=נעלי עקב,עקבים,נעליים אלגנטיות,נעלי ערב,נעלי חליפה,אוקספורד;boots=מגף,מגפיים,מגפונים,מגפי;sandals=סנדל,סנדלים,סנדלי,כפכף,כפכפים,כפכפי;loafers=מוקסין,מוקסינים,לואפרס,לופרס;backpack=תיק גב,תיקי גב,תרמיל,ילקוט;shoulder_bag=תיק כתף,תיקי כתף,תיק יד,תיק,תיקים;tote_bag=תיק טוט,טוט,טוט בג,תיק בד,תיק קניות;cross_bag=תיק צד,תיקי צד,קרוסבודי,תיק קרוס;clutch=קלאץ\',קלאץ׳,תיק ערב,תיק קלאץ\',תיק קלאץ׳;hat=כובע,כובעים,כובע מצחייה,מצחייה,כובע גרב,ברט;scarf=צעיף,צעיפים,מטפחת,מטפחות,שאל;belt=חגורה,חגורות,חגורת;gloves=כפפה,כפפות;socks=גרב,גרביים,גרבי,גרביונים,גרביון;jewelry=תכשיט,תכשיטים,שרשרת,שרשראות,טבעת,טבעות,עגיל,עגילים,צמיד,צמידים,סיכה;watch=שעון,שעונים,שעון יד;eyewear=משקפיים,משקפי,משקפי שמש,משקפי ראייה;tie=עניבה,עניבות,עניבת,פפיון';
+      'tshirt=טי שירט,טישירט,טי-שירט,חולצת טי,חולצות טי,חולצה קצרה,חולצה,חולצות,חולצת;shirt=חולצה מכופתרת,חולצות מכופתרות,מכופתרת,חולצת כפתורים,חולצת משי,חולצת סאטן,חולצת פשתן,בלוזה,בלוזות,חולצה אלגנטית,חולצה מחויטת,חולצת ג\'ינס,חולצת ג׳ינס;knit=סריג,סריגים,סוודר,סוודרים,גולף;sweatshirt=סווטשירט,סווטשרט,סווטשירטים,מיזע,פוטר;hoodie=קפוצ\'ון,קפוצ׳ון,קפוצון,קפוצ\'ונים,קפוצ׳ונים,הודי;sleeveless=גופייה,גופיה,גופיות,ללא שרוולים,בלי שרוולים,חולצה ללא שרוולים,חולצה בלי שרוולים;polo=פולו,חולצת פולו,חולצות פולו;jeans=ג\'ינס,ג׳ינס,גינס,ג\'ינסים,ג׳ינסים,מכנסי ג\'ינס,מכנסי ג׳ינס;slacks=מכנסיים מחויטים,מכנס מחויט,מכנסי חליפה,מכנסיים אלגנטיים,מכנסיים,מכנס,מכנסי;cotton_pants=צ\'ינו,צ׳ינו,מכנסי צ\'ינו,מכנסי צ׳ינו,מכנסי כותנה;shorts=מכנסיים קצרים,מכנס קצר,מכנסונים,שורט,שורטס,ברמודה;skirt=חצאית,חצאיות;jogger=טרנינג,מכנסי טרנינג,מכנסי ג\'וגר,מכנסי ג׳וגר,ג\'וגר,ג׳וגר,ג\'וגרים,ג׳וגרים,מכנסי ריצה;leggings=טייץ,טייצים,לגינס;coat=מעיל,מעילים,מעיל ארוך,מעיל צמר,טרנץ\',טרנץ׳;padding=מעיל פוך,מעילי פוך,פוך,פארקה,דובון,מעיל נפוח;jacket=ז\'קט,ז׳קט,ז\'קטים,ז׳קטים,ג\'קט,ג׳קט,ג\'קטים,ג׳קטים,מעיל רוח,מעיל קצר,מעיל עור;blazer=בלייזר,בלייזרים,מקטורן,חליפה,חליפות;jumper=בומבר,ג\'קט בומבר,ג׳קט בומבר,מעיל בומבר,מעיל טייסים,ג\'קט קז\'ואל,ג׳קט קז׳ואל;cardigan=קרדיגן,קרדיגנים,עליונית;vest=אפודה,וסט,וסטים,ווסט,ז\'ילט,ז׳ילט;dress=שמלה,שמלות,שמלת;jumpsuit=אוברול,אוברולים,סרבל,סרבלים;sneakers=סניקרס,סניקרסים,נעלי ספורט,נעלי ריצה,נעלי התעמלות;dress_shoes=נעלי עקב,עקבים,נעליים אלגנטיות,נעלי ערב,נעלי חליפה,אוקספורד;boots=מגף,מגפיים,מגפונים,מגפי;sandals=סנדל,סנדלים,סנדלי,כפכף,כפכפים,כפכפי;loafers=מוקסין,מוקסינים,לואפרס,לופרס;backpack=תיק גב,תיקי גב,תרמיל,ילקוט;shoulder_bag=תיק כתף,תיקי כתף,תיק יד,תיק,תיקים;tote_bag=תיק טוט,טוט,טוט בג,תיק בד,תיק קניות;cross_bag=תיק צד,תיקי צד,קרוסבודי,תיק קרוס;clutch=קלאץ\',קלאץ׳,תיק ערב,תיק קלאץ\',תיק קלאץ׳;hat=כובע,כובעים,כובע מצחייה,מצחייה,כובע גרב,ברט;scarf=צעיף,צעיפים,מטפחת,מטפחות,שאל;belt=חגורה,חגורות,חגורת;gloves=כפפה,כפפות;socks=גרב,גרביים,גרבי,גרביונים,גרביון;jewelry=תכשיט,תכשיטים,שרשרת,שרשראות,טבעת,טבעות,עגיל,עגילים,צמיד,צמידים,סיכה;watch=שעון,שעונים,שעון יד;eyewear=משקפיים,משקפי,משקפי שמש,משקפי ראייה;tie=עניבה,עניבות,עניבת,פפיון';
 
   @override
   String get nameKeywordsColors =>

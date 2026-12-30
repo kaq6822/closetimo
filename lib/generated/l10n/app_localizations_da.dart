@@ -19,7 +19,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Påmindelser om vask, ugerapport og længe ubrugt tøj';
+      'Påmindelser om vask, ugerapport og tøj, du ikke har brugt i lang tid';
 
   @override
   String get errorDataSafeRetry => 'Dine gemte data er i sikkerhed. Prøv igen.';
@@ -159,7 +159,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get discardFormBody => 'Det, du har indtastet indtil nu, går tabt.';
 
   @override
-  String get keepEditing => 'Fortsæt';
+  String get keepEditing => 'Fortsæt redigering';
 
   @override
   String get discard => 'Forlad';
@@ -255,7 +255,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tagNote => 'Steder, anledninger, hvad som helst';
 
   @override
-  String get washCycleLabel => 'Vask efter';
+  String get washCycleLabel => 'Vaskeinterval';
 
   @override
   String get washCycleOnHint =>
@@ -457,7 +457,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, kurator';
+    return '$greeting!';
   }
 
   @override
@@ -657,7 +657,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get logWearShort => 'Log brug';
 
   @override
-  String get removeFromBasketShort => 'Fjern fra vask';
+  String get removeFromBasketShort => 'Fjern fra kurven';
 
   @override
   String get wearHistory => 'Brugshistorik';
@@ -998,21 +998,21 @@ class AppLocalizationsDa extends AppLocalizations {
       'Slå Apple Intelligence til for at bruge dette';
 
   @override
-  String get curatorInitial => 'K';
+  String get curatorInitial => 'M';
 
   @override
-  String get curatorName => 'Kurator';
+  String get curatorName => 'Min garderobe';
 
   @override
-  String get curatorSinceToday => 'Din rejse begynder i dag';
+  String get curatorSinceToday => 'Lige begyndt med Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Kurator i $n måneder',
-      one: 'Kurator i 1 måned',
+      other: 'Med Closetimo i $n måneder',
+      one: 'Med Closetimo i 1 måned',
     );
     return '$_temp0';
   }
@@ -1057,7 +1057,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get weeklyReportDescription => 'Din uge i tøj, hver søndag';
 
   @override
-  String get unwornReminder => 'Længe ubrugt tøj';
+  String get unwornReminder => 'Tøj, du ikke har brugt i lang tid';
 
   @override
   String unwornReminderDescription(int days) {
@@ -1774,7 +1774,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get purposeTravel => 'Rejse';
 
   @override
-  String get purposeHome => 'Hjemmetøj';
+  String get purposeHome => 'Hjemme';
 
   @override
   String get careDryClean => 'Kemisk rens';
@@ -1857,7 +1857,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Brugt tøj i denne uge: $items, gange brugt i alt: $wears.';
+    return 'Tøj brugt i denne uge: $items, gange brugt i alt: $wears.';
   }
 
   @override

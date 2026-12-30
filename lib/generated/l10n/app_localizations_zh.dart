@@ -182,7 +182,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get optional => '选填';
 
   @override
-  String get subTypeLabel => '类型';
+  String get subTypeLabel => '款式';
 
   @override
   String get categoryHint => '还没想好？可以先保留为未分类。';
@@ -404,7 +404,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting，主理人';
+    return '$greeting，衣橱主理人';
   }
 
   @override
@@ -628,7 +628,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noPhotoHint => '暂无照片 · 可在“编辑”中添加';
 
   @override
-  String get editDate => '修改日期';
+  String get editDate => '更改日期';
 
   @override
   String get deleteLog => '删除记录';
@@ -640,10 +640,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyEmpty => '还没有记录。';
 
   @override
-  String get eventWashed => '已清洗';
+  String get eventWashed => '清洗';
 
   @override
-  String get wearLog => '穿着记录';
+  String get wearLog => '穿着';
 
   @override
   String get manageLog => '管理记录';
@@ -685,7 +685,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get washing => '正在标记为已清洗…';
 
   @override
-  String get markSelectedWashed => '将所选标记为已清洗';
+  String get markSelectedWashed => '将所选衣物标为已清洗';
 
   @override
   String laundryWaiting(int n) {
@@ -844,7 +844,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoAnalysisCaptionAndroid =>
-      '照片仅在本设备上分析，不会传出设备。Google ML Kit 可能会向 Google 发送诊断信息（如设备型号和性能指标）。分析结果仅供参考，可随时更改。';
+      '照片仅在本设备上分析，不会传出设备。不过，Google ML Kit 可能会向 Google 发送诊断信息（如设备型号和性能指标）。分析结果仅供参考，可随时更改。';
 
   @override
   String get photoAnalysisCaption => '照片仅在本设备上分析，不会发送到任何地方。分析结果仅供参考，可随时更改。';
@@ -868,13 +868,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceAiNeedsAppleIntelligence => '开启 Apple Intelligence 后即可使用';
 
   @override
-  String get curatorInitial => '主';
+  String get curatorInitial => '衣';
 
   @override
-  String get curatorName => '主理人';
+  String get curatorName => '衣橱主理人';
 
   @override
-  String get curatorSinceToday => '从今天开始，一起打理衣橱';
+  String get curatorSinceToday => '刚刚开始打理衣橱';
 
   @override
   String curatorMonths(int n) {
@@ -1517,7 +1517,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveReasonNone => '未注明原因';
 
   @override
-  String get archiveReasonSeasonal => '换季收纳';
+  String get archiveReasonSeasonal => '换季';
 
   @override
   String get archiveReasonNoLongerOwned => '已不再拥有';
@@ -1884,7 +1884,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get optional => '選填';
 
   @override
-  String get subTypeLabel => '類型';
+  String get subTypeLabel => '款式';
 
   @override
   String get categoryHint => '還沒想好？可以先保留為未分類。';
@@ -2106,7 +2106,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting，策展人';
+    return '$greeting，衣櫥主理人';
   }
 
   @override
@@ -2330,7 +2330,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get noPhotoHint => '沒有照片 · 可在「編輯」中新增';
 
   @override
-  String get editDate => '修改日期';
+  String get editDate => '更改日期';
 
   @override
   String get deleteLog => '刪除紀錄';
@@ -2342,10 +2342,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get historyEmpty => '還沒有紀錄。';
 
   @override
-  String get eventWashed => '已清洗';
+  String get eventWashed => '清洗';
 
   @override
-  String get wearLog => '穿著紀錄';
+  String get wearLog => '穿著';
 
   @override
   String get manageLog => '管理紀錄';
@@ -2387,7 +2387,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get washing => '正在標示為已清洗…';
 
   @override
-  String get markSelectedWashed => '將所選標示為已清洗';
+  String get markSelectedWashed => '將所選衣物標為已清洗';
 
   @override
   String laundryWaiting(int n) {
@@ -2546,7 +2546,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get photoAnalysisCaptionAndroid =>
-      '照片只會在這部裝置上分析，不會傳出裝置。Google ML Kit 可能會向 Google 傳送診斷資訊（例如裝置型號和效能指標）。分析結果僅供參考，可隨時更改。';
+      '照片只會在這部裝置上分析，不會傳出裝置。不過，Google ML Kit 可能會向 Google 傳送診斷資訊（例如裝置型號和效能指標）。分析結果僅供參考，可隨時更改。';
 
   @override
   String get photoAnalysisCaption => '照片只會在這部裝置上分析，不會傳送到任何地方。分析結果僅供參考，可隨時更改。';
@@ -2570,13 +2570,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onDeviceAiNeedsAppleIntelligence => '開啟 Apple Intelligence 後即可使用';
 
   @override
-  String get curatorInitial => '策';
+  String get curatorInitial => '衣';
 
   @override
-  String get curatorName => '策展人';
+  String get curatorName => '衣櫥主理人';
 
   @override
-  String get curatorSinceToday => '從今天開始，一起打理衣櫥';
+  String get curatorSinceToday => '剛開始打理衣櫥';
 
   @override
   String curatorMonths(int n) {
@@ -3219,7 +3219,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get archiveReasonNone => '未註明原因';
 
   @override
-  String get archiveReasonSeasonal => '換季收納';
+  String get archiveReasonSeasonal => '換季';
 
   @override
   String get archiveReasonNoLongerOwned => '已不再擁有';

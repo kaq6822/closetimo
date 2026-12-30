@@ -155,7 +155,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get discardFormTitle => 'Quitter sans enregistrer ?';
+  String get discardFormTitle => 'Quitter sans enregistrer ?';
 
   @override
   String get discardFormBody => 'Les informations saisies seront perdues.';
@@ -222,7 +222,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get categoryHint =>
-      'Vous hésitez ? Vous pouvez la laisser sans catégorie.';
+      'Vous hésitez ? Vous pouvez la laisser sans catégorie.';
 
   @override
   String get colorLabel => 'Couleur';
@@ -238,7 +238,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seasonLabel => 'Saison';
 
   @override
-  String get purposeLabel => 'Occasion';
+  String get purposeLabel => 'Usage';
 
   @override
   String get brandLabel => 'Marque';
@@ -259,11 +259,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tagNote => 'Lieux, occasions, ce que vous voulez';
 
   @override
-  String get washCycleLabel => 'Laver après';
+  String get washCycleLabel => 'Fréquence de lavage';
 
   @override
   String get washCycleOnHint =>
-      'Passe en « À laver » une fois portée ce nombre de fois.';
+      'Passe en « À laver » après ce nombre de ports.';
 
   @override
   String get washCycleOffHint =>
@@ -462,7 +462,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, styliste';
+    return '$greeting !';
   }
 
   @override
@@ -673,10 +673,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logWear => 'Marquer comme portée';
 
   @override
-  String get logWearShort => 'Marquer comme portée';
+  String get logWearShort => 'Marquer comme porté';
 
   @override
-  String get removeFromBasketShort => 'Retirer du panier';
+  String get removeFromBasketShort => 'Retirer du panier à linge';
 
   @override
   String get wearHistory => 'Historique';
@@ -702,7 +702,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get archiveConfirm => 'Archiver';
 
   @override
-  String get deleteWearTitle => 'Supprimer cette entrée ?';
+  String get deleteWearTitle => 'Supprimer cette entrée ?';
 
   @override
   String get deleteWearBody =>
@@ -765,8 +765,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '• Objectif : laver après $n ports',
-      one: '• Objectif : laver après $n port',
+      other: '• Objectif : laver après $n ports',
+      one: '• Objectif : laver après $n port',
     );
     return '$_temp0';
   }
@@ -1021,21 +1021,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Activez Apple Intelligence pour l’utiliser';
 
   @override
-  String get curatorInitial => 'S';
+  String get curatorInitial => 'M';
 
   @override
-  String get curatorName => 'Styliste';
+  String get curatorName => 'Mon dressing';
 
   @override
-  String get curatorSinceToday => 'L’aventure commence aujourd’hui';
+  String get curatorSinceToday => 'Vous débutez avec Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Styliste depuis $n mois',
-      one: 'Styliste depuis $n mois',
+      other: 'Avec Closetimo depuis $n mois',
+      one: 'Avec Closetimo depuis $n mois',
     );
     return '$_temp0';
   }
@@ -1374,7 +1374,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wardrobeLoadFailed => 'Impossible de charger votre dressing';
 
   @override
-  String get addToBasketShort => 'Mettre à laver';
+  String get addToBasketShort => 'Panier à linge';
 
   @override
   String get detailFilter => 'Filtres';
@@ -1427,7 +1427,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get findByTagHint =>
-      'Affiche les pièces ayant au moins un des tags choisis. Se combine avec les filtres de catégorie et d’occasion.';
+      'Affiche les pièces ayant au moins un des tags choisis. Se combine avec les filtres de catégorie et d’usage.';
 
   @override
   String get showAll => 'Tout afficher';
@@ -1897,7 +1897,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Cette semaine, pièces portées : $items, nombre total de ports : $wears.';
+    return 'Cette semaine, pièces portées : $items, nombre total de ports : $wears.';
   }
 
   @override
@@ -1931,7 +1931,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filterPurpose(String value) {
-    return 'Occasion : $value';
+    return 'Usage : $value';
   }
 
   @override

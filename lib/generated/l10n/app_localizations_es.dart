@@ -459,7 +459,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, estilista';
+    return '¡$greeting!';
   }
 
   @override
@@ -736,7 +736,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventWashed => 'Lavado';
 
   @override
-  String get wearLog => 'Usado';
+  String get wearLog => 'Uso';
 
   @override
   String get manageLog => 'Gestionar registro';
@@ -786,7 +786,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get laundryIntro =>
-      'Prendas que añadiste o que toca lavar.\nLávalas por color y tipo de lavado, y luego márcalas como lavadas.';
+      'Prendas que pusiste en el cesto o que toca lavar.\nLávalas por color y tipo de lavado, y luego márcalas como lavadas.';
 
   @override
   String get washing => 'Marcando como lavadas…';
@@ -806,7 +806,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get clearSelection => 'Quitar selección';
+  String get clearSelection => 'Deseleccionar todo';
 
   @override
   String get selectAll => 'Seleccionar todo';
@@ -1008,21 +1008,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activa Apple Intelligence para usarlo';
 
   @override
-  String get curatorInitial => 'E';
+  String get curatorInitial => 'T';
 
   @override
-  String get curatorName => 'Estilista';
+  String get curatorName => 'Tu perfil';
 
   @override
-  String get curatorSinceToday => 'Tu aventura empieza hoy';
+  String get curatorSinceToday => 'Acabas de empezar con Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Estilista desde hace $n meses',
-      one: 'Estilista desde hace $n mes',
+      other: 'Con Closetimo desde hace $n meses',
+      one: 'Con Closetimo desde hace $n mes',
     );
     return '$_temp0';
   }
@@ -1207,7 +1207,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$n prendas',
       one: '$n prenda',
     );
-    return 'Etiqueta $tag quitada de $_temp0';
+    return 'Etiqueta “$tag” quitada de $_temp0';
   }
 
   @override
@@ -1218,7 +1218,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$n prendas',
       one: '$n prenda',
     );
-    return 'Etiqueta $tag añadida a $_temp0';
+    return 'Etiqueta “$tag” añadida a $_temp0';
   }
 
   @override
@@ -1869,8 +1869,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n prendas esperan su lavado.',
-      one: '$n prenda espera su lavado.',
+      other: '$n prendas están pendientes de lavar.',
+      one: '$n prenda está pendiente de lavar.',
     );
     return '$_temp0';
   }
@@ -1884,7 +1884,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Esta semana, prendas usadas: $items, usos totales: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items prendas',
+      one: '$items prenda',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      wears,
+      locale: localeName,
+      other: '$wears usos',
+      one: '$wears uso',
+    );
+    return 'Esta semana usaste $_temp0, con $_temp1 en total.';
   }
 
   @override
@@ -1993,5 +2005,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get laundryTip10 =>
-      'Ventila la ropa 30 minutos antes de guardarla para que no se impregnen los olores.';
+      'Ventila la ropa 30 minutos antes de guardarla para que no se impregne de olores.';
 }

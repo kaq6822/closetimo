@@ -19,7 +19,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Påminnelser om tvätt, veckorapport och länge oanvända plagg';
+      'Påminnelser om tvätt, veckorapport och plagg du inte använt på länge';
 
   @override
   String get errorDataSafeRetry =>
@@ -256,7 +256,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tagNote => 'Platser, tillfällen, vad som helst';
 
   @override
-  String get washCycleLabel => 'Tvätta efter';
+  String get washCycleLabel => 'Tvättintervall';
 
   @override
   String get washCycleOnHint =>
@@ -457,7 +457,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, curator';
+    return '$greeting!';
   }
 
   @override
@@ -664,7 +664,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get logWearShort => 'Logga användning';
 
   @override
-  String get removeFromBasketShort => 'Ta ur tvätten';
+  String get removeFromBasketShort => 'Ta ur tvättkorgen';
 
   @override
   String get wearHistory => 'Användningshistorik';
@@ -895,7 +895,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get backupErrorFormat =>
-      'Det går inte att läsa säkerhetskopian.\nDen kan vara skadad eller inte komma från Closetimo.';
+      'Det går inte att läsa säkerhetskopian.\nDen är kanske skadad eller inte en säkerhetskopia från Closetimo.';
 
   @override
   String get backupErrorNewer =>
@@ -1008,21 +1008,21 @@ class AppLocalizationsSv extends AppLocalizations {
       'Slå på Apple Intelligence för att använda detta';
 
   @override
-  String get curatorInitial => 'C';
+  String get curatorInitial => 'M';
 
   @override
-  String get curatorName => 'Curator';
+  String get curatorName => 'Min garderob';
 
   @override
-  String get curatorSinceToday => 'Din resa börjar i dag';
+  String get curatorSinceToday => 'Precis börjat med Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Curator i $n månader',
-      one: 'Curator i 1 månad',
+      other: 'Med Closetimo i $n månader',
+      one: 'Med Closetimo i 1 månad',
     );
     return '$_temp0';
   }
@@ -1068,7 +1068,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get weeklyReportDescription => 'Din vecka i kläder, varje söndag';
 
   @override
-  String get unwornReminder => 'Länge oanvända plagg';
+  String get unwornReminder => 'Plagg du inte använt på länge';
 
   @override
   String unwornReminderDescription(int days) {
@@ -1087,7 +1087,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String mergeTagsBody(String from, int fromCount, String to, int toCount) {
-    return '”$from” ($fromCount) slås ihop med ”$to” ($toCount). Plagg med båda taggarna behåller bara en.';
+    return '”$from” ($fromCount) slås ihop med ”$to” ($toCount). Plagg med båda taggarna behåller bara ”$to”.';
   }
 
   @override
@@ -1293,7 +1293,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get exitSelection => 'Avsluta markering';
 
   @override
-  String get actionFailed => 'Det gick inte att slutföra. Försök igen.';
+  String get actionFailed =>
+      'Det gick inte att slutföra åtgärden. Försök igen.';
 
   @override
   String get logWearFailedKeepSelection =>
@@ -1317,7 +1318,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get addToBasketFailed =>
-      'Det gick inte att lägga i tvättkorgen. Försök igen.';
+      'Det gick inte att lägga till i tvättkorgen. Försök igen.';
 
   @override
   String get allInBasketAlready => 'Alla ligger redan i tvättkorgen';
@@ -1584,7 +1585,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subTypeShoulderBag => 'Axelväska';
 
   @override
-  String get subTypeToteBag => 'Toteväska';
+  String get subTypeToteBag => 'Totebag';
 
   @override
   String get subTypeCrossBag => 'Crossbodyväska';

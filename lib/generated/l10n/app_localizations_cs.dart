@@ -269,7 +269,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tagNote => 'Místa, příležitosti, cokoli';
 
   @override
-  String get washCycleLabel => 'Vyprat po';
+  String get washCycleLabel => 'Četnost praní';
 
   @override
   String get washCycleOnHint =>
@@ -306,7 +306,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get moreInfoSummary =>
-      'Značka · Materiál · Vzor · Štítky · Cyklus praní · Údržba · Datum nákupu';
+      'Značka · Materiál · Vzor · Štítky · Četnost praní · Údržba · Datum nákupu';
 
   @override
   String get trackByWears => 'Sledovat podle počtu nošení';
@@ -1043,7 +1043,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get curatorName => 'Můj profil';
 
   @override
-  String get curatorSinceToday => 'Dnes začínáme společně';
+  String get curatorSinceToday => 'Společně teprve začínáme';
 
   @override
   String curatorMonths(int n) {
@@ -1095,7 +1095,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get weeklyReport => 'Týdenní přehled šatníku';
 
   @override
-  String get weeklyReportDescription => 'Každou neděli váš týden v oblečení';
+  String get weeklyReportDescription =>
+      'Každou neděli souhrn toho, co jste nosili';
 
   @override
   String get unwornReminder => 'Nenošené kousky';
@@ -1396,7 +1397,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wardrobeLoadFailed => 'Šatník se nepodařilo načíst';
 
   @override
-  String get addToBasketShort => 'Dát k praní';
+  String get addToBasketShort => 'Dát do praní';
 
   @override
   String get detailFilter => 'Filtry';
@@ -1796,7 +1797,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get categoryUncategorized => 'Nezařazeno';
 
   @override
-  String get bucketOthers => 'Vše ostatní';
+  String get bucketOthers => 'Další kategorie';
 
   @override
   String get seasonSpring => 'Jaro';
@@ -1925,7 +1926,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Nošené kousky tento týden: $items, celkem nošení: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items kousků',
+      many: '$items kousku',
+      few: '$items kousky',
+      one: '$items kousek',
+    );
+    return 'Tento týden jste nosili $_temp0, celkem $wears×.';
   }
 
   @override
@@ -2024,7 +2033,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get laundryTip7 =>
-      'Krátké sušení na slunci pomáhá bílým tričkům zůstat zářivě bílá.';
+      'Bílá trička nechte krátce schnout na slunci, déle zůstanou zářivě bílá.';
 
   @override
   String get laundryTip8 =>
@@ -2036,5 +2045,5 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get laundryTip10 =>
-      'Než oblečení uklidíte, nechte ho 30 minut vyvětrat, aby se v něm neusadily pachy.';
+      'Než nošené oblečení uklidíte, nechte ho 30 minut vyvětrat, aby se v něm neusadily pachy.';
 }

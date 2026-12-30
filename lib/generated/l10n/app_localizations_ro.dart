@@ -426,7 +426,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get archiveIntro =>
-      'Articolele arhivate nu apar în garderobă, în statisticile de pe Acasă sau în coșul de rufe.\nIstoricul de purtare și spălare se păstrează.';
+      'Articolele arhivate nu apar în garderobă, în statisticile de pe ecranul Acasă sau în coșul de rufe.\nIstoricul de purtare și spălare se păstrează.';
 
   @override
   String get archiveEmpty => 'Niciun articol arhivat';
@@ -674,10 +674,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get logWear => 'Înregistrează purtarea';
 
   @override
-  String get logWearShort => 'Înregistrează purtarea';
+  String get logWearShort => 'Adaugă purtare';
 
   @override
-  String get removeFromBasketShort => 'Scoate de la spălat';
+  String get removeFromBasketShort => 'Scoate din coș';
 
   @override
   String get wearHistory => 'Istoricul purtărilor';
@@ -687,14 +687,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get archivedNotice =>
-      'Nu apare în garderobă, în statisticile de pe Acasă sau în coșul de rufe. Istoricul de purtare și spălare se păstrează.';
+      'Nu apare în garderobă, în statisticile de pe ecranul Acasă sau în coșul de rufe. Istoricul de purtare și spălare se păstrează.';
 
   @override
   String get archiveDialogTitle => 'Arhivezi acest articol?';
 
   @override
   String get archiveDialogBody =>
-      'Nu va mai apărea în garderobă, în statisticile de pe Acasă sau în coșul de rufe.\nFotografia și istoricul de purtare și spălare se păstrează.\nÎl poți readuce oricând din arhivă.';
+      'Nu va mai apărea în garderobă, în statisticile de pe ecranul Acasă sau în coșul de rufe.\nFotografia și istoricul de purtare și spălare se păstrează.\nÎl poți readuce oricând din arhivă.';
 
   @override
   String get archiveReasonOptional => 'Motiv (opțional)';
@@ -1026,22 +1026,22 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activează Apple Intelligence pentru a folosi funcția';
 
   @override
-  String get curatorInitial => 'C';
+  String get curatorInitial => 'P';
 
   @override
-  String get curatorName => 'Curator';
+  String get curatorName => 'Profilul tău';
 
   @override
-  String get curatorSinceToday => 'Călătoria ta începe azi';
+  String get curatorSinceToday => 'Abia ai început cu Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Curator de $n de luni',
-      few: 'Curator de $n luni',
-      one: 'Curator de o lună',
+      other: 'Cu Closetimo de $n de luni',
+      few: 'Cu Closetimo de $n luni',
+      one: 'Cu Closetimo de o lună',
     );
     return '$_temp0';
   }
@@ -1229,7 +1229,7 @@ class AppLocalizationsRo extends AppLocalizations {
       few: '$n articole',
       one: '1 articol',
     );
-    return 'Eticheta $tag a fost eliminată de la $_temp0';
+    return 'Eticheta „$tag” a fost eliminată de la $_temp0';
   }
 
   @override
@@ -1241,7 +1241,7 @@ class AppLocalizationsRo extends AppLocalizations {
       few: '$n articole',
       one: '1 articol',
     );
-    return 'Eticheta $tag a fost adăugată la $_temp0';
+    return 'Eticheta „$tag” a fost adăugată la $_temp0';
   }
 
   @override
@@ -1391,7 +1391,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get wardrobeLoadFailed => 'Garderoba nu a putut fi încărcată';
 
   @override
-  String get addToBasketShort => 'Pune la spălat';
+  String get addToBasketShort => 'Pune în coș';
 
   @override
   String get detailFilter => 'Filtre';
@@ -1921,7 +1921,21 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Articole purtate săptămâna aceasta: $items, total purtări: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items de articole',
+      few: '$items articole',
+      one: '1 articol',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      wears,
+      locale: localeName,
+      other: '$wears de purtări',
+      few: '$wears purtări',
+      one: 'o purtare',
+    );
+    return 'Săptămâna aceasta ai purtat $_temp0, cu $_temp1 în total.';
   }
 
   @override
@@ -2011,7 +2025,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get laundryTip5 =>
-      'Separă hainele închise pe culori și spală-le singure prima dată.';
+      'Sortează hainele închise pe culori și spală-le separat prima dată.';
 
   @override
   String get laundryTip6 =>

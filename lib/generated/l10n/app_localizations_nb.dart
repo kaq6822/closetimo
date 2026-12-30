@@ -19,7 +19,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Påminnelser om vask, ukesrapport og lenge ubrukte plagg';
+      'Påminnelser om vask, ukesrapport og plagg du ikke har brukt på lenge';
 
   @override
   String get errorDataSafeRetry =>
@@ -160,7 +160,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get discardFormBody => 'Det du har fylt inn så langt, går tapt.';
 
   @override
-  String get keepEditing => 'Fortsett';
+  String get keepEditing => 'Fortsett å redigere';
 
   @override
   String get discard => 'Avslutt';
@@ -256,7 +256,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get tagNote => 'Steder, anledninger, hva som helst';
 
   @override
-  String get washCycleLabel => 'Vask etter';
+  String get washCycleLabel => 'Vaskeintervall';
 
   @override
   String get washCycleOnHint =>
@@ -458,7 +458,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, kurator';
+    return '$greeting!';
   }
 
   @override
@@ -658,7 +658,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get logWearShort => 'Loggfør bruk';
 
   @override
-  String get removeFromBasketShort => 'Fjern fra vask';
+  String get removeFromBasketShort => 'Fjern fra kurven';
 
   @override
   String get wearHistory => 'Brukshistorikk';
@@ -886,7 +886,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get backupErrorFormat =>
-      'Kan ikke lese sikkerhetskopien.\nDen kan være skadet eller ikke komme fra Closetimo.';
+      'Kan ikke lese sikkerhetskopien.\nDen er kanskje skadet eller ikke en sikkerhetskopi fra Closetimo.';
 
   @override
   String get backupErrorNewer =>
@@ -998,21 +998,21 @@ class AppLocalizationsNb extends AppLocalizations {
       'Slå på Apple Intelligence for å bruke dette';
 
   @override
-  String get curatorInitial => 'K';
+  String get curatorInitial => 'M';
 
   @override
-  String get curatorName => 'Kurator';
+  String get curatorName => 'Min garderobe';
 
   @override
-  String get curatorSinceToday => 'Reisen din starter i dag';
+  String get curatorSinceToday => 'Nettopp begynt med Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Kurator i $n måneder',
-      one: 'Kurator i 1 måned',
+      other: 'Med Closetimo i $n måneder',
+      one: 'Med Closetimo i 1 måned',
     );
     return '$_temp0';
   }
@@ -1057,7 +1057,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get weeklyReportDescription => 'Uken din i klær, hver søndag';
 
   @override
-  String get unwornReminder => 'Lenge ubrukte plagg';
+  String get unwornReminder => 'Plagg du ikke har brukt på lenge';
 
   @override
   String unwornReminderDescription(int days) {
@@ -1076,7 +1076,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String mergeTagsBody(String from, int fromCount, String to, int toCount) {
-    return '«$from» ($fromCount) slås sammen med «$to» ($toCount). Plagg med begge taggene beholder bare én.';
+    return '«$from» ($fromCount) slås sammen med «$to» ($toCount). Plagg med begge taggene beholder bare «$to».';
   }
 
   @override
@@ -1270,7 +1270,7 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
-  String get resetSelection => 'Nullstill';
+  String get resetSelection => 'Fjern valg';
 
   @override
   String get exitSelection => 'Avslutt valg';
@@ -1299,7 +1299,8 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
-  String get addToBasketFailed => 'Kunne ikke legge i vaskekurven. Prøv igjen.';
+  String get addToBasketFailed =>
+      'Kunne ikke legge til i vaskekurven. Prøv igjen.';
 
   @override
   String get allInBasketAlready => 'Alle ligger allerede i vaskekurven';
@@ -1333,7 +1334,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get wardrobeLoadFailed => 'Kunne ikke laste inn garderoben';
 
   @override
-  String get addToBasketShort => 'Legg til vask';
+  String get addToBasketShort => 'Legg i kurven';
 
   @override
   String get detailFilter => 'Filtre';
@@ -1773,7 +1774,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get purposeTravel => 'Reise';
 
   @override
-  String get purposeHome => 'Kosetøy';
+  String get purposeHome => 'Hjemme';
 
   @override
   String get careDryClean => 'Kjemisk rens';

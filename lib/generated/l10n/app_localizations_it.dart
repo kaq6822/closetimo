@@ -255,7 +255,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tagNote => 'Luoghi, occasioni, quello che vuoi';
 
   @override
-  String get washCycleLabel => 'Lava dopo';
+  String get washCycleLabel => 'Frequenza di lavaggio';
 
   @override
   String get washCycleOnHint =>
@@ -416,7 +416,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get archiveIntro =>
-      'I capi archiviati non compaiono nell’armadio, nelle statistiche della Home e nella cesta del bucato.\nLa cronologia di utilizzi e lavaggi resta salvata.';
+      'I capi archiviati non compaiono nell’armadio, nelle statistiche della Home né nella cesta del bucato.\nLa cronologia di utilizzi e lavaggi resta salvata.';
 
   @override
   String get archiveEmpty => 'Nessun capo archiviato';
@@ -455,7 +455,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String homeGreeting(String greeting) {
-    return '$greeting, stylist';
+    return '$greeting!';
   }
 
   @override
@@ -661,7 +661,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get logWear => 'Segna come indossato';
 
   @override
-  String get logWearShort => 'Segna come indossato';
+  String get logWearShort => 'Registra utilizzo';
 
   @override
   String get removeFromBasketShort => 'Togli dalla cesta';
@@ -674,14 +674,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get archivedNotice =>
-      'Non compare nell’armadio, nelle statistiche della Home e nella cesta del bucato. La cronologia di utilizzi e lavaggi resta salvata.';
+      'Non compare nell’armadio, nelle statistiche della Home né nella cesta del bucato. La cronologia di utilizzi e lavaggi resta salvata.';
 
   @override
   String get archiveDialogTitle => 'Archiviare questo capo?';
 
   @override
   String get archiveDialogBody =>
-      'Non comparirà nell’armadio, nelle statistiche della Home e nella cesta del bucato.\nLa foto e la cronologia di utilizzi e lavaggi restano salvate.\nPuoi ripristinarlo dall’archivio quando vuoi.';
+      'Non comparirà nell’armadio, nelle statistiche della Home né nella cesta del bucato.\nLa foto e la cronologia di utilizzi e lavaggi restano salvate.\nPuoi ripristinarlo dall’archivio quando vuoi.';
 
   @override
   String get archiveReasonOptional => 'Motivo (facoltativo)';
@@ -1006,21 +1006,21 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attiva Apple Intelligence per usarla';
 
   @override
-  String get curatorInitial => 'S';
+  String get curatorInitial => 'I';
 
   @override
-  String get curatorName => 'Stylist';
+  String get curatorName => 'Il mio armadio';
 
   @override
-  String get curatorSinceToday => 'La tua avventura inizia oggi';
+  String get curatorSinceToday => 'Hai appena iniziato con Closetimo';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Stylist da $n mesi',
-      one: 'Stylist da $n mese',
+      other: 'Con Closetimo da $n mesi',
+      one: 'Con Closetimo da $n mese',
     );
     return '$_temp0';
   }
@@ -1936,7 +1936,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nameKeywordsSubTypes =>
-      'tshirt=t-shirt,tshirt,maglietta,magliette;shirt=camicia,camicie,camicetta,camicette,blusa,bluse;knit=maglione,maglioni,maglioncino,maglioncini,pullover,dolcevita,lupetto,maglia,maglie;sweatshirt=felpa,felpe;hoodie=hoodie,felpa con cappuccio,felpe con cappuccio;sleeveless=canotta,canotte,canottiera,canottiere,senza maniche,top,smanicata,maglia smanicata,maglia senza maniche;polo=polo;jeans=jeans,pantaloni di jeans;slacks=pantalone,pantaloni,pantaloni eleganti,pantaloni classici;cotton_pants=chino,chinos,pantaloni di cotone,pantaloni chino;shorts=shorts,pantaloncino,pantaloncini,bermuda,pantaloni corti;skirt=gonna,gonne,minigonna,minigonne;jogger=jogger,joggers,pantaloni della tuta,pantaloni tuta,pantalone della tuta;leggings=leggings,leggins;coat=cappotto,cappotti,trench,impermeabile,giaccone,giacconi;padding=piumino,piumini,parka;jacket=giacca,giacche,giacca a vento;blazer=blazer;jumper=giubbotto,giubbotti,giubbino,giubbini,bomber;cardigan=cardigan;vest=gilet,panciotto,smanicato,smanicati;dress=vestito,vestiti,abito,abiti,vestitino;jumpsuit=tuta intera,jumpsuit,salopette;sneakers=sneaker,sneakers,scarpe da ginnastica,scarpe da tennis;dress_shoes=scarpe eleganti,stringate,décolleté,scarpe col tacco,tacchi;boots=stivale,stivali,stivaletto,stivaletti,anfibi;sandals=sandalo,sandali,ciabatta,ciabatte,infradito;loafers=mocassino,mocassini;backpack=zaino,zaini,zainetto;shoulder_bag=borsa a spalla,borse a spalla;tote_bag=tote,tote bag,shopper;cross_bag=tracolla,borsa a tracolla;clutch=pochette,clutch;hat=cappello,cappelli,cappellino,cappellini,berretto,berretti,cuffia;scarf=sciarpa,sciarpe,foulard;belt=cintura,cinture;gloves=guanto,guanti;socks=calzino,calzini,calza,calze;jewelry=gioiello,gioielli,collana,collane,anello,anelli,bracciale,bracciali,braccialetto,orecchino,orecchini;watch=orologio,orologi;eyewear=occhiali,occhiali da sole;tie=cravatta,cravatte,papillon';
+      'tshirt=t-shirt,tshirt,maglietta,magliette,maglia a maniche corte,maglie a maniche corte;shirt=camicia,camicie,camicetta,camicette,blusa,bluse;knit=maglione,maglioni,maglioncino,maglioncini,pullover,dolcevita,lupetto,maglia di lana,maglie di lana,maglia in lana,maglie in lana,maglia a collo alto;sweatshirt=felpa,felpe;hoodie=hoodie,felpa con cappuccio,felpe con cappuccio;sleeveless=canotta,canotte,canottiera,canottiere,senza maniche,top,smanicata,maglia smanicata,maglia senza maniche;polo=polo;jeans=jeans,pantaloni di jeans;slacks=pantalone,pantaloni,pantaloni eleganti,pantaloni classici;cotton_pants=chino,chinos,pantaloni di cotone,pantaloni chino;shorts=shorts,pantaloncino,pantaloncini,bermuda,pantaloni corti;skirt=gonna,gonne,minigonna,minigonne;jogger=jogger,joggers,pantaloni della tuta,pantaloni tuta,pantalone della tuta;leggings=leggings,leggins;coat=cappotto,cappotti,trench,impermeabile,giaccone,giacconi;padding=piumino,piumini,parka;jacket=giacca,giacche,giacca a vento;blazer=blazer;jumper=giubbotto,giubbotti,giubbino,giubbini,bomber;cardigan=cardigan;vest=gilet,panciotto,smanicato,smanicati;dress=vestito,vestiti,abito,abiti,vestitino;jumpsuit=tuta intera,jumpsuit,salopette;sneakers=sneaker,sneakers,scarpe da ginnastica,scarpe da tennis;dress_shoes=scarpe eleganti,stringate,décolleté,scarpe col tacco,tacchi;boots=stivale,stivali,stivaletto,stivaletti,anfibi;sandals=sandalo,sandali,ciabatta,ciabatte,infradito;loafers=mocassino,mocassini;backpack=zaino,zaini,zainetto;shoulder_bag=borsa a spalla,borse a spalla;tote_bag=tote,tote bag,shopper;cross_bag=tracolla,borsa a tracolla;clutch=pochette,clutch;hat=cappello,cappelli,cappellino,cappellini,berretto,berretti,cuffia;scarf=sciarpa,sciarpe,foulard;belt=cintura,cinture;gloves=guanto,guanti;socks=calzino,calzini,calza,calze;jewelry=gioiello,gioielli,collana,collane,anello,anelli,bracciale,bracciali,braccialetto,orecchino,orecchini;watch=orologio,orologi;eyewear=occhiali,occhiali da sole;tie=cravatta,cravatte,papillon';
 
   @override
   String get nameKeywordsColors =>

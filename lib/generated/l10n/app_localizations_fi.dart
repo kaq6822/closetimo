@@ -22,8 +22,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Muistutukset pyykistä, viikkoraportista ja käyttämättömistä vaatteista';
 
   @override
-  String get errorDataSafeRetry =>
-      'Tallennetut tietosi ovat tallessa. Yritä uudelleen.';
+  String get errorDataSafeRetry => 'Tietosi ovat tallessa. Yritä uudelleen.';
 
   @override
   String get retry => 'Yritä uudelleen';
@@ -134,7 +133,7 @@ class AppLocalizationsFi extends AppLocalizations {
       other: '$n vaatetta lisätty.',
       one: '1 vaate lisätty.',
     );
-    return '$_temp0 Järjestelläänkö ne yksi kerrallaan?';
+    return '$_temp0 Järjestelläänkö yksi kerrallaan?';
   }
 
   @override
@@ -262,7 +261,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get washCycleOnHint =>
-      'Saa merkinnän ”Pestävä” näin monen käyttökerran jälkeen.';
+      'Vaate saa merkinnän ”Pestävä” näin monen käyttökerran jälkeen.';
 
   @override
   String get washCycleOffHint =>
@@ -464,7 +463,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get todaysWardrobe => 'Päivän vaatekaappi';
+  String get todaysWardrobe => 'Vaatekaappisi tänään';
 
   @override
   String get laundryLoadFailed => 'Pyykkikorin lataaminen ei onnistunut';
@@ -515,10 +514,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get sortPendingHint => 'Valitse luokka, väri ja kausi napauttamalla';
 
   @override
-  String get statTotal => 'Kaikki vaatteet';
+  String get statTotal => 'Kaikki';
 
   @override
-  String get statClean => 'Puhtaat vaatteet';
+  String get statClean => 'Puhtaat';
 
   @override
   String get statNeedsCare => 'Pestävät';
@@ -1010,21 +1009,21 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ota Apple Intelligence käyttöön, jos haluat käyttää tätä';
 
   @override
-  String get curatorInitial => 'S';
+  String get curatorInitial => 'T';
 
   @override
-  String get curatorName => 'Stylisti';
+  String get curatorName => 'Tyylitaituri';
 
   @override
-  String get curatorSinceToday => 'Matkasi alkaa tänään';
+  String get curatorSinceToday => 'Tyylimatkasi alkaa tästä';
 
   @override
   String curatorMonths(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Stylistinä $n kuukautta',
-      one: 'Stylistinä 1 kuukauden',
+      other: 'Tyylitaiturina $n kuukautta',
+      one: 'Tyylitaiturina 1 kuukauden',
     );
     return '$_temp0';
   }
@@ -1276,7 +1275,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String selectedCount(int n) {
-    return '$n valittu';
+    return 'Valittu: $n';
   }
 
   @override
@@ -1299,7 +1298,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String skippedItems(int n) {
-    return ' ($n ohitettu)';
+    return ' (ohitettu: $n)';
   }
 
   @override
@@ -1627,7 +1626,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get colorGray => 'Harmaa';
 
   @override
-  String get colorIvory => 'Norsunluu';
+  String get colorIvory => 'Luonnonvalkoinen';
 
   @override
   String get colorBeige => 'Beige';
@@ -1747,7 +1746,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get categoryUncategorized => 'Luokittelematon';
 
   @override
-  String get bucketOthers => 'Kaikki muut';
+  String get bucketOthers => 'Muut luokat';
 
   @override
   String get seasonSpring => 'Kevät';
@@ -1789,7 +1788,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get purposeTravel => 'Matkat';
 
   @override
-  String get purposeHome => 'Kotiasu';
+  String get purposeHome => 'Kotioleilu';
 
   @override
   String get careDryClean => 'Kemiallinen pesu';
@@ -1850,7 +1849,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get reminderLaundryTitle => 'Pyykkipäivän aika';
+  String get reminderLaundryTitle => 'Aika pestä pyykkiä';
 
   @override
   String reminderLaundryBody(int n) {
@@ -1973,7 +1972,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get laundryTip8 =>
-      'Pese paksut tekstiilit, kuten pyyhkeet ja vuodevaatteet, erikseen hankauksen vähentämiseksi.';
+      'Pese paksut tekstiilit, kuten pyyhkeet ja vuodevaatteet, erikseen, niin vaatteet hankautuvat vähemmän.';
 
   @override
   String get laundryTip9 =>
@@ -1981,5 +1980,5 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get laundryTip10 =>
-      'Tuuleta vaatteita 30 minuuttia ennen kaappiin laittamista, niin hajut eivät tartu.';
+      'Tuuleta käytettyjä vaatteita 30 minuuttia ennen kuin laitat ne kaappiin, niin hajut eivät tartu.';
 }

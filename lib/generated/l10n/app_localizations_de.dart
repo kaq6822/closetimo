@@ -260,11 +260,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tagNote => 'Orte, Anlässe, was du willst';
 
   @override
-  String get washCycleLabel => 'Waschen nach';
+  String get washCycleLabel => 'Waschrhythmus';
 
   @override
   String get washCycleOnHint =>
-      'Wurde das Teil so oft getragen, wird es als „Zu waschen“ markiert.';
+      'Sobald du das Teil so oft getragen hast, wird es als „Zu waschen“ markiert.';
 
   @override
   String get washCycleOffHint =>
@@ -521,10 +521,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kategorie, Farbe und Jahreszeit einfach antippen';
 
   @override
-  String get statTotal => 'Alle Teile';
+  String get statTotal => 'Gesamt';
 
   @override
-  String get statClean => 'Saubere Teile';
+  String get statClean => 'Sauber';
 
   @override
   String get statNeedsCare => 'Zu waschen';
@@ -671,7 +671,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logWear => 'Als getragen markieren';
 
   @override
-  String get logWearShort => 'Als getragen markieren';
+  String get logWearShort => 'Getragen';
 
   @override
   String get removeFromBasketShort => 'Aus Korb nehmen';
@@ -1027,7 +1027,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get curatorName => 'Stilprofi';
 
   @override
-  String get curatorSinceToday => 'Heute geht’s los';
+  String get curatorSinceToday => 'Gerade erst dabei';
 
   @override
   String curatorMonths(int n) {
@@ -1192,7 +1192,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String bucketAll(String bucket) {
-    return 'Alle: $bucket';
+    return '$bucket';
   }
 
   @override
@@ -1210,7 +1210,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noTagToRemove => 'Keines dieser Teile hatte das Tag';
 
   @override
-  String get tagAlreadyAttached => 'Alle Teile haben es schon';
+  String get tagAlreadyAttached => 'Alle Teile haben dieses Tag schon';
 
   @override
   String tagRemovedFromItems(int n, String tag) {
@@ -1370,7 +1370,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detailFilterHint =>
-      'Teile müssen in jeder genutzten Zeile mindestens einen gewählten Wert erfüllen.';
+      'Pro Zeile genügt ein Treffer, aber jede genutzte Zeile muss passen.';
 
   @override
   String showItems(int n) {
@@ -1512,7 +1512,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get subTypeShirt => 'Hemd/Bluse';
 
   @override
-  String get subTypeKnit => 'Strick';
+  String get subTypeKnit => 'Strickpullover';
 
   @override
   String get subTypeSweatshirt => 'Sweatshirt';
@@ -1710,7 +1710,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get materialSilk => 'Seide';
 
   @override
-  String get materialSynthetic => 'Funktion/Synthetik';
+  String get materialSynthetic => 'Funktionsstoff/Synthetik';
 
   @override
   String get patternSolid => 'Einfarbig';
@@ -1886,11 +1886,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Diese Woche getragene Teile: $items, insgesamt getragen: $wears×.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items Teile',
+      one: '1 Teil',
+    );
+    return 'Diese Woche hast du $_temp0 getragen, insgesamt $wears×.';
   }
 
   @override
-  String get reminderUnwornTitle => 'Einige Teile vermissen dich';
+  String get reminderUnwornTitle => 'Zeit für ein Comeback?';
 
   @override
   String reminderUnwornBody(int days, int n) {

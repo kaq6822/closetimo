@@ -257,7 +257,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tagNote => 'Місця, нагоди — що завгодно';
 
   @override
-  String get washCycleLabel => 'Прати після';
+  String get washCycleLabel => 'Частота прання';
 
   @override
   String get washCycleOnHint =>
@@ -294,7 +294,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get moreInfoSummary =>
-      'Бренд · Матеріал · Візерунок · Теги · Цикл прання · Догляд · Дата купівлі';
+      'Бренд · Матеріал · Візерунок · Теги · Частота прання · Догляд · Дата купівлі';
 
   @override
   String get trackByWears => 'Відстежувати за кількістю носінь';
@@ -486,7 +486,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get openLaundry => 'До прання ›';
+  String get openLaundry => 'Перейти до прання ›';
 
   @override
   String expertTip(String tip) {
@@ -495,7 +495,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get laundryPreviewEmpty =>
-      'Кошик порожній. Утримуйте річ у гардеробі або торкніться «Кошик для прання» на її сторінці — усе збиратиметься тут.';
+      'Кошик порожній. Натисніть і утримуйте річ у гардеробі або торкніться «Кошик для прання» на її сторінці — усе збиратиметься тут.';
 
   @override
   String sortPending(int n) {
@@ -720,7 +720,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editNoteExample => 'напр. Захід надворі, трохи спекотно';
 
   @override
-  String get noPhotoHint => 'Без фото · Додайте його в редагуванні';
+  String get noPhotoHint => 'Без фото · Додати можна під час редагування';
 
   @override
   String get editDate => 'Змінити дату';
@@ -738,7 +738,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get eventWashed => 'Випрано';
 
   @override
-  String get wearLog => 'Запис про носіння';
+  String get wearLog => 'Вдягнено';
 
   @override
   String get manageLog => 'Керувати записом';
@@ -1020,7 +1020,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get curatorName => 'Мій профіль';
 
   @override
-  String get curatorSinceToday => 'Сьогодні ми починаємо разом';
+  String get curatorSinceToday => 'Ми лише починаємо разом';
 
   @override
   String curatorMonths(int n) {
@@ -1072,7 +1072,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get weeklyReport => 'Тижневий звіт про гардероб';
 
   @override
-  String get weeklyReportDescription => 'Ваш тиждень в образах щонеділі';
+  String get weeklyReportDescription => 'Щонеділі: що ви носили за тиждень';
 
   @override
   String get unwornReminder => 'Речі, які не носите';
@@ -1487,19 +1487,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sortStatusShort => 'Стан';
 
   @override
-  String get sortRecentShort => 'Нещодавно вдягнені';
+  String get sortRecentShort => 'Нещодавно носили';
 
   @override
-  String get sortMostWornShort => 'Найчастіше вдягані';
+  String get sortMostWornShort => 'Найчастіше носили';
 
   @override
   String get sortStatus => 'Сортування: Стан (спершу чисті)';
 
   @override
-  String get sortRecent => 'Сортування: Нещодавно вдягнені';
+  String get sortRecent => 'Сортування: Нещодавно носили';
 
   @override
-  String get sortMostWorn => 'Сортування: Найчастіше вдягані';
+  String get sortMostWorn => 'Сортування: Найчастіше носили';
 
   @override
   String get sortPicker => 'Вибрати сортування';
@@ -1719,7 +1719,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get materialSilk => 'Шовк';
 
   @override
-  String get materialSynthetic => 'Функціональна або синтетична';
+  String get materialSynthetic => 'Функціональний або синтетичний';
 
   @override
   String get patternSolid => 'Однотонний';
@@ -1770,7 +1770,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get categoryUncategorized => 'Без категорії';
 
   @override
-  String get bucketOthers => 'Усе інше';
+  String get bucketOthers => 'Інші категорії';
 
   @override
   String get seasonSpring => 'Весна';
@@ -1899,7 +1899,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String reminderWeeklyBody(int items, int wears) {
-    return 'Речей за тиждень: $items, усього носінь: $wears.';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items речі',
+      many: '$items речей',
+      few: '$items речі',
+      one: '$items річ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      wears,
+      locale: localeName,
+      other: '$wears раза',
+      many: '$wears разів',
+      few: '$wears рази',
+      one: '$wears раз',
+    );
+    return 'Цього тижня ви носили $_temp0, усього $_temp1.';
   }
 
   @override
@@ -2009,5 +2025,5 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get laundryTip10 =>
-      'Провітріть одяг 30 хвилин, перш ніж прибрати його, щоб запахи не в’їдалися.';
+      'Після носіння провітріть одяг 30 хвилин, перш ніж прибирати його в шафу, щоб запахи не в’їдалися.';
 }
