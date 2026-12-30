@@ -41,4 +41,5 @@ data/
   Dart에서 거른다. 전체 구독은 `SharedItemsWatcher`(공유 구독 1개)를 통해서만 한다(#53).
   새 watch 쿼리는 "조건 밖으로 나가는" 변경 테스트를 함께 둔다
   (`test/feature/laundry_basket_sync_test.dart`).
+- 이 레이어는 지역화 코드(`lib/l10n`)를 import하지 않는다. 언어별 문구는 `AttributeTexts`·`ReminderTexts`로 받는다(007).
 - 이 레이어는 UI(위젯, BuildContext)를 알지 못한다. Flutter widget import 금지 (`providers/` 제외).

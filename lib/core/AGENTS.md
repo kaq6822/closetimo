@@ -13,7 +13,7 @@ core/
 │   └── image_store.dart    # 이미지 파일 sandbox 저장 (documents/items/)
 ├── utils/
 │   ├── clock.dart          # 시간 추상화 (테스트에서 고정 시간 주입용)
-│   └── date_formatter.dart # 한국어 날짜 포맷
+│   └── date_formatter.dart # 언어별 날짜 포맷
 ├── vision/
 │   ├── color_extractor.dart # 사진 대표 색상 추출(순수 Dart, 팔레트는 호출자가 준다) — 005
 │   └── native_vision.dart   # 기기 내 사진 분석 채널 래퍼(closetimo/vision). iOS Swift·Android Kotlin(ML Kit) 구현
@@ -23,6 +23,7 @@ core/
 ## 이 레이어의 규칙
 
 - **의존 방향의 최하단**: `core`는 `features/`, `data/`, `app/`을 import하지 않는다.
+  예외로 문구 접근점 `lib/l10n/l10n.dart`는 쓸 수 있다(`item_labels.dart`는 data에 의존하므로 불가).
   상위 레이어 개념(Item, WearEvent 등 도메인 모델)이 필요해지면 위치가 잘못된 것이다.
 - **공용 위젯은 디자인 토큰만 사용한다**: `lib/app/theme/`의 토큰 외 하드코딩 색상·간격 금지.
   (theme는 Theme.of(context) / ThemeExtension 경유로 접근한다.)
