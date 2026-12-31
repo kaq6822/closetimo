@@ -88,7 +88,7 @@ class PreferenceRow extends StatelessWidget {
                   // 005 — 긴 안내 값(예: Apple Intelligence 안내)은 넘치지 않고 줄바꿈한다.
                   Flexible(
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

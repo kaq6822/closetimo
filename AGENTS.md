@@ -10,7 +10,7 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
 - **플랫폼**: Flutter 단일 코드베이스, iOS 15+ / Android API 24+ (휴대폰 폼팩터 한정, iOS 15는 Xcode 27 최소 배포 버전 — 2026-11-04)
 - **아키텍처**: 로컬 우선(오프라인 동작), 백엔드 없음, 외부 SDK·분석 도구·서버 동기화 금지
   (예외: Android 기기 내 사진 분석용 Google ML Kit, 헌법 1.1.0)
-- **기술 스택**: Dart 3.12+ / Flutter 3.44.x stable (검증 기준 3.44.6; 팀 합의 시 FVM 등으로 고정), Isar Plus 1.3.x(로컬 NoSQL), Riverpod(상태 관리),
+- **기술 스택**: Dart 3.13+ / Flutter 3.47.x stable (검증 기준 3.47.4; 팀 합의 시 FVM 등으로 고정), Isar Plus 1.3.x(로컬 NoSQL), Riverpod(상태 관리),
   go_router(라우팅), freezed(불변 모델), image_picker + path_provider(이미지), intl(ko 로케일)
 
 ## Spec 주도 개발
@@ -26,6 +26,7 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
 - [specs/001-home-dashboard/quickstart.md](specs/001-home-dashboard/quickstart.md) — 개발 환경 부트스트랩
 - [specs/004-backup-restore/spec.md](specs/004-backup-restore/spec.md) — 사용자 실행형 백업·복원(#40): 형식·복원 정책·플랫폼 흐름
 - [specs/006-local-reminders/spec.md](specs/006-local-reminders/spec.md) — 기기 안에서 예약하는 알림 3종(조건·시각·권한)
+- [specs/007-localization/spec.md](specs/007-localization/spec.md) — 다국어(22개 언어, 선정 기준·언어별 동작)
 - [specs/005-attributes-quick-capture/spec.md](specs/005-attributes-quick-capture/spec.md) — 구조화 속성·빠른 분류 등록·온디바이스 사진 분석(iOS Vision·Foundation Models)
 
 ## 언어 규칙
@@ -36,7 +37,12 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
 - **로그 메시지는 영문으로 작성한다.**
   - `debugPrint`, logger 호출, assert/Exception 메시지 등 런타임에 출력되는 문자열이 대상이다.
   - 예: `debugPrint('Failed to load image: $path');` (O) / `debugPrint('이미지 로드 실패');` (X)
-- 사용자에게 노출되는 UI 문자열은 한국어 1차(`intl` ko 로케일)를 따른다. 로그 규칙과 혼동하지 말 것.
+- 사용자에게 노출되는 UI 문자열은 코드에 직접 쓰지 않고 `lib/l10n/app_*.arb`에 둔다(007). 로그 규칙과 혼동하지 말 것.
+  - 문구를 추가·수정하면 **22개 언어 ARB를 모두** 고치고 `flutter gen-l10n`을 실행한다.
+    앱 이름·권한 안내를 바꿨거나 언어를 추가했으면 `dart run tool/l10n/sync_platform.dart`도 실행한다.
+  - 화면에서는 `context.l10n.키`, 모델 값은 `labelOf(context.l10n)`를 쓴다. `labelKo`는 화면에 쓰지 않는다.
+  - `await` 뒤나 토스트 콜백처럼 화면이 사라질 수 있는 곳에서는 문구를 미리 변수에 잡아 둔다.
+  - 좌우 방향이 있는 배치는 `EdgeInsetsDirectional`·`AlignmentDirectional`·`PositionedDirectional`을 쓴다(아랍어·히브리어).
 
 ## 테스트 규칙
 
@@ -50,7 +56,10 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
   - `integration_test/` — 실기기(시뮬레이터) E2E. `flutter drive`로 실행하며
     단계별 스크린샷을 남긴다. 실제 Isar를 쓰므로 실행 전 앱 삭제로 초기화한다.
     스크린샷·비동기 대기는 `integration_test/support/e2e_helpers.dart`(`takeShot`, `pumpUntilFound`)를 쓴다
-    — Android 촬영과 실기기 Isar 스트림 지연을 처리한다.
+    — Android 촬영과 실기기 Isar 스트림 지연을 처리한다. 앱을 시작하기 전에 `useKoreanApp`을 부른다
+    (한국어 고정, profile 빌드에서 `enterText`가 무시되는 문제 처리).
+  - iPhone 실기기에 개발용 빌드를 새로 설치하면 로컬 네트워크 허용 창이 뜬다. 닫기 전에는 앱이 스플래시로 보이고
+    스크린샷도 스플래시로 찍힌다(릴리스 빌드에는 없음).
 - **Android QA(출시 전·회귀)는 [docs/qa/android-qa-runbook.md](docs/qa/android-qa-runbook.md)를 따른다.**
   실기기 우선, 없으면 에뮬레이터. 결과는 `docs/qa/reports/`에 남기고, 시작 전 최신 리포트의 미해결 항목을 확인한다.
 - Isar 의존 테스트는 in-memory 인스턴스로 격리한다. 시간 의존 로직은 `lib/core/utils/clock.dart`를 주입해 고정한다.
@@ -87,6 +96,7 @@ flutter pub get                                        # 의존성 설치
 dart run build_runner build                              # 코드 생성 (Isar Plus, freezed)
 dart run build_runner watch                              # 개발 중 hot codegen
 flutter run -d 0A689B15-EAC6-40B6-8B9D-0352A2A798ED     # iOS 시뮬레이터 실행 (iPhone 18 Pro)
+flutter gen-l10n                                       # 다국어 문구 생성(lib/l10n → lib/generated/l10n)
 flutter analyze                                        # 정적 분석
 flutter test                                           # 전체 테스트
 flutter test test/unit/date_formatter_test.dart        # 단일 테스트 파일
@@ -107,6 +117,7 @@ lib/
 ├── main.dart          # 엔트리 포인트
 ├── app/               # 앱 셸: 라우팅(go_router), 테마·디자인 토큰 → lib/app/AGENTS.md
 ├── core/              # 공용 인프라: 영속화, 유틸, 공용 위젯 → lib/core/AGENTS.md
+├── l10n/              # 다국어 문구(ARB)와 모델 라벨. 생성물은 lib/generated/l10n/
 ├── data/              # 데이터 레이어: Isar 모델, repository, provider → lib/data/AGENTS.md
 └── features/          # 화면 단위 기능 모듈 (home, wardrobe, …) → lib/features/AGENTS.md
 test/
@@ -139,4 +150,4 @@ tool/                  # 개발 보조 스크립트 (tool/qa/: Android QA 하네
 - **로컬 우선**: 네트워크 호출, 외부 분석 SDK, 서버 동기화 코드를 추가하지 않는다 (프로젝트 헌법 III).
   예외(헌법 1.1.0): Android 기기 내 사진 분석용 Google ML Kit(`ClosetimoVisionChannel.kt`)만 허용한다.
   ML Kit은 기능 진단 정보를 Google에 보내므로 설정 화면 안내와 개인정보처리방침을 함께 유지한다.
-- 생성 파일(`*.g.dart`, `*.freezed.dart`)은 직접 수정하지 않는다. 원본 수정 후 build_runner를 실행한다.
+- 생성 파일(`*.g.dart`, `*.freezed.dart`, `lib/generated/`)은 직접 수정하지 않는다. 원본 수정 후 build_runner를 실행한다.

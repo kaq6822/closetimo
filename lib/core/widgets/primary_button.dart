@@ -66,13 +66,15 @@ class PrimaryButton extends StatelessWidget {
                   ),
                   const SizedBox(width: ClosetimoSpacing.sm),
                 ],
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: ClosetimoColors.onPrimary,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: ClosetimoColors.onPrimary,
+                    ),
                   ),
                 ),
                 if (trailing != null) ...[

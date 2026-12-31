@@ -2,11 +2,9 @@
 // FR-021(#47) — 실제 썸네일, 전체 대기 수, 세탁 화면 이동, 빈 바구니 안내를 제공한다.
 // #48 FR-029 — 로딩·읽기 실패를 빈 바구니와 구분한다.
 
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,12 +17,8 @@ import '../../../core/widgets/item_photo.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_attributes.dart';
 import '../../../data/providers/app_providers.dart';
-
-final _laundryTipsProvider = FutureProvider<List<String>>((ref) async {
-  final raw = await rootBundle.loadString('assets/tips/laundry_tips.json');
-  final json = jsonDecode(raw) as Map<String, dynamic>;
-  return (json['tips'] as List).cast<String>();
-});
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 /// 앱 부트 시 한 번만 결정되는 팁 인덱스 시드.
 /// rebuild에도 같은 팁이 표시되도록 [Random]을 build 밖으로 격리한다.
@@ -41,13 +35,13 @@ class LaundryPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(laundryRepositoryProvider);
-    final tips = ref.watch(_laundryTipsProvider).valueOrNull ?? const [];
+    final tips = laundryTipsOf(context.l10n);
     final seed = ref.watch(_laundryTipIndexProvider);
     final surfaces = Theme.of(context).extension<ClosetimoSurfaces>()!;
     return StreamStateBuilder<List<Item>>(
       stream: repo.watchBasket,
       streamKey: repo,
-      errorMessage: '세탁 바구니를 불러오지 못했어요',
+      errorMessage: context.l10n.laundryLoadFailed,
       builder: (ctx, all) {
         final items = all.take(previewLimit).toList();
         final rest = all.length - items.length;
@@ -68,19 +62,21 @@ class LaundryPreview extends ConsumerWidget {
                     color: ClosetimoColors.tertiary,
                   ),
                   const SizedBox(width: ClosetimoSpacing.sm),
-                  const Text(
-                    '세탁 바구니',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: ClosetimoColors.ink,
+                  Flexible(
+                    child: Text(
+                      context.l10n.laundryBasket,
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: ClosetimoColors.ink,
+                      ),
                     ),
                   ),
                   if (all.isNotEmpty) ...[
                     const SizedBox(width: ClosetimoSpacing.sm),
                     Text(
-                      '${all.length}점 대기',
+                      context.l10n.itemsWaiting(all.length),
                       style: const TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -95,7 +91,7 @@ class LaundryPreview extends ConsumerWidget {
               if (all.isNotEmpty) ...[
                 const SizedBox(height: ClosetimoSpacing.xs),
                 Text(
-                  washGroupSummary(all),
+                  washGroupSummary(all, (g) => g.labelOf(context.l10n)),
                   key: const ValueKey('laundry-group-summary'),
                   style: const TextStyle(
                     fontFamily: 'Inter',
@@ -116,7 +112,7 @@ class LaundryPreview extends ConsumerWidget {
                 if (rest > 0) ...[
                   const SizedBox(height: ClosetimoSpacing.space12),
                   Text(
-                    '외 $rest점',
+                    context.l10n.moreItems(rest),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12,
@@ -127,10 +123,10 @@ class LaundryPreview extends ConsumerWidget {
               ],
               // 좁은 화면에서도 제목 줄이 넘치지 않도록 이동 액션은 목록 아래에 둔다.
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => context.goNamed(Routes.laundry),
-                  child: const Text('세탁 화면으로 ›'),
+                  child: Text(context.l10n.openLaundry),
                 ),
               ),
               if (tips.isNotEmpty) ...[
@@ -145,7 +141,7 @@ class LaundryPreview extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(ClosetimoRadius.md),
                   ),
                   child: Text(
-                    '전문가의 팁: ${tips[seed % tips.length]}',
+                    context.l10n.expertTip(tips[seed % tips.length]),
                     style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 11,
@@ -169,18 +165,18 @@ class _EmptyBasket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Icon(
+        const Icon(
           Icons.check_circle_outline_rounded,
           size: 18,
           color: ClosetimoColors.muted,
         ),
-        SizedBox(width: ClosetimoSpacing.sm),
+        const SizedBox(width: ClosetimoSpacing.sm),
         Expanded(
           child: Text(
-            '바구니가 비어 있어요. 옷장에서 옷을 길게 눌러 담거나 상세에서 "세탁 바구니"를 누르면 여기에 모여요.',
-            style: TextStyle(
+            context.l10n.laundryPreviewEmpty,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 13,
               color: ClosetimoColors.muted,

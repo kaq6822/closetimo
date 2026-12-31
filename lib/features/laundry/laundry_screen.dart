@@ -18,6 +18,7 @@ import '../../data/models/item.dart';
 import '../../data/providers/app_providers.dart';
 import 'laundry_selection_provider.dart';
 import 'widgets/basket_list.dart';
+import '../../l10n/l10n.dart';
 
 class LaundryScreen extends ConsumerStatefulWidget {
   const LaundryScreen({super.key});
@@ -35,8 +36,8 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
         .completeWashFor(selection.toList());
     if (!mounted) return;
     ref.read(laundrySelectionProvider.notifier).clear();
-    if (done > 0) showClosetimoToast(context, '$done점의 세탁이 완료됐어요');
-  }, failureMessage: '세탁 완료 처리에 실패했어요. 다시 시도해 주세요.');
+    if (done > 0) showClosetimoToast(context, context.l10n.washedItems(done));
+  }, failureMessage: context.l10n.washFailed);
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +56,7 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
           child: StreamStateBuilder<List<Item>>(
             stream: repo.watchBasket,
             streamKey: repo,
-            errorMessage: '세탁 바구니를 불러오지 못했어요',
+            errorMessage: context.l10n.laundryLoadFailed,
             builder: (ctx, items) {
               // 제외·삭제·외부 완료로 사라진 항목은 선택에서 제거한다.
               final basketIds = items.map((i) => i.id).toSet();
@@ -76,14 +77,13 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '세탁 바구니',
+                      context.l10n.laundryBasket,
                       style: Theme.of(context).textTheme.displaySmall,
                     ),
                     const SizedBox(height: ClosetimoSpacing.sm),
-                    const Text(
-                      '바구니에 담았거나 관리가 필요한 옷이에요.\n'
-                      '색과 관리 방법별로 나눠 빨고, 끝나면 완료 처리하세요.',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.laundryIntro,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 14,
                         color: ClosetimoColors.muted,
@@ -92,7 +92,9 @@ class _LaundryScreenState extends ConsumerState<LaundryScreen>
                     ),
                     const SizedBox(height: ClosetimoSpacing.xl),
                     PrimaryButton(
-                      label: actionBusy ? '세탁 완료 처리 중…' : '선택 항목 세탁 완료 처리',
+                      label: actionBusy
+                          ? context.l10n.washing
+                          : context.l10n.markSelectedWashed,
                       leading: const Icon(Icons.check_rounded),
                       busy: actionBusy,
                       onPressed: selection.isEmpty

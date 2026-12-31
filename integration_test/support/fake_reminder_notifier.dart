@@ -25,5 +25,6 @@ class GrantedReminderNotifier implements ReminderNotifier {
   Future<void> replaceAll(
     List<Reminder> reminders, {
     required DateTime now,
+    required ReminderChannel channel,
   }) async {}
 }

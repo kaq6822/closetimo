@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/note_sheet_scaffold.dart';
+import '../../../l10n/l10n.dart';
 
 class EditNoteResult {
   const EditNoteResult(this.note);
@@ -32,11 +33,11 @@ class EditNoteSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NoteSheetScaffold(
-      title: '메모 편집',
-      subtitle: '이 착용 기록의 메모만 수정해요. 카운터·상태는 그대로 유지돼요.',
-      hint: '예: 외부 행사, 약간 더웠음',
+      title: context.l10n.editNote,
+      subtitle: context.l10n.editNoteSubtitle,
+      hint: context.l10n.editNoteExample,
       initial: initial,
-      confirmLabel: '저장',
+      confirmLabel: context.l10n.save,
       confirmIcon: Icons.check_rounded,
       onConfirm: (note) => Navigator.of(context).pop(EditNoteResult(note)),
     );

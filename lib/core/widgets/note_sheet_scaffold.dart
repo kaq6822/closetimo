@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/tokens.dart';
 import 'primary_button.dart';
+import '../../l10n/l10n.dart';
 
 const int kNoteMaxLength = 80;
 
@@ -164,15 +165,20 @@ class _NoteSheetScaffoldState extends State<NoteSheetScaffold> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('취소'),
+                    child: Text(context.l10n.cancel),
                   ),
-                  const Spacer(),
-                  PrimaryButton(
-                    label: widget.confirmLabel,
-                    leading: widget.confirmIcon != null
-                        ? Icon(widget.confirmIcon)
-                        : null,
-                    onPressed: _confirm,
+                  // 긴 번역(예: 루마니아어 여러 벌 기록)은 버튼 안에서 줄바꿈한다.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PrimaryButton(
+                        label: widget.confirmLabel,
+                        leading: widget.confirmIcon != null
+                            ? Icon(widget.confirmIcon)
+                            : null,
+                        onPressed: _confirm,
+                      ),
+                    ),
                   ),
                 ],
               ),

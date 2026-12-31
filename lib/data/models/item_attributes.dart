@@ -10,14 +10,16 @@ import 'item.dart';
 class SubTypeDef {
   const SubTypeDef(
     this.code,
-    this.label,
+    this.labelKo,
     this.category, {
     this.seasons = const {},
     this.keywords = const [],
   });
 
   final String code;
-  final String label;
+
+  /// 한국어 기준 라벨. 화면에는 `lib/l10n/item_labels.dart`의 `labelOf`를 쓴다.
+  final String labelKo;
   final Category category;
 
   /// 계절이 비어 있을 때 제안할 추천 계절. 비어 있으면 제안하지 않는다.
@@ -34,14 +36,16 @@ enum ColorTone { light, dark }
 class ColorDef {
   const ColorDef(
     this.code,
-    this.label,
+    this.labelKo,
     this.argb,
     this.tone, {
     this.keywords = const [],
   });
 
   final String code;
-  final String label;
+
+  /// 한국어 기준 라벨. 화면에는 `lib/l10n/item_labels.dart`의 `labelOf`를 쓴다.
+  final String labelKo;
   final int argb;
   final ColorTone tone;
   final List<String> keywords;
@@ -49,10 +53,12 @@ class ColorDef {
 
 /// 소재·패턴처럼 코드·라벨·키워드만 가진 단일 선택 값.
 class AttributeDef {
-  const AttributeDef(this.code, this.label, {this.keywords = const []});
+  const AttributeDef(this.code, this.labelKo, {this.keywords = const []});
 
   final String code;
-  final String label;
+
+  /// 한국어 기준 라벨. 화면에는 `lib/l10n/item_labels.dart`의 `labelOf`를 쓴다.
+  final String labelKo;
   final List<String> keywords;
 }
 
@@ -593,26 +599,103 @@ class ItemAttributeValues {
   }
 }
 
-/// 사용자가 이름을 비웠을 때 쓰는 이름(FR-002 #42).
+/// 사용자가 이름을 비웠을 때 쓰는 한국어 기본 이름(FR-002 #42).
 const String untitledItemName = '이름 없는 옷';
 
+/// 속성 로직(자동 이름·이름 추론·검색)이 쓰는 언어별 문구(007).
+///
+/// 기본 구현은 카탈로그의 한국어 값이다. 다른 언어는 `lib/l10n/item_labels.dart`의
+/// `LocalizedAttributeTexts`가 구현해 화면에서 넘긴다(데이터 계층은 지역화 코드를 모른다).
+class AttributeTexts {
+  const AttributeTexts();
+
+  String category(Category value) => value.labelKo;
+  String subType(SubTypeDef def) => def.labelKo;
+  String color(ColorDef def) => def.labelKo;
+  String material(AttributeDef def) => def.labelKo;
+  String pattern(AttributeDef def) => def.labelKo;
+  String season(Season value) => value.labelKo;
+
+  /// 이름도 속성도 없는 옷의 이름.
+  String get untitled => untitledItemName;
+
+  /// 종류를 모르는 옷을 부르는 말.
+  String get genericItem => '옷';
+
+  String colorAndKind(String color, String kind) => '$color $kind';
+
+  /// 카탈로그 키워드에 더할 이 언어의 이름 추론 키워드.
+  NameKeywords get keywords => NameKeywords.none;
+
+  /// 중심 명사가 꾸밈말보다 앞에 오는 언어인지(예: 스페인어 `camiseta de punto`).
+  bool get nounFirst => false;
+}
+
+/// 대소문자를 무시한 비교용 문자열. 튀르키예어는 `I`/`ı`와 `İ`/`i`가 다른 글자지만 Dart의
+/// 소문자 변환은 이를 구분하지 못하므로 네 글자를 모두 `i`로 본다(`KIRMIZI` ↔ `kırmızı`).
+String foldCase(String text) =>
+    text.replaceAll(RegExp('[İIı]'), 'i').toLowerCase();
+
+/// 언어별 이름 추론 키워드(007). 코드 → 단어 목록.
+///
+/// 단어는 대소문자를 무시하고 단어 단위로 찾는다. `*`로 시작하면 합성어의 끝에서도
+/// 찾는다(독일어 `*jacke` → `lederjacke`). 한자·가나는 단어 경계가 없어 부분 일치로 찾는다.
+class NameKeywords {
+  const NameKeywords({
+    this.subTypes = const {},
+    this.colors = const {},
+    this.materials = const {},
+    this.patterns = const {},
+  });
+
+  /// `code=단어,단어;code=단어` 형식(ARB `nameKeywords*`)을 읽는다.
+  factory NameKeywords.parse({
+    required String subTypes,
+    required String colors,
+    required String materials,
+    required String patterns,
+  }) => NameKeywords(
+    subTypes: _parse(subTypes),
+    colors: _parse(colors),
+    materials: _parse(materials),
+    patterns: _parse(patterns),
+  );
+
+  static const none = NameKeywords();
+
+  final Map<String, List<String>> subTypes;
+  final Map<String, List<String>> colors;
+  final Map<String, List<String>> materials;
+  final Map<String, List<String>> patterns;
+
+  static Map<String, List<String>> _parse(String raw) => {
+    for (final entry in raw.split(';'))
+      if (entry.split('=') case [final code, final words])
+        code.trim(): [
+          for (final w in words.split(','))
+            if (w.trim().isNotEmpty) w.trim(),
+        ],
+  };
+}
+
 /// 자동 이름(FR-502). `{대표 색상} {세부 종류}`, 세부 종류가 없으면 `{대표 색상} {종류}`
-/// (미분류면 `옷`), 색상이 없으면 `{세부 종류}`. 아무것도 없으면 [untitledItemName].
+/// (미분류면 `옷`), 색상이 없으면 `{세부 종류}`. 아무것도 없으면 [AttributeTexts.untitled].
 String autoItemName({
   required Category category,
   String? subType,
   List<String> colors = const [],
+  AttributeTexts texts = const AttributeTexts(),
 }) {
   final color = colors.isEmpty ? null : ItemAttributes.color(colors.first);
   final sub = ItemAttributes.normalizeSubType(category, subType);
   final kind = sub != null
-      ? ItemAttributes.subType(sub)!.label
+      ? texts.subType(ItemAttributes.subType(sub)!)
       : switch (category) {
           Category.uncategorized || Category.etc => null,
-          _ => category.label,
+          _ => texts.category(category),
         };
-  if (color == null) return kind ?? untitledItemName;
-  return '${color.label} ${kind ?? '옷'}';
+  if (color == null) return kind ?? texts.untitled;
+  return texts.colorAndKind(texts.color(color), kind ?? texts.genericItem);
 }
 
 /// 이름에서 찾은 속성 제안(FR-503). 저장하지 않는다.
@@ -645,13 +728,30 @@ class NameHints {
 /// - 세부 종류·소재·패턴은 이름에서 **가장 뒤에 나온** 키워드를 쓴다. 한국어 옷 이름은
 ///   꾸밈말 뒤에 중심 명사가 온다(`니트 조끼` → 조끼, `트레이닝 재킷` → 재킷).
 /// - 색상은 이름에 나온 순서로 여러 개를 모은다.
-NameHints inferFromName(String name) {
-  final text = name.toLowerCase().trim();
+///
+/// [texts]의 키워드를 카탈로그 키워드(한국어·영어)에 더해 찾는다. 중심 명사가 앞에 오는
+/// 언어([AttributeTexts.nounFirst])는 세부 종류를 **가장 앞에 나온** 키워드로 정한다.
+NameHints inferFromName(
+  String name, {
+  AttributeTexts texts = const AttributeTexts(),
+}) {
+  final text = foldCase(name).trim();
   if (text.isEmpty) return const NameHints();
 
-  final sub = _lastHit(_hits(text, ItemAttributes.subTypes, (d) => d.keywords));
-  final colorHits = _hits(text, ItemAttributes.colors, (d) => d.keywords)
-    ..sort((a, b) => a.start.compareTo(b.start));
+  final extra = texts.keywords;
+  final subHits = _hits(
+    text,
+    ItemAttributes.subTypes,
+    (d) => d.keywords,
+    (d) => extra.subTypes[d.code],
+  );
+  final sub = texts.nounFirst ? _firstHit(subHits) : _lastHit(subHits);
+  final colorHits = _hits(
+    text,
+    ItemAttributes.colors,
+    (d) => d.keywords,
+    (d) => extra.colors[d.code],
+  )..sort((a, b) => a.start.compareTo(b.start));
   return NameHints(
     category: sub?.category,
     subType: sub?.code,
@@ -659,26 +759,44 @@ NameHints inferFromName(String name) {
       for (final h in colorHits) h.def.code,
     ]),
     material: _lastHit(
-      _hits(text, ItemAttributes.materials, (d) => d.keywords),
+      _hits(
+        text,
+        ItemAttributes.materials,
+        (d) => d.keywords,
+        (d) => extra.materials[d.code],
+      ),
     )?.code,
     pattern: _lastHit(
-      _hits(text, ItemAttributes.patterns, (d) => d.keywords),
+      _hits(
+        text,
+        ItemAttributes.patterns,
+        (d) => d.keywords,
+        (d) => extra.patterns[d.code],
+      ),
     )?.code,
   );
 }
 
 class _Hit<T> {
-  _Hit(this.def, this.start, this.end);
+  _Hit(this.def, this.start, this.end, {this.localized = false});
 
   final T def;
   final int start;
   final int end;
+
+  /// 앱 언어 키워드([NameKeywords])로 찾았는지.
+  final bool localized;
 
   int get length => end - start;
 
   /// [other]가 이 일치를 감싸는 더 긴 일치인지.
   bool insideOf(_Hit<T> other) =>
       other.start <= start && end <= other.end && other.length > length;
+
+  /// 같은 구간을 앱 언어 키워드도 찾았으면 카탈로그 키워드를 버린다. 철자가 같아도 뜻이
+  /// 다른 말이 있다(네덜란드어 `vest`는 조끼가 아니라 카디건).
+  bool overriddenBy(_Hit<T> other) =>
+      !localized && other.localized && other.start == start && other.end == end;
 }
 
 /// 한 축의 모든 키워드 일치. 더 긴 일치에 포함된 일치는 뺀다.
@@ -686,15 +804,20 @@ List<_Hit<T>> _hits<T>(
   String text,
   Iterable<T> defs,
   List<String> Function(T) keywordsOf,
+  List<String>? Function(T) localizedOf,
 ) {
   final all = [
     for (final d in defs)
       for (final k in keywordsOf(d))
         for (final (start, end) in _keywordSpans(text, k)) _Hit(d, start, end),
+    for (final d in defs)
+      for (final k in localizedOf(d) ?? const <String>[])
+        for (final (start, end) in _localizedSpans(text, k))
+          _Hit(d, start, end, localized: true),
   ];
   return [
     for (final h in all)
-      if (!all.any(h.insideOf)) h,
+      if (!all.any((o) => h.insideOf(o) || h.overriddenBy(o))) h,
   ];
 }
 
@@ -711,11 +834,44 @@ T? _lastHit<T>(List<_Hit<T>> hits) {
       .def;
 }
 
+/// 가장 앞에 나온 일치(같은 위치면 더 긴 일치)의 값.
+T? _firstHit<T>(List<_Hit<T>> hits) {
+  if (hits.isEmpty) return null;
+  return hits
+      .reduce(
+        (a, b) =>
+            b.start < a.start || (b.start == a.start && b.length > a.length)
+            ? b
+            : a,
+      )
+      .def;
+}
+
+final _unspacedScript = RegExp(
+  r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]',
+  unicode: true,
+);
+
+/// [NameKeywords] 단어의 일치 구간. 규칙은 [NameKeywords] 설명을 따른다.
+Iterable<(int, int)> _localizedSpans(String text, String keyword) sync* {
+  final compoundTail = keyword.startsWith('*');
+  final k = foldCase(compoundTail ? keyword.substring(1) : keyword);
+  if (k.isEmpty) return;
+  const letter = r'[\p{L}\p{M}\p{N}]';
+  final unspaced = _unspacedScript.hasMatch(k);
+  final before = unspaced || compoundTail ? '' : '(?<!$letter)';
+  final after = unspaced ? '' : '(?!$letter)';
+  final pattern = RegExp('$before${RegExp.escape(k)}$after', unicode: true);
+  for (final m in pattern.allMatches(text)) {
+    yield (m.start, m.end);
+  }
+}
+
 /// [keyword]의 일치 구간 `[start, end)`. `^`는 단어 첫머리, `$`는 단어 끝에서만 찾고,
 /// 영문 키워드는 항상 단어 단위로 찾는다. 붙여 쓴 합성어(`블루셔츠`)는 단어 경계가 없어
 /// 앵커 키워드로 찾지 않는다(`블루종`·`울트라` 오인을 막기 위한 선택).
 Iterable<(int, int)> _keywordSpans(String text, String keyword) sync* {
-  var k = keyword.toLowerCase();
+  var k = foldCase(keyword);
   final atStart = k.startsWith('^');
   if (atStart) k = k.substring(1);
   final atEnd = k.endsWith(r'$');
@@ -731,38 +887,28 @@ Iterable<(int, int)> _keywordSpans(String text, String keyword) sync* {
 }
 
 /// 검색어 비교용 속성 라벨(FR-511). 세부 종류·색상·소재·패턴·계절 라벨을 모은다.
-Iterable<String> attributeSearchLabels(Item item) sync* {
+/// 화면에 보이는 언어의 라벨로 찾을 수 있게 [texts]를 쓴다.
+Iterable<String> attributeSearchLabels(
+  Item item, {
+  AttributeTexts texts = const AttributeTexts(),
+}) sync* {
   final sub = ItemAttributes.subType(item.subType);
-  if (sub != null) yield sub.label;
+  if (sub != null) yield texts.subType(sub);
   for (final c in item.colors) {
     final def = ItemAttributes.color(c);
-    if (def != null) yield def.label;
+    if (def != null) yield texts.color(def);
   }
   final material = ItemAttributes.material(item.material);
-  if (material != null) yield material.label;
+  if (material != null) yield texts.material(material);
   final pattern = ItemAttributes.pattern(item.pattern);
-  if (pattern != null) yield pattern.label;
+  if (pattern != null) yield texts.pattern(pattern);
   for (final s in item.seasons) {
-    yield s.label;
+    yield texts.season(s);
   }
 }
 
 /// 세탁 그룹(FR-512). 저장하지 않으며 표시 순서는 enum 순서다.
-enum WashGroup {
-  handCare,
-  denim,
-  light,
-  dark,
-  unsorted;
-
-  String get label => switch (this) {
-    WashGroup.handCare => '손세탁·드라이',
-    WashGroup.denim => '데님',
-    WashGroup.light => '흰옷·밝은색',
-    WashGroup.dark => '어두운색·색깔 옷',
-    WashGroup.unsorted => '색상 미지정',
-  };
-}
+enum WashGroup { handCare, denim, light, dark, unsorted }
 
 extension ItemWashGroup on Item {
   /// data-model.md §4 판정 순서.
@@ -783,14 +929,17 @@ extension ItemWashGroup on Item {
 }
 
 /// 바구니 옷의 세탁 그룹 요약(예: `흰옷·밝은색 2 · 어두운색·색깔 옷 3`). 빈 그룹은 뺀다.
-String washGroupSummary(Iterable<Item> items) {
+String washGroupSummary(
+  Iterable<Item> items,
+  String Function(WashGroup) labelOf,
+) {
   final counts = <WashGroup, int>{};
   for (final i in items) {
     counts[i.washGroup] = (counts[i.washGroup] ?? 0) + 1;
   }
   return [
     for (final g in WashGroup.values)
-      if (counts[g] != null) '${g.label} ${counts[g]}',
+      if (counts[g] != null) '${labelOf(g)} ${counts[g]}',
   ].join(' · ');
 }
 

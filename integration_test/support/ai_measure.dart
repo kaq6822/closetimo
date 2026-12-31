@@ -32,7 +32,8 @@ Future<void> runAiMeasure({
   if (caps.onDeviceAi == OnDeviceAiStatus.notReady && aiWait > Duration.zero) {
     out['stage'] = 'waiting for on-device AI model';
     await onUpdate();
-    while (caps.onDeviceAi == OnDeviceAiStatus.notReady && sw.elapsed < aiWait) {
+    while (caps.onDeviceAi == OnDeviceAiStatus.notReady &&
+        sw.elapsed < aiWait) {
       await _quiet(vision.prewarm);
       await Future<void>.delayed(const Duration(seconds: 10));
       caps = await vision.capabilities();
@@ -97,7 +98,10 @@ Future<void> runAiMeasure({
           sw.reset();
           try {
             final d = await vision
-                .describe(entry.value, schema: AttributeSuggester.describeSchema)
+                .describe(
+                  entry.value,
+                  schema: AttributeSuggester.describeSchema,
+                )
                 .timeout(const Duration(seconds: 90));
             final app = AttributeSuggester.fromDescription(d);
             row[entry.key] = {
@@ -125,7 +129,9 @@ Future<void> runAiMeasure({
   }
   out['stage'] = 'done';
   out['done'] = true;
-  debugPrint('CLOSETIMO_MEASURE ${jsonEncode({'caps': out['caps'], 'prewarmMs': out['prewarmMs'], 'done': true})}');
+  debugPrint(
+    'CLOSETIMO_MEASURE ${jsonEncode({'caps': out['caps'], 'prewarmMs': out['prewarmMs'], 'done': true})}',
+  );
   await onUpdate();
 }
 
@@ -134,7 +140,9 @@ String summarizeAiMeasure(Map<String, Object?> out) {
   final b = StringBuffer()
     ..writeln('caps ${out['caps']}  stage ${out['stage']}')
     ..writeln('aiDetail ${out['aiDetail']}')
-    ..writeln('aiWait ${out['aiWaitSec'] ?? 0}s  visionWait ${out['visionWaitSec'] ?? 0}s  prewarm ${out['prewarmMs']}ms');
+    ..writeln(
+      'aiWait ${out['aiWaitSec'] ?? 0}s  visionWait ${out['visionWaitSec'] ?? 0}s  prewarm ${out['prewarmMs']}ms',
+    );
   for (final r in (out['rows'] as List?) ?? const []) {
     final m = r as Map<String, Object?>;
     String ai(String k) {
@@ -163,8 +171,9 @@ Map<String, Object?> _caps(VisionCapabilities c) => {
 /// 기기 내 AI 원본 상태(Android `onDeviceAiDetail`, 진단용). 없으면 null.
 Future<Object?> _aiDetail() async {
   try {
-    final raw = await const MethodChannel('closetimo/vision')
-        .invokeMapMethod<String, Object?>('capabilities');
+    final raw = await const MethodChannel(
+      'closetimo/vision',
+    ).invokeMapMethod<String, Object?>('capabilities');
     return raw?['onDeviceAiDetail'];
   } catch (e) {
     return 'error=$e';

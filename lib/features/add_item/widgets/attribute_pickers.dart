@@ -8,6 +8,8 @@ import '../../../core/widgets/chip_filter.dart';
 import '../../../core/widgets/color_swatch_chip.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_attributes.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 /// 세부 종류(종류에 종속, 단일). 선택한 칩을 다시 누르면 해제한다.
 /// 미분류·기타처럼 세부 종류가 없는 종류에서는 아무것도 그리지 않는다.
@@ -31,7 +33,7 @@ class SubTypePicker extends StatelessWidget {
       children: [
         for (final d in defs)
           ChipFilter(
-            label: d.label,
+            label: d.labelOf(context.l10n),
             active: d.code == value,
             onTap: () => onChanged(d.code == value ? null : d.code),
           ),
@@ -68,7 +70,7 @@ class ColorPicker extends StatelessWidget {
         for (final c in ItemAttributes.colors)
           ColorSwatchChip(
             color: Color(c.argb),
-            label: c.label,
+            label: c.labelOf(context.l10n),
             selected: value.contains(c.code),
             onTap: () => _toggle(c.code),
           ),
@@ -102,7 +104,7 @@ class SeasonPicker extends StatelessWidget {
           children: [
             for (final s in Season.values)
               ChipFilter(
-                label: s.label,
+                label: s.labelOf(context.l10n),
                 active: value.contains(s),
                 onTap: () => onChanged(
                   ItemAttributes.normalizeSeasons(
@@ -116,7 +118,7 @@ class SeasonPicker extends StatelessWidget {
                 ),
               ),
             ChipFilter(
-              label: '사계절',
+              label: context.l10n.allSeasons,
               active: all,
               onTap: () => onChanged(all ? const [] : Season.values),
             ),
@@ -126,7 +128,11 @@ class SeasonPicker extends StatelessWidget {
           TextButton.icon(
             onPressed: () => onChanged(ordered),
             icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-            label: Text('추천: ${ordered.map((s) => s.label).join('·')}'),
+            label: Text(
+              context.l10n.suggestedSeasons(
+                ordered.map((s) => s.labelOf(context.l10n)).join('·'),
+              ),
+            ),
           ),
       ],
     );
@@ -152,7 +158,7 @@ class SingleAttributePicker extends StatelessWidget {
       children: [
         for (final o in options)
           ChipFilter(
-            label: o.label,
+            label: o.labelOf(context.l10n),
             active: o.code == value,
             onTap: () => onChanged(o.code == value ? null : o.code),
           ),

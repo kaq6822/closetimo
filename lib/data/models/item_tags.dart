@@ -12,12 +12,15 @@ import 'item.dart';
 /// 이모지·결합 문자도 1글자로 세며, 입력창 `maxLength`와 같은 기준이다.
 const int maxTagLength = 20;
 
+/// 태그를 나누는 쉼표. 일본어·중국어(、，)와 아랍어(،) 키보드의 쉼표도 받는다(007).
+final _separators = RegExp('[,，、،]');
+
 /// 태그 1개를 정규화한다. 앞뒤 공백을 지우고 연속 공백을 하나로 줄이며,
 /// 쉼표(입력 구분자·라우트 쿼리 구분자)는 공백으로 바꾼다. [maxTagLength]를
 /// 넘으면 자른다. 빈 문자열이 되면 null.
 String? normalizeTag(String raw) {
   final collapsed = raw
-      .replaceAll(',', ' ')
+      .replaceAll(_separators, ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
   if (collapsed.isEmpty) return null;
@@ -40,7 +43,8 @@ List<String> normalizeTags(Iterable<String> raw) {
 }
 
 /// 사용자가 한 번에 입력한 문자열("여름, 검정")을 쉼표로 나눠 태그 목록으로 만든다.
-List<String> parseTagInput(String input) => normalizeTags(input.split(','));
+List<String> parseTagInput(String input) =>
+    normalizeTags(input.split(_separators));
 
 /// 태그 1개의 사용 현황. 저장하지 않는 집계 값이다.
 class TagUsage {
@@ -72,7 +76,8 @@ class TagUsage {
   String toString() => 'TagUsage($name, $itemCount, $activeItemCount)';
 }
 
-/// 두 태그가 같은 태그인가(대소문자 무시). 필터·집계·일괄 편집이 같은 기준을 쓴다.
+/// 두 태그가 같은 태그인가(대소문자 무시). 검색용 `foldCase`는 튀르키예어의 다른 낱말
+/// (kır·kir)까지 합쳐 태그를 지울 수 있으므로 쓰지 않는다. 필터·집계·일괄 편집이 같은 기준을 쓴다.
 bool isSameTag(String a, String b) => a.toLowerCase() == b.toLowerCase();
 
 /// 옷 목록에서 태그 사용 현황을 집계한다. 대소문자만 다른 표기는 하나로 모으고,

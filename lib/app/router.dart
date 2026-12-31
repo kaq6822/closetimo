@@ -26,6 +26,7 @@ import '../features/tags/tag_manage_screen.dart';
 import '../features/wardrobe/wardrobe_screen.dart';
 import '../data/providers/app_providers.dart';
 import 'theme/tokens.dart';
+import '../l10n/l10n.dart';
 
 /// 라우트 이름 상수. UI 코드는 문자열 리터럴 대신 본 상수만 사용한다.
 abstract final class Routes {
@@ -128,7 +129,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (ctx, st) {
           final id = int.tryParse(st.pathParameters['id'] ?? '');
-          if (id == null) return const _PlaceholderModal(title: '옷 상세');
+          if (id == null) {
+            return _PlaceholderModal(title: ctx.l10n.itemDetailTitle);
+          }
           return ItemDetailScreen(id: id);
         },
       ),
@@ -145,7 +148,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (ctx, st) {
           final id = int.tryParse(st.pathParameters['id'] ?? '');
           if (id == null) {
-            return _slideUpPage(const _PlaceholderModal(title: '옷 수정'));
+            return _slideUpPage(
+              _PlaceholderModal(title: ctx.l10n.editItemTitle),
+            );
           }
           return _slideUpPage(AddItemScreen(editId: id));
         },
@@ -194,7 +199,7 @@ ItemFilter wardrobeFilterFromQuery(Map<String, String> query) {
     }
   } else if (rawCategory != null) {
     for (final c in Category.values) {
-      if (c.name == rawCategory || c.label == rawCategory) {
+      if (c.name == rawCategory || c.labelKo == rawCategory) {
         categories = {c};
         break;
       }
@@ -413,9 +418,7 @@ class _PlaceholderModal extends StatelessWidget {
         child: Column(
           children: [
             TopBar(subtitle: title, onBack: () => context.pop()),
-            const Expanded(
-              child: Center(child: Text('Phase 2 모달 placeholder')),
-            ),
+            Expanded(child: Center(child: Text(context.l10n.itemNotFound))),
           ],
         ),
       ),

@@ -12,6 +12,8 @@ import '../../../core/widgets/animated_reveal.dart';
 import '../../../data/models/item.dart';
 import '../../../data/models/item_attributes.dart';
 import 'laundry_tile.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 /// [current]에 [previous]에만 있던 항목을 원래 자리 근처로 끼워 넣는다.
 List<Item> mergeLeavingItems(List<Item> previous, List<Item> current) {
@@ -101,17 +103,23 @@ class _BasketListState extends State<BasketList> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '세탁 대기 ${items.length}점',
-              style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 14,
-                color: ClosetimoColors.muted,
+            Expanded(
+              child: Text(
+                context.l10n.laundryWaiting(items.length),
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
+                  color: ClosetimoColors.muted,
+                ),
               ),
             ),
             TextButton(
               onPressed: items.isEmpty ? null : widget.onToggleAll,
-              child: Text(allSelected ? '선택 해제' : '모두 선택'),
+              child: Text(
+                allSelected
+                    ? context.l10n.clearSelection
+                    : context.l10n.selectAll,
+              ),
             ),
           ],
         ),
@@ -233,12 +241,12 @@ class _EmptyBasket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: ClosetimoSpacing.space60),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ClosetimoSpacing.space60),
       child: Center(
         child: Text(
-          '세탁할 옷이 없어요.',
-          style: TextStyle(
+          context.l10n.laundryEmpty,
+          style: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 14,
             color: ClosetimoColors.muted,
@@ -270,7 +278,7 @@ class _GroupHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '${group.label} $count',
+              '${group.labelOf(context.l10n)} $count',
               style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 14,
@@ -280,12 +288,17 @@ class _GroupHeader extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: '${group.label} ${allSelected ? '그룹 해제' : '그룹 선택'}',
+            label:
+                '${group.labelOf(context.l10n)} ${allSelected ? context.l10n.clearGroup : context.l10n.selectGroup}',
             excludeSemantics: true,
             button: true,
             child: TextButton(
               onPressed: onToggle,
-              child: Text(allSelected ? '그룹 해제' : '그룹 선택'),
+              child: Text(
+                allSelected
+                    ? context.l10n.clearGroup
+                    : context.l10n.selectGroup,
+              ),
             ),
           ),
         ],

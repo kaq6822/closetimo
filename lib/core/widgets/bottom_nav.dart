@@ -4,15 +4,16 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 
 enum BottomNavTab { home, wardrobe, laundry, settings }
 
 extension BottomNavTabMeta on BottomNavTab {
-  String get label => switch (this) {
-    BottomNavTab.home => '홈',
-    BottomNavTab.wardrobe => '옷장',
-    BottomNavTab.laundry => '세탁',
-    BottomNavTab.settings => '설정',
+  String labelOf(AppLocalizations l) => switch (this) {
+    BottomNavTab.home => l.navHome,
+    BottomNavTab.wardrobe => l.navWardrobe,
+    BottomNavTab.laundry => l.navLaundry,
+    BottomNavTab.settings => l.settingsTitle,
   };
 
   IconData get icon => switch (this) {
@@ -80,7 +81,7 @@ class BottomNav extends StatelessWidget {
                   container: true,
                   button: true,
                   selected: active,
-                  label: t.label,
+                  label: t.labelOf(context.l10n),
                   excludeSemantics: true,
                   onTap: () => onTap(t),
                   child: InkWell(
@@ -119,15 +120,20 @@ class BottomNav extends StatelessWidget {
                               child: Icon(t.icon, size: 22, color: color),
                             ),
                             const SizedBox(height: ClosetimoSpacing.space2),
-                            Text(
-                              t.label,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 10,
-                                fontWeight: active
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: color,
+                            // 긴 번역(예: 우크라이나어 설정)이 단어 중간에서 줄바꿈하지 않게 줄인다.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                t.labelOf(context.l10n),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 10,
+                                  fontWeight: active
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
                               ),
                             ),
                           ],

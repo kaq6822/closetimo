@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 
 class ProfileCard extends StatelessWidget {
   const ProfileCard({required this.monthsTogether, super.key});
@@ -27,9 +28,9 @@ class ProfileCard extends StatelessWidget {
               color: ClosetimoColors.bgMint,
             ),
             alignment: Alignment.center,
-            child: const Text(
-              '큐',
-              style: TextStyle(
+            child: Text(
+              context.l10n.curatorInitial,
+              style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -42,9 +43,9 @@ class ProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '큐레이터님',
-                  style: TextStyle(
+                Text(
+                  context.l10n.curatorName,
+                  style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -54,8 +55,8 @@ class ProfileCard extends StatelessWidget {
                 const SizedBox(height: ClosetimoSpacing.space2),
                 Text(
                   monthsTogether <= 0
-                      ? '오늘부터 함께해요'
-                      : '$monthsTogether개월 함께한 큐레이터',
+                      ? context.l10n.curatorSinceToday
+                      : context.l10n.curatorMonths(monthsTogether),
                   style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 12,

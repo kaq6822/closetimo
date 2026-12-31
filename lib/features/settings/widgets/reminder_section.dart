@@ -12,6 +12,7 @@ import '../../../data/repositories/preferences_repository.dart';
 import 'preference_row.dart';
 import 'reminder_time_sheet.dart';
 import 'settings_section.dart';
+import '../../../l10n/l10n.dart';
 
 class ReminderSection extends ConsumerStatefulWidget {
   const ReminderSection({required this.prefs, super.key});
@@ -24,7 +25,7 @@ class ReminderSection extends ConsumerStatefulWidget {
 
 class _ReminderSectionState extends ConsumerState<ReminderSection>
     with ActionGuardMixin {
-  static const _failure = '알림 설정을 바꾸지 못했어요. 다시 시도해 주세요.';
+  String get _failure => context.l10n.reminderChangeFailed;
 
   Future<void> _toggle(ReminderKind kind, bool on) async {
     var denied = false;
@@ -63,16 +64,16 @@ class _ReminderSectionState extends ConsumerState<ReminderSection>
     final open = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('알림이 허용되지 않았어요'),
-        content: const Text('휴대폰 설정에서 옷장이모 알림을 허용한 뒤 다시 켜 주세요.'),
+        title: Text(ctx.l10n.notificationsDeniedTitle),
+        content: Text(ctx.l10n.notificationsDeniedBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('닫기'),
+            child: Text(ctx.l10n.close),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('설정 열기'),
+            child: Text(ctx.l10n.openSettings),
           ),
         ],
       ),
@@ -80,7 +81,7 @@ class _ReminderSectionState extends ConsumerState<ReminderSection>
     if (open != true || !mounted) return;
     await runGuarded(
       ref.read(reminderNotifierProvider).openSystemSettings,
-      failureMessage: '휴대폰 설정을 열지 못했어요.',
+      failureMessage: context.l10n.openSettingsFailed,
     );
   }
 
@@ -108,29 +109,31 @@ class _ReminderSectionState extends ConsumerState<ReminderSection>
     final prefs = widget.prefs;
     final allowed = ref.watch(reminderPermissionProvider).valueOrNull ?? false;
     return SettingsSection(
-      title: '알림',
-      caption: '이 기기 안에서만 예약하고, 인터넷은 쓰지 않아요.',
+      title: context.l10n.remindersSection,
+      caption: context.l10n.remindersCaption,
       rows: [
         PreferenceRow(
-          label: '세탁 알림',
-          description: '세탁할 옷이 있으면 알려요',
+          label: context.l10n.laundryReminder,
+          description: context.l10n.laundryReminderDescription,
           toggleValue: allowed && prefs.notifWash,
           onToggle: (v) => _toggle(ReminderKind.laundry, v),
         ),
         PreferenceRow(
-          label: '주간 옷장 리포트',
-          description: '일요일마다 한 주의 착용 기록을 알려요',
+          label: context.l10n.weeklyReport,
+          description: context.l10n.weeklyReportDescription,
           toggleValue: allowed && prefs.notifWeekly,
           onToggle: (v) => _toggle(ReminderKind.weekly, v),
         ),
         PreferenceRow(
-          label: '오래 입지 않은 옷',
-          description: '매달 첫 토요일에 $unwornReminderDays일 넘게 안 입은 옷을 알려요',
+          label: context.l10n.unwornReminder,
+          description: context.l10n.unwornReminderDescription(
+            unwornReminderDays,
+          ),
           toggleValue: allowed && prefs.notifUnworn,
           onToggle: (v) => _toggle(ReminderKind.unworn, v),
         ),
         PreferenceRow(
-          label: '알림 시간',
+          label: context.l10n.reminderTime,
           textValue: MaterialLocalizations.of(context).formatTimeOfDay(_time),
           onTap: _pickTime,
         ),

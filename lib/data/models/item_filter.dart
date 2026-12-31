@@ -25,6 +25,7 @@ class ItemFilter {
     this.colors = const {},
     this.seasons = const {},
     this.season,
+    this.texts = const AttributeTexts(),
   });
 
   /// 개별 종류 1개만 보는 필터(옷장 종류 칩).
@@ -68,6 +69,9 @@ class ItemFilter {
   /// '이번 계절' 빠른 조건(005 FR-510). 이 계절을 포함하거나 계절을 정하지 않은 옷.
   /// 화면 State 조건이며 라우트 쿼리에 싣지 않는다.
   final Season? season;
+
+  /// 검색어를 속성 라벨과 비교할 때 쓰는 언어별 문구(007). 조건이 아니라 해석 방법이다.
+  final AttributeTexts texts;
 
   /// 상세 필터 시트가 다루는 축(세부 종류·색상·계절·용도) 조건 수. 태그는 별도 칩이다.
   int get detailCount =>
@@ -125,16 +129,19 @@ class ItemFilter {
         when item.seasons.isNotEmpty && !item.seasons.contains(s)) {
       return false;
     }
-    final q = query.trim().toLowerCase();
+    final q = foldCase(query.trim());
     if (q.isNotEmpty) {
-      final name = item.name.toLowerCase();
-      final brand = (item.brand ?? '').toLowerCase();
+      final name = foldCase(item.name);
+      final brand = foldCase(item.brand ?? '');
       // #46 — 태그도 검색어로 찾는다(이름·브랜드·태그 중 하나라도 포함).
       // 005 FR-511 — 세부 종류·색상·소재·패턴·계절 라벨도 찾는다.
       if (!name.contains(q) &&
           !brand.contains(q) &&
-          !item.tags.any((t) => t.toLowerCase().contains(q)) &&
-          !attributeSearchLabels(item).any((l) => l.contains(q))) {
+          !item.tags.any((t) => foldCase(t).contains(q)) &&
+          !attributeSearchLabels(
+            item,
+            texts: texts,
+          ).any((l) => foldCase(l).contains(q))) {
         return false;
       }
     }
@@ -153,6 +160,7 @@ class ItemFilter {
     Set<Season>? seasons,
     Season? season,
     bool clearSeason = false,
+    AttributeTexts? texts,
   }) => ItemFilter(
     categories: categories ?? this.categories,
     purposes: purposes ?? this.purposes,
@@ -164,6 +172,7 @@ class ItemFilter {
     colors: colors ?? this.colors,
     seasons: seasons ?? this.seasons,
     season: clearSeason ? null : (season ?? this.season),
+    texts: texts ?? this.texts,
   );
 
   @override
@@ -173,6 +182,7 @@ class ItemFilter {
       other.archive == archive &&
       other.readyToWear == readyToWear &&
       other.season == season &&
+      other.texts == texts &&
       _sameSet(other.categories, categories) &&
       _sameSet(other.purposes, purposes) &&
       _sameSet(other.tags, tags) &&
@@ -192,6 +202,7 @@ class ItemFilter {
     Object.hashAllUnordered(colors),
     Object.hashAllUnordered(seasons),
     season,
+    texts,
   );
 
   static bool _sameSet<T>(Set<T> a, Set<T> b) =>

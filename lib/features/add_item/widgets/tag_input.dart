@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/chip_filter.dart';
+import '../../../data/models/item_attributes.dart' show foldCase;
 import '../../../data/models/item_tags.dart';
+import '../../../l10n/l10n.dart';
 
 class TagInput extends StatefulWidget {
   const TagInput({
@@ -59,10 +61,10 @@ class _TagInputState extends State<TagInput> {
       valueListenable: _ctl,
       builder: (context, text, _) {
         final chosen = {for (final t in widget.value) t.toLowerCase()};
-        final q = text.text.trim().toLowerCase();
+        final q = foldCase(text.text.trim());
         final suggestions = widget.suggestions
             .where((s) => !chosen.contains(s.toLowerCase()))
-            .where((s) => q.isEmpty || s.toLowerCase().contains(q))
+            .where((s) => q.isEmpty || foldCase(s).contains(q))
             .take(TagInput.maxSuggestions)
             .toList();
         return Column(
@@ -75,7 +77,7 @@ class _TagInputState extends State<TagInput> {
                 children: [
                   for (final t in widget.value)
                     Semantics(
-                      label: '$t 태그 빼기',
+                      label: context.l10n.removeTagLabel(t),
                       excludeSemantics: true,
                       button: true,
                       child: ChipFilter(
@@ -89,7 +91,7 @@ class _TagInputState extends State<TagInput> {
               const SizedBox(height: ClosetimoSpacing.sm),
             ],
             Semantics(
-              label: '태그',
+              label: context.l10n.tagLabel,
               child: TextField(
                 controller: _ctl,
                 textInputAction: TextInputAction.done,
@@ -100,7 +102,7 @@ class _TagInputState extends State<TagInput> {
                   color: ClosetimoColors.ink,
                 ),
                 decoration: InputDecoration(
-                  hintText: '예) 검정, 여름',
+                  hintText: context.l10n.tagExample,
                   filled: true,
                   fillColor: surfaces.containerLow,
                   contentPadding: const EdgeInsets.symmetric(
@@ -110,7 +112,7 @@ class _TagInputState extends State<TagInput> {
                   suffixIcon: text.text.trim().isEmpty
                       ? null
                       : IconButton(
-                          tooltip: '태그 추가',
+                          tooltip: context.l10n.addTag,
                           icon: const Icon(
                             Icons.add_rounded,
                             color: ClosetimoColors.ink,
@@ -136,7 +138,7 @@ class _TagInputState extends State<TagInput> {
                 children: [
                   for (final s in suggestions)
                     Semantics(
-                      label: '$s 태그 붙이기',
+                      label: context.l10n.attachTagLabel(s),
                       excludeSemantics: true,
                       button: true,
                       child: ChipFilter(

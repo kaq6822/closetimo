@@ -4,6 +4,7 @@
 // 확정 시 EventRepository.deleteWearEvent(eventId) 호출은 호출 측에서 수행한다.
 
 import 'package:flutter/material.dart';
+import '../../../l10n/l10n.dart';
 
 class DeleteEventDialog {
   /// Returns `true` when the user confirms deletion, `false` otherwise.
@@ -11,16 +12,16 @@ class DeleteEventDialog {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('이 착용 기록을 삭제할까요?'),
-        content: const Text('삭제하면 옷의 착용 카운터와 상태가 함께 조정돼요. 되돌릴 수 없어요.'),
+        title: Text(ctx.l10n.deleteWearTitle),
+        content: Text(ctx.l10n.deleteWearBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('취소'),
+            child: Text(ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('삭제'),
+            child: Text(ctx.l10n.delete),
           ),
         ],
       ),

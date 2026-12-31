@@ -15,6 +15,7 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../data/models/wear_event.dart';
 import '../../../data/providers/app_providers.dart';
+import '../../../l10n/l10n.dart';
 
 class HistoryTimeline extends ConsumerWidget {
   const HistoryTimeline({
@@ -64,9 +65,9 @@ class HistoryTimeline extends ConsumerWidget {
                   Icons.edit_outlined,
                   color: ClosetimoColors.ink,
                 ),
-                title: const Text(
-                  '메모 편집',
-                  style: TextStyle(
+                title: Text(
+                  ctx.l10n.editNote,
+                  style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
                     color: ClosetimoColors.ink,
@@ -83,9 +84,9 @@ class HistoryTimeline extends ConsumerWidget {
                   Icons.event_outlined,
                   color: ClosetimoColors.ink,
                 ),
-                title: const Text(
-                  '날짜 수정',
-                  style: TextStyle(
+                title: Text(
+                  ctx.l10n.editDate,
+                  style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
                     color: ClosetimoColors.ink,
@@ -102,9 +103,9 @@ class HistoryTimeline extends ConsumerWidget {
                   Icons.delete_outline,
                   color: ClosetimoColors.error,
                 ),
-                title: const Text(
-                  '기록 삭제',
-                  style: TextStyle(
+                title: Text(
+                  ctx.l10n.deleteLog,
+                  style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
                     color: ClosetimoColors.error,
@@ -130,14 +131,16 @@ class HistoryTimeline extends ConsumerWidget {
     return StreamStateBuilder<List<WearEvent>>(
       stream: () => repo.watchForItem(itemId),
       streamKey: (repo, itemId),
-      errorMessage: '착용 히스토리를 불러오지 못했어요',
+      errorMessage: context.l10n.historyLoadFailed,
       builder: (ctx, events) {
         if (events.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: ClosetimoSpacing.space24),
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: ClosetimoSpacing.space24,
+            ),
             child: Text(
-              '아직 기록된 이벤트가 없어요.',
-              style: TextStyle(
+              context.l10n.historyEmpty,
+              style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 13,
                 color: ClosetimoColors.muted,
@@ -146,14 +149,16 @@ class HistoryTimeline extends ConsumerWidget {
           );
         }
         return Padding(
-          padding: const EdgeInsets.only(left: ClosetimoSpacing.space42),
+          padding: const EdgeInsetsDirectional.only(
+            start: ClosetimoSpacing.space42,
+          ),
           child: Stack(
             // 세로선(left: -27)과 이벤트 아이콘(left: -42)이 음수 좌표에
             // 그려지므로 기본 Clip.hardEdge를 끄지 않으면 모두 잘려 보인다.
             clipBehavior: Clip.none,
             children: [
-              Positioned(
-                left: -27,
+              PositionedDirectional(
+                start: -27,
                 top: 12,
                 bottom: 12,
                 child: Container(width: 2, color: surfaces.containerHigh),
@@ -174,8 +179,8 @@ class HistoryTimeline extends ConsumerWidget {
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            Positioned(
-                              left: -42,
+                            PositionedDirectional(
+                              start: -42,
                               top: 0,
                               child: Container(
                                 width: 32,
@@ -204,7 +209,10 @@ class HistoryTimeline extends ConsumerWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        formatMonthDay(e.occurredAt),
+                                        formatMonthDay(
+                                          e.occurredAt,
+                                          context.l10n,
+                                        ),
                                         style: const TextStyle(
                                           fontFamily: 'Inter',
                                           fontSize: 11,
@@ -217,8 +225,8 @@ class HistoryTimeline extends ConsumerWidget {
                                       ),
                                       Text(
                                         e.kind == EventKind.wash
-                                            ? '세탁 완료'
-                                            : '착용 기록',
+                                            ? context.l10n.eventWashed
+                                            : context.l10n.wearLog,
                                         style: const TextStyle(
                                           fontFamily: 'Manrope',
                                           fontSize: 15,
@@ -245,7 +253,7 @@ class HistoryTimeline extends ConsumerWidget {
                                 ),
                                 if (e.kind == EventKind.wear && _hasActions)
                                   IconButton(
-                                    tooltip: '기록 관리',
+                                    tooltip: context.l10n.manageLog,
                                     onPressed: () => _showActions(context, e),
                                     icon: const Icon(
                                       Icons.more_horiz_rounded,

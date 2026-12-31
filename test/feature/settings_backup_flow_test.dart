@@ -90,7 +90,7 @@ class _FakeGateway implements BackupFileGateway {
   Future<Directory> workDirectory() async => Directory('/tmp/work');
 
   @override
-  Future<bool> share(File file) async {
+  Future<bool> share(File file, {required String subject}) async {
     shared.add(file.path);
     return shareResult;
   }

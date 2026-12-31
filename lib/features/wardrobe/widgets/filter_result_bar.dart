@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 
 class FilterResultBar extends StatelessWidget {
   const FilterResultBar({
@@ -21,7 +22,7 @@ class FilterResultBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ClosetimoSpacing.lg,
         0,
         ClosetimoSpacing.sm,
@@ -33,7 +34,7 @@ class FilterResultBar extends StatelessWidget {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                '결과 $count벌',
+                context.l10n.resultCount(count),
                 style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 13,
@@ -43,7 +44,10 @@ class FilterResultBar extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(onPressed: onReset, child: const Text('조건 초기화')),
+          TextButton(
+            onPressed: onReset,
+            child: Text(context.l10n.resetFilters),
+          ),
         ],
       ),
     );

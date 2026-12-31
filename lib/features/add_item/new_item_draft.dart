@@ -58,24 +58,28 @@ abstract class NewItemDraft with _$NewItemDraft {
     pattern: item.pattern,
   );
 
-  /// 이름도 속성도 없을 때 채우는 기본 명칭(FR-002, 2026-10-16 #42).
-  static const untitledName = untitledItemName;
-
   /// FR-002 — 명칭이 비어 있으면 저장 불가(수정 모드 기준).
   bool get canSave => name.trim().isNotEmpty;
 
   /// FR-002 — 등록 모드는 명칭 또는 사진 중 하나만 있으면 저장할 수 있다.
   /// 005 FR-502 — 자동 이름을 만들 속성(종류·세부 종류·색상)만 있어도 된다.
   bool get canQuickSave =>
-      canSave || tempPhoto != null || autoName != untitledName;
+      canSave || tempPhoto != null || autoNameIn(_base) != _base.untitled;
 
-  /// 지금 속성으로 만든 자동 이름(005 FR-502).
-  String get autoName =>
-      autoItemName(category: category, subType: subType, colors: colors);
+  static const _base = AttributeTexts();
 
-  /// 등록 저장용 draft. 명칭이 비어 있으면 [autoName]으로 채운다.
+  /// 지금 속성으로 만든 자동 이름(005 FR-502). 앱 언어([texts])로 만든다.
+  String autoNameIn(AttributeTexts texts) => autoItemName(
+    category: category,
+    subType: subType,
+    colors: colors,
+    texts: texts,
+  );
+
+  /// 등록 저장용 draft. 명칭이 비어 있으면 [autoNameIn]으로 채운다.
   /// 저장소의 `name.isNotEmpty` 규칙은 그대로 유지된다.
-  NewItemDraft forCreate() => canSave ? this : copyWith(name: autoName);
+  NewItemDraft forCreate(AttributeTexts texts) =>
+      canSave ? this : copyWith(name: autoNameIn(texts));
 
   /// 속성 값만 모은 것. 수정 저장([ItemPatch.attributes])에 쓴다.
   ItemAttributeValues get attributes => ItemAttributeValues(

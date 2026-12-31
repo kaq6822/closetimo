@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/chip_filter.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class ArchiveItemDialog {
   const ArchiveItemDialog._();
@@ -36,21 +38,17 @@ class _ArchiveItemDialogState extends State<_ArchiveItemDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('이 옷을 보관할까요?'),
+      title: Text(context.l10n.archiveDialogTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 좁은 화면에서 단어 중간 줄바꿈을 피하도록 수동 개행.
-          const Text(
-            '옷장·홈 통계·세탁 바구니에서 빠지고\n'
-            '사진과 착용·세탁 기록은 그대로 남아요.\n'
-            '보관함에서 언제든 다시 꺼낼 수 있어요.',
-          ),
+          Text(context.l10n.archiveDialogBody),
           const SizedBox(height: ClosetimoSpacing.md),
-          const Text(
-            '보관 사유(선택)',
-            style: TextStyle(
+          Text(
+            context.l10n.archiveReasonOptional,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 12,
               color: ClosetimoColors.muted,
@@ -63,7 +61,7 @@ class _ArchiveItemDialogState extends State<_ArchiveItemDialog> {
             children: [
               for (final r in ArchiveItemDialog.reasons)
                 ChipFilter(
-                  label: r.label,
+                  label: r.labelOf(context.l10n),
                   active: _reason == r,
                   // 같은 칩을 다시 누르면 선택 해제(사유 없음).
                   onTap: () => setState(
@@ -78,11 +76,11 @@ class _ArchiveItemDialogState extends State<_ArchiveItemDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('취소'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, _reason),
-          child: const Text('보관'),
+          child: Text(context.l10n.archiveConfirm),
         ),
       ],
     );

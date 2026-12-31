@@ -8,6 +8,7 @@
 ```text
 app/
 ├── router.dart        # go_router 라우트 정의
+├── app_locale.dart    # 007 기기 언어 → 앱 언어 결정
 ├── reminder_sync.dart # 006 데이터·설정 변경 시 알림 재예약, 누른 알림의 탭 이동
 ├── vision_refresher.dart # 005 앱으로 돌아올 때 기기 내 AI 상태 재확인
 └── theme/

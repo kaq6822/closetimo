@@ -38,6 +38,24 @@ class Reminder {
   String toString() => 'Reminder(${kind.name}, $at, $body)';
 }
 
+/// Android 알림 채널의 이름·설명. 휴대폰 설정 화면에 앱 언어로 보인다(007).
+@immutable
+class ReminderChannel {
+  const ReminderChannel({required this.name, required this.description});
+
+  final String name;
+  final String description;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReminderChannel &&
+      other.name == name &&
+      other.description == description;
+
+  @override
+  int get hashCode => Object.hash(name, description);
+}
+
 abstract interface class ReminderNotifier {
   /// 알림을 누르면 [onOpen]을 부른다. 권한은 요청하지 않는다.
   Future<void> initialize({required void Function(ReminderKind) onOpen});
@@ -57,7 +75,11 @@ abstract interface class ReminderNotifier {
   ///
   /// [now] 직전에 울렸어야 하지만 OS가 늦추고 있는 알림은 그대로 둔다. 한 종류의 실패는
   /// 로그만 남기고 나머지를 계속한다.
-  Future<void> replaceAll(List<Reminder> reminders, {required DateTime now});
+  Future<void> replaceAll(
+    List<Reminder> reminders, {
+    required DateTime now,
+    required ReminderChannel channel,
+  });
 }
 
 class LocalReminderNotifier implements ReminderNotifier {
@@ -66,14 +88,49 @@ class LocalReminderNotifier implements ReminderNotifier {
 
   final FlutterLocalNotificationsPlugin _plugin;
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'reminders',
-      '옷장 알림',
-      channelDescription: '세탁, 주간 리포트, 오래 입지 않은 옷 알림',
-    ),
-    iOS: DarwinNotificationDetails(),
-  );
+  /// 채널 id. 사용자의 OS 알림 설정이 여기에 묶이므로 바꾸지 않는다.
+  static const _channelId = 'reminders';
+
+  /// 마지막으로 OS에 반영한 채널 이름·설명.
+  ReminderChannel? _syncedChannel;
+
+  /// 이미 만든 채널의 이름·설명을 앱 언어로 맞춘다(FR-705). 플러그인은 알림을 띄울 때 없는
+  /// 채널만 만들고 있는 채널은 고치지 않는다. 알림을 쓴 적이 없으면 채널을 만들지 않는다.
+  Future<void> _syncChannel(
+    ReminderChannel channel, {
+    required bool use,
+  }) async {
+    final android = _android;
+    if (android == null || channel == _syncedChannel) return;
+    try {
+      if (!use) {
+        final existing = await android.getNotificationChannels();
+        if (existing == null || !existing.any((c) => c.id == _channelId)) {
+          return;
+        }
+      }
+      await android.createNotificationChannel(
+        AndroidNotificationChannel(
+          _channelId,
+          channel.name,
+          description: channel.description,
+        ),
+      );
+      _syncedChannel = channel;
+    } catch (error) {
+      debugPrint('Failed to update the reminder channel: $error');
+    }
+  }
+
+  static NotificationDetails _details(ReminderChannel channel) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          channel.name,
+          channelDescription: channel.description,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -161,14 +218,18 @@ class LocalReminderNotifier implements ReminderNotifier {
   Future<void> replaceAll(
     List<Reminder> reminders, {
     required DateTime now,
+    required ReminderChannel channel,
   }) async {
+    await _syncChannel(channel, use: reminders.isNotEmpty);
     final byKind = {for (final r in reminders) r.kind: r};
     final late = byKind.isEmpty ? const <int>{} : await _lateIds(now);
     for (final kind in ReminderKind.values) {
       final r = byKind[kind];
       if (r != null && late.contains(kind.index)) continue;
       try {
-        await (r == null ? _plugin.cancel(id: kind.index) : _schedule(r));
+        await (r == null
+            ? _plugin.cancel(id: kind.index)
+            : _schedule(r, channel));
       } catch (error) {
         debugPrint('Failed to update ${kind.name} reminder: $error');
       }
@@ -176,15 +237,16 @@ class LocalReminderNotifier implements ReminderNotifier {
   }
 
   // 단발 예약이므로 절대 시각(UTC)이면 충분하다. 같은 id는 덮어쓴다.
-  Future<void> _schedule(Reminder r) => _plugin.zonedSchedule(
-    id: r.kind.index,
-    title: r.title,
-    body: r.body,
-    payload: _payload(r),
-    scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
-    notificationDetails: _details,
-    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-  );
+  Future<void> _schedule(Reminder r, ReminderChannel channel) =>
+      _plugin.zonedSchedule(
+        id: r.kind.index,
+        title: r.title,
+        body: r.body,
+        payload: _payload(r),
+        scheduledDate: tz.TZDateTime.from(r.at, tz.UTC),
+        notificationDetails: _details(channel),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
 }
 
 final reminderNotifierProvider = Provider<ReminderNotifier>(

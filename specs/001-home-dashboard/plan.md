@@ -10,7 +10,7 @@
 
 ## Technical Context
 
-**Language/Version**: Dart 3.12+ / Flutter 3.44.x (stable, 검증 기준 3.44.6)
+**Language/Version**: Dart 3.13+ / Flutter 3.47.x (stable, 검증 기준 3.47.4)
 
 **Primary Dependencies**:
 - `flutter` (UI 프레임워크)

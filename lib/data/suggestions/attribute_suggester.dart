@@ -30,8 +30,11 @@ class AttributeSuggestion {
   });
 
   /// 이름 추론 결과를 제안으로 바꾼다(FR-503).
-  factory AttributeSuggestion.fromName(String name) {
-    final hints = inferFromName(name);
+  factory AttributeSuggestion.fromName(
+    String name, {
+    AttributeTexts texts = const AttributeTexts(),
+  }) {
+    final hints = inferFromName(name, texts: texts);
     return AttributeSuggestion(
       category: hints.category,
       subType: hints.subType,

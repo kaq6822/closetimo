@@ -21,6 +21,7 @@ void main() {
 
   testWidgets('재시작 후 옷 데이터·마지막 탭(설정) 보존', (tester) async {
     // ── 1차 구동: 옷 등록 + 설정 탭으로 이동 ────────────────
+    useKoreanApp(tester);
     await app.main();
     await tester.pumpAndSettle();
 

@@ -15,6 +15,7 @@ import '../../core/widgets/toast.dart';
 import '../../core/widgets/top_bar.dart';
 import '../../data/models/item_tags.dart';
 import '../../data/providers/app_providers.dart';
+import '../../l10n/l10n.dart';
 
 class TagManageScreen extends ConsumerStatefulWidget {
   const TagManageScreen({super.key});
@@ -40,30 +41,29 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
     if (target == null || target == usage.name) return;
     // 같은 이름(대소문자 무시)의 다른 태그가 있으면 병합임을 확인받는다.
     final existing = all
-        .where(
-          (u) =>
-              u.name != usage.name &&
-              u.name.toLowerCase() == target.toLowerCase(),
-        )
+        .where((u) => u.name != usage.name && isSameTag(u.name, target))
         .firstOrNull;
     if (existing != null) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('태그를 합칠까요?'),
+          title: Text(ctx.l10n.mergeTagsTitle),
           content: Text(
-            "'${usage.name}'(${usage.itemCount}벌)을 "
-            "'${existing.name}'(${existing.itemCount}벌)에 합쳐요. "
-            '두 태그가 모두 붙은 옷은 하나로 정리돼요.',
+            ctx.l10n.mergeTagsBody(
+              usage.name,
+              usage.itemCount,
+              existing.name,
+              existing.itemCount,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소'),
+              child: Text(ctx.l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('합치기'),
+              child: Text(ctx.l10n.merge),
             ),
           ],
         ),
@@ -73,12 +73,14 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
     final to = existing?.name ?? target;
     final ok = await runGuarded(
       () => ref.read(tagRepositoryProvider).renameTag(usage.name, to),
-      failureMessage: '태그를 바꾸지 못했어요. 다시 시도해 주세요.',
+      failureMessage: context.l10n.changeTagFailed,
     );
     if (!ok || !context.mounted) return;
     showClosetimoToast(
       context,
-      existing != null ? "'$to' 태그로 합쳤어요" : "'$to'(으)로 이름을 바꿨어요",
+      existing != null
+          ? context.l10n.tagMerged(to)
+          : context.l10n.tagRenamed(to),
     );
   }
 
@@ -90,16 +92,16 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text("'${usage.name}' 태그를 지울까요?"),
-        content: Text('${usage.itemCount}벌에서 태그만 떼어요. 옷과 착용 기록은 그대로 남아요.'),
+        title: Text(ctx.l10n.deleteTagTitle(usage.name)),
+        content: Text(ctx.l10n.deleteTagBody(usage.itemCount)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
+            child: Text(ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('지우기'),
+            child: Text(ctx.l10n.deleteTagConfirm),
           ),
         ],
       ),
@@ -107,10 +109,10 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
     if (ok != true || !context.mounted) return;
     final done = await runGuarded(
       () => ref.read(tagRepositoryProvider).deleteTag(usage.name),
-      failureMessage: '태그를 지우지 못했어요. 다시 시도해 주세요.',
+      failureMessage: context.l10n.deleteTagFailed,
     );
     if (!done || !context.mounted) return;
-    showClosetimoToast(context, "'${usage.name}' 태그를 지웠어요");
+    showClosetimoToast(context, context.l10n.tagDeleted(usage.name));
   }
 
   @override
@@ -120,7 +122,10 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
       body: SafeArea(
         child: Column(
           children: [
-            TopBar(subtitle: '태그 관리', onBack: () => context.pop()),
+            TopBar(
+              subtitle: context.l10n.manageTags,
+              onBack: () => context.pop(),
+            ),
             if (actionBusy) const LinearProgressIndicator(),
             Expanded(
               child: usages.when(
@@ -129,7 +134,7 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
                 error: (e, _) {
                   debugPrint('Failed to load tag usages: $e');
                   return AsyncErrorView(
-                    message: '태그를 불러오지 못했어요',
+                    message: context.l10n.tagsLoadFailed,
                     onRetry: () => ref.invalidate(tagUsageProvider),
                   );
                 },
@@ -141,10 +146,9 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
                     ClosetimoSpacing.space76,
                   ),
                   children: [
-                    const Text(
-                      '이름을 바꾸면 태그가 붙은 모든 옷에 반영돼요. 이미 있는 이름으로 '
-                      '바꾸면 두 태그를 합쳐요. 태그를 지워도 옷과 착용 기록은 남아요.',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.tagManageIntro,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 13,
                         color: ClosetimoColors.muted,
@@ -153,14 +157,15 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
                     ),
                     const SizedBox(height: ClosetimoSpacing.xl),
                     if (all.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: ClosetimoSpacing.space40),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: ClosetimoSpacing.space40,
+                        ),
                         child: Center(
                           child: Text(
-                            '아직 만든 태그가 없어요.\n'
-                            '옷 수정 화면이나 옷장 다중 선택에서 붙일 수 있어요.',
+                            context.l10n.tagsEmpty,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 14,
                               color: ClosetimoColors.muted,
@@ -216,9 +221,9 @@ class _TagRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(ClosetimoRadius.md),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.only(
-          left: ClosetimoSpacing.space18,
-          right: ClosetimoSpacing.xs,
+        padding: const EdgeInsetsDirectional.only(
+          start: ClosetimoSpacing.space18,
+          end: ClosetimoSpacing.xs,
         ),
         child: Row(
           children: [
@@ -236,7 +241,7 @@ class _TagRow extends StatelessWidget {
               ),
             ),
             Text(
-              '${usage.itemCount}벌',
+              context.l10n.itemCount(usage.itemCount),
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
@@ -244,12 +249,12 @@ class _TagRow extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: "'${usage.name}' 이름 변경",
+              tooltip: context.l10n.renameTagLabel(usage.name),
               onPressed: onRename,
               icon: const Icon(Icons.edit_outlined, color: ClosetimoColors.ink),
             ),
             IconButton(
-              tooltip: "'${usage.name}' 삭제",
+              tooltip: context.l10n.deleteTagLabel(usage.name),
               onPressed: onDelete,
               icon: const Icon(
                 Icons.delete_outline_rounded,
@@ -286,18 +291,18 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('태그 이름 변경'),
+      title: Text(context.l10n.renameTagTitle),
       content: TextField(
         controller: _ctl,
         autofocus: true,
         maxLength: maxTagLength,
-        decoration: const InputDecoration(hintText: '새 이름'),
+        decoration: InputDecoration(hintText: context.l10n.newName),
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('취소'),
+          child: Text(context.l10n.cancel),
         ),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _ctl,
@@ -305,7 +310,7 @@ class _RenameDialogState extends State<_RenameDialog> {
             onPressed: normalizeTag(value.text) == null
                 ? null
                 : () => Navigator.pop(context, _ctl.text),
-            child: const Text('변경'),
+            child: Text(context.l10n.change),
           ),
         ),
       ],

@@ -28,10 +28,3 @@ class WearEvent {
 }
 
 enum EventKind { wear, wash }
-
-extension EventKindLabel on EventKind {
-  String get label => switch (this) {
-    EventKind.wear => '착용',
-    EventKind.wash => '세탁',
-  };
-}

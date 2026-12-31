@@ -26,6 +26,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/attribute_fakes.dart';
+import '../support/l10n.dart';
 
 const _frame = Duration(milliseconds: 16);
 
@@ -40,8 +41,10 @@ FakePrefsRepo _startAt(BottomNavTab tab) =>
 Finder _tile(String name) =>
     find.ancestor(of: find.text(name), matching: find.byType(GarmentTile));
 
-Finder _tab(BottomNavTab tab) =>
-    find.descendant(of: find.byType(BottomNav), matching: find.text(tab.label));
+Finder _tab(BottomNavTab tab) => find.descendant(
+  of: find.byType(BottomNav),
+  matching: find.text(tab.labelOf(koL10n)),
+);
 
 /// 시스템 뒤로 가기가 앱 종료로 이어진 횟수를 센다.
 List<String> _recordExits(WidgetTester tester) {
@@ -806,8 +809,10 @@ void main() {
         ),
       ),
     );
-    final home = tester.getCenter(find.text(BottomNavTab.home.label));
-    final wardrobe = tester.getCenter(find.text(BottomNavTab.wardrobe.label));
+    final home = tester.getCenter(find.text(BottomNavTab.home.labelOf(koL10n)));
+    final wardrobe = tester.getCenter(
+      find.text(BottomNavTab.wardrobe.labelOf(koL10n)),
+    );
     final gap = wardrobe.dx - home.dx;
     for (final (ratio, tab) in [
       (0.45, BottomNavTab.home),

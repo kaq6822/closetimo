@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 class _FixedClock implements Clock {
   @override
@@ -190,7 +191,10 @@ Widget _harness(List<Item> items, {_FakeItemRepository? repo}) {
 
 Future<void> _tapTab(WidgetTester tester, BottomNavTab tab) async {
   await tester.tap(
-    find.descendant(of: find.byType(BottomNav), matching: find.text(tab.label)),
+    find.descendant(
+      of: find.byType(BottomNav),
+      matching: find.text(tab.labelOf(koL10n)),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -198,7 +202,7 @@ Future<void> _tapTab(WidgetTester tester, BottomNavTab tab) async {
 Future<void> _tapHomeCard(WidgetTester tester, Category category) async {
   final card = find.descendant(
     of: find.byType(CategoryBento),
-    matching: find.text(category.label),
+    matching: find.text(category.labelOf(koL10n)),
   );
   await tester.ensureVisible(card);
   await tester.pumpAndSettle();
@@ -249,7 +253,9 @@ void main() {
     expect(find.text('셀비지 데님'), findsNothing);
 
     // 옷장 화면에서 칩으로 "하의"로 바꾼다.
-    await tester.tap(find.widgetWithText(InkWell, Category.bottom.label));
+    await tester.tap(
+      find.widgetWithText(InkWell, Category.bottom.labelOf(koL10n)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('셀비지 데님'), findsOneWidget);
     expect(find.text('캐시미어 니트'), findsNothing);
@@ -317,7 +323,9 @@ void main() {
     await tester.pumpWidget(_harness(const [], repo: repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(InkWell, Category.bottom.label));
+    await tester.tap(
+      find.widgetWithText(InkWell, Category.bottom.labelOf(koL10n)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('캐시미어 니트'), findsNothing);
 
@@ -364,7 +372,7 @@ void main() {
 
       // 신발·가방·미분류·기타 4점이 '그 외'로 합산된다.
       final card = find.ancestor(
-        of: bentoCard(HomeBucket.others.label),
+        of: bentoCard(HomeBucket.others.labelOf(koL10n)),
         matching: find.byType(InkWell),
       );
       expect(
@@ -372,11 +380,11 @@ void main() {
         findsOneWidget,
       );
       // 개별 '기타' 라벨은 홈 카드에 쓰지 않는다.
-      expect(bentoCard(Category.etc.label), findsNothing);
+      expect(bentoCard(Category.etc.labelOf(koL10n)), findsNothing);
 
-      await tester.ensureVisible(bentoCard(HomeBucket.others.label));
+      await tester.ensureVisible(bentoCard(HomeBucket.others.labelOf(koL10n)));
       await tester.pumpAndSettle();
-      await tester.tap(bentoCard(HomeBucket.others.label));
+      await tester.tap(bentoCard(HomeBucket.others.labelOf(koL10n)));
       await tester.pumpAndSettle();
 
       // 그리드는 보이는 타일만 빌드하므로 결과 수는 delegate로 확인한다.
@@ -395,7 +403,9 @@ void main() {
       await tester.pumpWidget(_harness(mixed));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(InkWell, Category.etc.label));
+      await tester.tap(
+        find.widgetWithText(InkWell, Category.etc.labelOf(koL10n)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('스카프'), findsOneWidget);
@@ -421,20 +431,25 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.widgetWithText(InkWell, Category.uncategorized.label),
+        find.widgetWithText(InkWell, Category.uncategorized.labelOf(koL10n)),
       );
       await tester.pumpAndSettle();
       expect(find.text('분류 전 셔츠'), findsOneWidget);
       expect(find.text('스카프'), findsNothing);
 
       // 종류 '상의' AND 용도 '운동'.
-      await tester.tap(find.widgetWithText(InkWell, Category.top.label));
+      await tester.tap(
+        find.widgetWithText(InkWell, Category.top.labelOf(koL10n)),
+      );
       await tester.pumpAndSettle();
       expect(find.text('캐시미어 니트'), findsOneWidget);
       // 005 — 용도는 상세 필터 시트에서 고른다(검색창 옆 필터 버튼).
       await tester.tap(find.byTooltip('상세 필터'));
       await tester.pumpAndSettle();
-      final purposeChip = find.widgetWithText(InkWell, ItemPurpose.sport.label);
+      final purposeChip = find.widgetWithText(
+        InkWell,
+        ItemPurpose.sport.labelOf(koL10n),
+      );
       await tester.ensureVisible(purposeChip);
       await tester.pumpAndSettle();
       await tester.tap(purposeChip);

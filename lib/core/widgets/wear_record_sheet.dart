@@ -11,6 +11,7 @@ import '../../app/theme/tokens.dart';
 import '../utils/date_formatter.dart';
 import 'chip_filter.dart';
 import 'note_sheet_scaffold.dart';
+import '../../l10n/l10n.dart';
 
 class WearRecordResult {
   const WearRecordResult(this.note, {required this.wornOn});
@@ -41,9 +42,10 @@ Future<DateTime?> pickWearDate(
     initialDate: init,
     firstDate: first,
     lastDate: last,
-    helpText: '착용 날짜',
-    cancelText: '취소',
-    confirmText: '확인',
+    locale: datePickerLocale(context.l10n),
+    helpText: context.l10n.wearDate,
+    cancelText: context.l10n.cancel,
+    confirmText: context.l10n.ok,
   );
 }
 
@@ -102,37 +104,41 @@ class _WearRecordSheetState extends State<WearRecordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final dayLabel = formatWearDay(_wornOn, now: widget.today);
+    final dayLabel = formatWearDay(_wornOn, context.l10n, now: widget.today);
     final multi = widget.count > 1;
     return NoteSheetScaffold(
-      title: '$dayLabel의 착용',
+      title: context.l10n.wearSheetTitle(dayLabel),
       subtitle: multi
-          ? '선택한 ${widget.count}벌을 같은 날짜로 기록해요. 메모는 비워 두어도 괜찮아요.'
-          : '한 줄 메모를 함께 남길 수 있어요. 비워 두어도 괜찮아요.',
-      hint: '예: 오피스 미팅, 약간 더웠음',
-      confirmLabel: multi ? '${widget.count}벌 기록' : '기록',
+          ? context.l10n.wearSheetMultiHint(widget.count)
+          : context.l10n.wearSheetSingleHint,
+      hint: context.l10n.wearNoteExample,
+      confirmLabel: multi
+          ? context.l10n.logItemsButton(widget.count)
+          : context.l10n.logButton,
       confirmIcon: Icons.check_rounded,
       // 메모는 선택 입력이라 키보드를 먼저 띄우지 않는다.
       autofocus: false,
       header: Semantics(
         container: true,
-        label: '착용 날짜',
+        label: context.l10n.wearDate,
         child: Wrap(
           spacing: ClosetimoSpacing.sm,
           runSpacing: ClosetimoSpacing.sm,
           children: [
             ChipFilter(
-              label: '오늘',
+              label: context.l10n.today,
               active: _wornOn == _today,
               onTap: () => setState(() => _wornOn = _today),
             ),
             ChipFilter(
-              label: '어제',
+              label: context.l10n.yesterday,
               active: _wornOn == _yesterday,
               onTap: () => setState(() => _wornOn = _yesterday),
             ),
             ChipFilter(
-              label: _isCustom ? formatMonthDay(_wornOn) : '날짜 선택',
+              label: _isCustom
+                  ? formatMonthDay(_wornOn, context.l10n)
+                  : context.l10n.pickDate,
               active: _isCustom,
               onTap: _pickDate,
             ),

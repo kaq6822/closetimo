@@ -39,7 +39,7 @@ class _E2eGateway implements BackupFileGateway {
   Future<Directory> workDirectory() => _platform.workDirectory();
 
   @override
-  Future<bool> share(File file) async {
+  Future<bool> share(File file, {required String subject}) async {
     final docs = await getApplicationDocumentsDirectory();
     saved = await file.copy(p.join(docs.path, 'e2e-saved-backup.zip'));
     return true;
@@ -54,6 +54,7 @@ void main() {
 
   testWidgets('백업 → 데이터 변경 → 복원 후 옷·사진·기록·보관·설정 복구', (tester) async {
     final gateway = _E2eGateway();
+    useKoreanApp(tester);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [backupFileGatewayProvider.overrideWithValue(gateway)],

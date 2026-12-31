@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/press_overlay.dart';
+import '../../../l10n/l10n.dart';
 
 class PhotoPickerCard extends StatelessWidget {
   const PhotoPickerCard({
@@ -62,25 +63,25 @@ class PhotoPickerCard extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_rounded),
-              title: const Text('카메라로 촬영'),
+              title: Text(ctx.l10n.takePhoto),
               onTap: () => Navigator.pop(ctx, _PhotoAction.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('앨범에서 선택'),
+              title: Text(ctx.l10n.chooseFromAlbum),
               onTap: () => Navigator.pop(ctx, _PhotoAction.gallery),
             ),
             if (onUseOriginal != null && _showsCutout)
               ListTile(
                 leading: const Icon(Icons.wallpaper_rounded),
-                title: const Text('원본 사진 사용'),
-                subtitle: const Text('배경을 지운 사진 대신 찍은 그대로 보여요'),
+                title: Text(ctx.l10n.useOriginalPhoto),
+                subtitle: Text(ctx.l10n.useOriginalPhotoHint),
                 onTap: () => Navigator.pop(ctx, _PhotoAction.useOriginal),
               ),
             if (onRemove != null && _hasPhoto)
               ListTile(
                 leading: const Icon(Icons.delete_outline_rounded),
-                title: const Text('사진 제거'),
+                title: Text(ctx.l10n.removePhoto),
                 onTap: () => Navigator.pop(ctx, _PhotoAction.remove),
               ),
           ],
@@ -127,7 +128,9 @@ class PhotoPickerCard extends StatelessWidget {
         child: Semantics(
           container: true,
           button: true,
-          label: _hasPhoto ? '의류 사진 변경' : '의류 사진 등록',
+          label: _hasPhoto
+              ? context.l10n.changeItemPhoto
+              : context.l10n.addItemPhoto,
           excludeSemantics: true,
           onTap: () => _showSourceSheet(context),
           child: PressOverlay(
@@ -135,7 +138,7 @@ class PhotoPickerCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _buildContent(),
+                _buildContent(context),
                 if (analyzing) const _AnalyzingBadge(),
               ],
             ),
@@ -145,7 +148,7 @@ class PhotoPickerCard extends StatelessWidget {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     if (tempCutout != null) return _cutout(Image.file(tempCutout!));
     if (tempPhoto != null) {
       return Image.file(tempPhoto!, fit: BoxFit.cover);
@@ -174,18 +177,18 @@ class PhotoPickerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: ClosetimoSpacing.sm),
-          const Text(
-            '의류 사진 등록',
-            style: TextStyle(
+          Text(
+            context.l10n.addItemPhoto,
+            style: const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 14,
               color: ClosetimoColors.ink,
             ),
           ),
           const SizedBox(height: ClosetimoSpacing.xs),
-          const Text(
-            '사진을 넣으면 색상을 골라 드려요',
-            style: TextStyle(
+          Text(
+            context.l10n.addPhotoHint,
+            style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 11,
               color: ClosetimoColors.muted,
@@ -209,7 +212,7 @@ class _AnalyzingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.bottomLeft,
+      alignment: AlignmentDirectional.bottomStart,
       child: Padding(
         padding: const EdgeInsets.all(ClosetimoSpacing.sm),
         child: DecoratedBox(
@@ -217,25 +220,25 @@ class _AnalyzingBadge extends StatelessWidget {
             color: ClosetimoColors.ink.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(ClosetimoRadius.full),
           ),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
               horizontal: ClosetimoSpacing.space10,
               vertical: ClosetimoSpacing.space6,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox.square(
+                const SizedBox.square(
                   dimension: ClosetimoSpacing.space12,
                   child: CircularProgressIndicator(
                     strokeWidth: ClosetimoSize.controlOutline,
                     color: ClosetimoColors.onPrimary,
                   ),
                 ),
-                SizedBox(width: ClosetimoSpacing.space6),
+                const SizedBox(width: ClosetimoSpacing.space6),
                 Text(
-                  '사진 분석 중…',
-                  style: TextStyle(
+                  context.l10n.analyzingPhoto,
+                  style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11,
                     color: ClosetimoColors.onPrimary,

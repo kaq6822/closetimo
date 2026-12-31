@@ -12,6 +12,8 @@ import '../../../core/widgets/press_overlay.dart';
 import '../../../core/widgets/progress_bar.dart';
 import '../../../core/widgets/item_photo.dart';
 import '../../../data/models/item.dart';
+import '../../../l10n/item_labels.dart';
+import '../../../l10n/l10n.dart';
 
 class LaundryTile extends ConsumerWidget {
   const LaundryTile({
@@ -39,7 +41,7 @@ class LaundryTile extends ConsumerWidget {
     return Container(
       // #49 — 우측 체크의 48×48 터치 영역 여백만큼 오른쪽 패딩을 줄여 체크 원의
       // 시각 위치를 유지한다.
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ClosetimoSpacing.space14,
         ClosetimoSpacing.space14,
         ClosetimoSpacing.space4,
@@ -60,10 +62,13 @@ class LaundryTile extends ConsumerWidget {
               button: true,
               // value는 Android content-desc에서 label보다 먼저 읽혀 옷 이름이
               // 맨 뒤로 밀린다(N-03). 이름이 먼저 오도록 한 label에 담는다.
-              label:
-                  '${item.name} 상세 보기, '
-                  '${item.category.label} · ${item.careMethod.label}, '
-                  '착용 ${item.wearSinceWash}/${item.washCycle}',
+              label: context.l10n.laundryItemSemantics(
+                item.name,
+                item.category.labelOf(context.l10n),
+                item.careMethod.labelOf(context.l10n),
+                item.wearSinceWash,
+                item.washCycle,
+              ),
               excludeSemantics: true,
               onTap: () => _openDetail(context),
               child: PressOverlay(
@@ -104,7 +109,7 @@ class LaundryTile extends ConsumerWidget {
                           ),
                           const SizedBox(height: ClosetimoSpacing.space4),
                           Text(
-                            '${item.category.label} · ${item.careMethod.label}',
+                            '${item.category.labelOf(context.l10n)} · ${item.careMethod.labelOf(context.l10n)}',
                             style: const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 12,
@@ -142,7 +147,7 @@ class LaundryTile extends ConsumerWidget {
           ),
           const SizedBox(width: ClosetimoSpacing.space2),
           _CheckCircle(
-            label: '${item.name} 선택',
+            label: context.l10n.selectItemLabel(item.name),
             selected: selected,
             onTap: onToggleSelection,
           ),

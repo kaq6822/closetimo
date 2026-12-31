@@ -27,6 +27,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> open(WidgetTester tester) async {
+    useKoreanApp(tester);
     await app.runClosetimo(
       overrides: [
         clockProvider.overrideWithValue(const StoreClock()),

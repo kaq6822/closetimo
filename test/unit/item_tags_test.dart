@@ -7,6 +7,7 @@ import 'package:closetimo/data/models/item_filter.dart';
 import 'package:closetimo/data/models/item_tags.dart';
 import 'package:closetimo/features/wardrobe/filter_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 Item _item(
   int id,
@@ -59,6 +60,21 @@ void main() {
     test('쉼표로 여러 태그를 한 번에 입력한다', () {
       expect(parseTagInput('검정, 여름,, 출근 '), ['검정', '여름', '출근']);
       expect(parseTagInput(' , '), isEmpty);
+    });
+
+    test('일본어·중국어·아랍어 쉼표로도 나눈다', () {
+      expect(parseTagInput('黒、夏'), ['黒', '夏']);
+      expect(parseTagInput('黑色，夏天'), ['黑色', '夏天']);
+      expect(parseTagInput('أسود، صيف'), ['أسود', 'صيف']);
+    });
+
+    test('튀르키예어의 다른 낱말(kır·kir)을 한 태그로 합치지 않는다', () {
+      expect(isSameTag('kır', 'kir'), isFalse);
+      expect(normalizeTags(['kır', 'kir']), ['kır', 'kir']);
+    });
+
+    test('이름을 바꿀 때 넣은 다른 언어의 쉼표도 공백이 된다', () {
+      expect(normalizeTag('黒、夏'), '黒 夏');
     });
   });
 
@@ -168,6 +184,7 @@ void main() {
     expect(
       describeItemFilter(
         const ItemFilter(categories: {Category.top}, tags: {'여름', '검정'}),
+        koL10n,
       ),
       '상의 · 태그: 검정 또는 여름',
     );

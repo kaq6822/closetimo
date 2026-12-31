@@ -4,6 +4,7 @@ import 'package:closetimo/data/models/item.dart';
 import 'package:closetimo/data/models/item_attributes.dart';
 import 'package:closetimo/data/models/item_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/l10n.dart';
 
 Item _item({
   String name = '옷',
@@ -303,9 +304,9 @@ void main() {
         _item(colors: ['black']),
         _item(colors: ['white']),
         _item(colors: ['navy']),
-      ]),
+      ], (g) => g.labelOf(koL10n)),
       '흰옷·밝은색 1 · 어두운색·색깔 옷 2',
     );
-    expect(washGroupSummary(const []), '');
+    expect(washGroupSummary(const [], (g) => g.labelOf(koL10n)), '');
   });
 }

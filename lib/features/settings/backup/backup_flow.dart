@@ -6,13 +6,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/tokens.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/toast.dart';
 import '../../../data/backup/backup_format.dart';
 import '../../../data/providers/app_providers.dart';
 import 'backup_file_gateway.dart';
+import '../../../l10n/l10n.dart';
 
 /// 백업 또는 복원 흐름이 진행 중인가. 진행 표시 다이얼로그가 뜨기 전(파일 선택기)
 /// 연속 탭으로 흐름이 겹치지 않게 한다. 앱(ProviderScope) 단위 상태다.
@@ -42,36 +43,44 @@ Future<void> _backup(BuildContext context, WidgetRef ref) async {
   final repo = ref.read(backupRepositoryProvider);
   final gateway = ref.read(backupFileGatewayProvider);
 
+  final subject = context.l10n.backupSubject;
+
   final BackupExport export;
   try {
     export = await _withProgress(
       context,
-      '백업 파일을 만들고 있어요',
+      context.l10n.backupCreating,
       () async => repo.createBackup(await gateway.workDirectory()),
     );
   } catch (e) {
     debugPrint('Backup creation failed: $e');
-    if (context.mounted) await _showError(context, '백업하지 못했어요', e);
+    if (context.mounted) {
+      await _showError(context, context.l10n.backupFailed, e);
+    }
     return;
   }
 
   final bool shared;
   try {
-    shared = await gateway.share(export.file);
+    shared = await gateway.share(export.file, subject: subject);
   } catch (e) {
     debugPrint('Backup share failed: $e');
-    if (context.mounted) await _showError(context, '백업 파일을 내보내지 못했어요', e);
+    if (context.mounted) {
+      await _showError(context, context.l10n.backupExportFailed, e);
+    }
     return;
   }
   if (!context.mounted) return;
   if (!shared) {
-    showClosetimoToast(context, '백업 저장을 취소했어요');
+    showClosetimoToast(context, context.l10n.backupCanceled);
     return;
   }
   final missing = export.missingImageCount;
   showClosetimoToast(
     context,
-    missing == 0 ? '백업 파일을 내보냈어요' : '백업 파일을 내보냈어요 · 사진 $missing장은 찾지 못했어요',
+    missing == 0
+        ? context.l10n.backupExported
+        : context.l10n.backupExportedMissing(missing),
   );
 }
 
@@ -84,19 +93,23 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   try {
     final file = await gateway.pickBackupFile();
     if (file == null) {
-      if (context.mounted) showClosetimoToast(context, '복원을 취소했어요');
+      if (context.mounted) {
+        showClosetimoToast(context, context.l10n.restoreCanceled);
+      }
       return;
     }
     if (!context.mounted) return;
     preview = await _withProgress(
       context,
-      '백업 파일을 확인하고 있어요',
+      context.l10n.backupChecking,
       () => repo.inspect(file),
     );
     current = await repo.currentCounts();
   } catch (e) {
     debugPrint('Backup inspection failed: $e');
-    if (context.mounted) await _showError(context, '복원할 수 없어요', e);
+    if (context.mounted) {
+      await _showError(context, context.l10n.restoreUnavailable, e);
+    }
     return;
   }
   if (!context.mounted) return;
@@ -104,7 +117,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   final confirmed = await _confirmRestore(context, preview, current);
   if (!context.mounted) return;
   if (!confirmed) {
-    showClosetimoToast(context, '복원을 취소했어요');
+    showClosetimoToast(context, context.l10n.restoreCanceled);
     return;
   }
 
@@ -112,31 +125,32 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   try {
     result = await _withProgress(
       context,
-      '복원하고 있어요',
+      context.l10n.restoring,
       () => repo.restore(preview),
     );
   } catch (e) {
     debugPrint('Restore failed: $e');
-    if (context.mounted) await _showError(context, '복원하지 못했어요', e);
+    if (context.mounted) {
+      await _showError(context, context.l10n.restoreFailed, e);
+    }
     return;
   }
   if (!context.mounted) return;
   showClosetimoToast(
     context,
-    '백업을 복원했어요 · 옷 ${result.counts.items}벌, 기록 ${result.counts.wearEvents}건',
+    context.l10n.restoreDone(result.counts.items, result.counts.wearEvents),
   );
 }
 
 /// 실패 원인별 안내 문구(FR-008). 백업·복원 예외는 모두 기존 데이터를 바꾸지 않는다.
 @visibleForTesting
-String backupErrorMessage(Object error) => switch (error) {
-  BackupFormatException() => '백업 파일을 읽을 수 없어요.\n손상되었거나 옷장이모 백업 파일이 아니에요.',
-  BackupVersionException(isNewer: true) =>
-    '더 새로운 버전의 앱에서 만든 백업이에요.\n앱을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요.',
-  BackupVersionException() => '지원하지 않는 백업 형식이에요.',
-  BackupStorageFullException() => '저장 공간이 부족해요.\n공간을 확보한 뒤 다시 시도해 주세요.',
-  BackupIoException() => '파일을 처리하지 못했어요.\n잠시 후 다시 시도해 주세요.',
-  _ => '알 수 없는 문제가 생겼어요.\n잠시 후 다시 시도해 주세요.',
+String backupErrorMessage(Object error, AppLocalizations l) => switch (error) {
+  BackupFormatException() => l.backupErrorFormat,
+  BackupVersionException(isNewer: true) => l.backupErrorNewer,
+  BackupVersionException() => l.backupErrorVersion,
+  BackupStorageFullException() => l.backupErrorStorage,
+  BackupIoException() => l.backupErrorIo,
+  _ => l.backupErrorUnknown,
 };
 
 Future<void> _showError(BuildContext context, String title, Object error) {
@@ -144,11 +158,13 @@ Future<void> _showError(BuildContext context, String title, Object error) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
-      content: Text('${backupErrorMessage(error)}\n기존 데이터는 그대로예요.'),
+      content: Text(
+        ctx.l10n.backupErrorDialogBody(backupErrorMessage(error, ctx.l10n)),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('확인'),
+          child: Text(ctx.l10n.ok),
         ),
       ],
     ),
@@ -160,27 +176,30 @@ Future<bool> _confirmRestore(
   ValidatedBackup preview,
   BackupCounts current,
 ) async {
-  final created = DateFormat('yyyy.MM.dd HH:mm').format(preview.createdAt);
+  final created = formatDateTime(preview.createdAt, context.l10n);
   final b = preview.counts;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('백업으로 복원할까요?'),
+      title: Text(ctx.l10n.restoreDialogTitle),
       content: Text(
-        '백업: $created\n'
-        '옷 ${b.items}벌 · 기록 ${b.wearEvents}건 · 사진 ${b.images}장\n\n'
-        '지금 옷장(옷 ${current.items}벌 · 기록 ${current.wearEvents}건)은\n'
-        '모두 지워지고 백업 내용으로 바뀌어요.\n'
-        '되돌릴 수 없어요.',
+        ctx.l10n.restoreDialogBody(
+          created,
+          b.items,
+          b.wearEvents,
+          b.images,
+          current.items,
+          current.wearEvents,
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('취소'),
+          child: Text(ctx.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('복원'),
+          child: Text(ctx.l10n.restore),
         ),
       ],
     ),

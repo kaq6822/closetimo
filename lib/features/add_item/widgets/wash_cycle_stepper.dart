@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/min_touch_target.dart';
+import '../../../l10n/l10n.dart';
 
 class WashCycleStepper extends StatelessWidget {
   const WashCycleStepper({
@@ -31,19 +32,20 @@ class WashCycleStepper extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text(
-            '착용 횟수',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: ClosetimoColors.ink,
+          Expanded(
+            child: Text(
+              context.l10n.wearCount,
+              style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: ClosetimoColors.ink,
+              ),
             ),
           ),
-          const Spacer(),
           _RoundButton(
             icon: Icons.remove_rounded,
-            semanticLabel: '착용 횟수 줄이기',
+            semanticLabel: context.l10n.decreaseWearCount,
             background: surfaces.containerLowest,
             foreground: ClosetimoColors.ink,
             onTap: value > 1 ? () => onChanged(value - 1) : null,
@@ -65,7 +67,7 @@ class WashCycleStepper extends StatelessWidget {
           const SizedBox(width: ClosetimoSpacing.space4),
           _RoundButton(
             icon: Icons.add_rounded,
-            semanticLabel: '착용 횟수 늘리기',
+            semanticLabel: context.l10n.increaseWearCount,
             background: ClosetimoColors.primary,
             foreground: ClosetimoColors.onPrimary,
             onTap: () => onChanged(value + 1),

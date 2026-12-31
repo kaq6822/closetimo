@@ -24,8 +24,8 @@ class SettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: ClosetimoSpacing.space4,
+          padding: const EdgeInsetsDirectional.only(
+            start: ClosetimoSpacing.space4,
             bottom: ClosetimoSpacing.space12,
           ),
           child: Text(
@@ -41,8 +41,8 @@ class SettingsSection extends StatelessWidget {
         ),
         if (caption != null)
           Padding(
-            padding: const EdgeInsets.only(
-              left: ClosetimoSpacing.space4,
+            padding: const EdgeInsetsDirectional.only(
+              start: ClosetimoSpacing.space4,
               bottom: ClosetimoSpacing.space12,
             ),
             child: Text(

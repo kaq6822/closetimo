@@ -17,7 +17,7 @@
 
 ## 기술 스택
 
-- **Flutter** 3.44+ / **Dart** 3.12+
+- **Flutter** 3.47+ / **Dart** 3.13+
 - **Isar Plus** 1.3.7 — 디바이스 로컬 NoSQL DB (헌법 III: 로컬 우선 데이터 소유권).
   SwiftPM 경로를 쓰는 주 저장소이며 iOS/Android 네이티브 코어를 함께 링크한다.
 - **legacy Isar 3 읽기 브리지** — 구버전 앱의 `closetimo.isar`를 한 번만 읽어

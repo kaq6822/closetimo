@@ -10,8 +10,8 @@
 
 | 도구 | 버전 | 설치 검증 |
 |---|---|---|
-| Flutter SDK | 3.44.x stable | `flutter --version` |
-| Dart | 3.12+ (Flutter 번들) | `dart --version` |
+| Flutter SDK | 3.47.x stable | `flutter --version` |
+| Dart | 3.13+ (Flutter 번들) | `dart --version` |
 | Xcode | 15+ (iOS 빌드) | `xcodebuild -version` |
 | Android Studio | Hedgehog 2023.1+ (또는 cmdline-tools 11+) | `sdkmanager --version` |
 | Android SDK | API 36 (compile) / API 24+ (min) | `sdkmanager --list` |

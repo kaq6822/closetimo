@@ -1,0 +1,5 @@
+/* tool/l10n/sync_platform.dart가 만든다. 문구는 lib/l10n/app_ja.arb에서 고친다. */
+"CFBundleDisplayName" = "Closetimo";
+"CFBundleName" = "Closetimo";
+"NSCameraUsageDescription" = "服の写真を撮影してクローゼットに追加するために、カメラを使用します。写真はこのデバイスにのみ保存されます。";
+"NSPhotoLibraryUsageDescription" = "服の写真を選んでクローゼットに追加するために、写真へのアクセスが必要です。選んだ写真はこのデバイスにのみ保存されます。";

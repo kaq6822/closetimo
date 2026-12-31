@@ -6,8 +6,24 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
+/// 기기 언어와 관계없이 앱을 한국어로 띄운다(007). E2E는 한국어 문구로 화면을 찾는다.
+/// 앱을 시작하기 전에 부른다.
+///
+/// 디버그가 아닌 빌드(profile)에서는 테스트 입력기도 등록한다. 등록하지 않으면 Flutter가
+/// `enterText`를 디버그 빌드에서만 받아들여, 글자가 들어가지 않은 채 오류 없이 넘어간다.
+void useKoreanApp(WidgetTester tester) {
+  if (!kDebugMode) {
+    tester.testTextInput.register();
+    addTearDown(tester.testTextInput.unregister);
+  }
+  tester.platformDispatcher.localesTestValue = const [Locale('ko', 'KR')];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+}
 
 bool _surfaceConverted = false;
 
