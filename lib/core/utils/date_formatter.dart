@@ -42,15 +42,21 @@ void useLatinDateDigits() =>
 // 다른 언어의 날짜 기호는 GlobalMaterialLocalizations가 그 언어를 읽을 때 준비한다.
 bool _isKo(AppLocalizations l) => l.localeName == 'ko';
 
-/// 월/일/년 순서로 쓰는 영어권. 그 밖의 지역은 일/월/년(영국식)으로 쓴다.
-const _monthFirstRegions = {'US', 'PH', 'PR', 'GU', 'AS', 'VI', 'MP', 'UM'};
+/// 날짜를 월부터(월/일, 년/월/일) 쓰는 지역. 영어를 쓸 때 iOS가 보이는 순서를 따랐다.
+/// 그 밖의 지역은 일/월/년이다.
+const _monthBeforeDayRegions = {
+  ...{'US', 'AS', 'GU', 'MH', 'MP', 'PA', 'PH', 'PR', 'UM', 'VI'},
+  ...{'BI', 'BT', 'CN', 'GL', 'HT', 'HU', 'JP', 'KP', 'KR', 'LK', 'MN'},
+  ...{'PY', 'SE', 'TW'},
+};
 
 /// 날짜 형식에 쓸 locale 이름. 앱 언어에는 지역이 없으므로 기기 언어 목록([device])에서
 /// 같은 언어의 지역을 찾아 붙인다(예: 영국 `en_GB`는 일/월/년). 없으면 앱 언어 그대로다.
 String dateLocaleName(AppLocalizations l, [List<Locale>? device]) {
   final language = l.localeName.split('_').first;
-  // 아랍어는 지역별 형식이 아랍 숫자를 쓰므로 지역을 붙이지 않는다([useLatinDateDigits]).
-  if (language == 'ko' || language == 'ar') return l.localeName;
+  // 아랍어는 지역별 형식이 아랍 숫자를 쓰고([useLatinDateDigits]), 중국어는 지역을 붙이면
+  // 날짜 선택기의 간체·번체가 바뀔 수 있어 앱 언어의 형식만 쓴다.
+  if (const {'ko', 'ar', 'zh'}.contains(language)) return l.localeName;
   final region = (device ?? PlatformDispatcher.instance.locales)
       .where((d) => d.languageCode == language)
       .firstOrNull
@@ -58,7 +64,9 @@ String dateLocaleName(AppLocalizations l, [List<Locale>? device]) {
   if (region == null || region.isEmpty) return l.localeName;
   final name = '${language}_$region';
   if (DateFormat.localeExists(name)) return name;
-  if (language == 'en' && !_monthFirstRegions.contains(region)) return 'en_GB';
+  if (language == 'en' && !_monthBeforeDayRegions.contains(region)) {
+    return 'en_GB';
+  }
   return l.localeName;
 }
 

@@ -68,16 +68,13 @@ void main() {
       expect(parseTagInput('أسود، صيف'), ['أسود', 'صيف']);
     });
 
-    test('튀르키예어 대소문자(I/ı, İ/i)만 다른 태그는 같은 태그다', () {
-      expect(isSameTag('KIRMIZI', 'kırmızı'), isTrue);
-      expect(normalizeTags(['KIRMIZI', 'kırmızı']), ['KIRMIZI']);
-      expect(
-        summarizeTags([
-          _item(1, 'a', tags: ['KIRMIZI']),
-          _item(2, 'b', tags: ['kırmızı']),
-        ]),
-        hasLength(1),
-      );
+    test('튀르키예어의 다른 낱말(kır·kir)을 한 태그로 합치지 않는다', () {
+      expect(isSameTag('kır', 'kir'), isFalse);
+      expect(normalizeTags(['kır', 'kir']), ['kır', 'kir']);
+    });
+
+    test('이름을 바꿀 때 넣은 다른 언어의 쉼표도 공백이 된다', () {
+      expect(normalizeTag('黒、夏'), '黒 夏');
     });
   });
 

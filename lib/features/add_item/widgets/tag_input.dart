@@ -60,10 +60,10 @@ class _TagInputState extends State<TagInput> {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _ctl,
       builder: (context, text, _) {
-        final chosen = {for (final t in widget.value) foldCase(t)};
+        final chosen = {for (final t in widget.value) t.toLowerCase()};
         final q = foldCase(text.text.trim());
         final suggestions = widget.suggestions
-            .where((s) => !chosen.contains(foldCase(s)))
+            .where((s) => !chosen.contains(s.toLowerCase()))
             .where((s) => q.isEmpty || foldCase(s).contains(q))
             .take(TagInput.maxSuggestions)
             .toList();

@@ -1,6 +1,7 @@
 // T079 — DateFormatter 분기 검증.
 
 import 'package:closetimo/core/utils/date_formatter.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -59,6 +60,9 @@ void main() {
     expect(show('en', const [Locale('en', 'AU')]), '03/04/2026');
     // intl에 형식이 없는 영어권 지역은 영국식, 지역을 모르면 앱 언어 기본값.
     expect(show('en', const [Locale('en', 'DE')]), '03/04/2026');
+    // 한국·일본에서 영어를 쓰면 월이 먼저다(iOS와 같다).
+    expect(show('en', const [Locale('en', 'KR')]), '4/3/2026');
+    expect(show('en', const [Locale('en', 'JP')]), '4/3/2026');
     expect(show('en', const [Locale('th', 'TH')]), '4/3/2026');
     expect(show('fr', const [Locale('fr', 'CA')]), '2026-04-03');
     // 앱 언어와 같은 언어의 지역만 쓴다.
@@ -73,17 +77,37 @@ void main() {
       datePickerLocale(of('en'), const [Locale('en', 'GB')]),
       const Locale('en', 'GB'),
     );
+    // 홍콩 간체 사용자의 선택기가 번체로 바뀌지 않게 중국어에는 지역을 붙이지 않는다.
+    const hk = [Locale('zh', 'HK')];
+    expect(datePickerLocale(of('zh'), hk), const Locale('zh'));
     const hant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
-    expect(
-      datePickerLocale(lookupAppLocalizations(hant), const [
-        Locale('zh', 'TW'),
-      ]),
-      const Locale.fromSubtags(
-        languageCode: 'zh',
-        scriptCode: 'Hant',
-        countryCode: 'TW',
-      ),
-    );
+    expect(datePickerLocale(lookupAppLocalizations(hant), hk), hant);
+  });
+
+  testWidgets('날짜 선택기의 직접 입력도 화면과 같은 순서다', (tester) async {
+    final day = DateTime(2026, 4, 3);
+    for (final (code, region) in [
+      ('en', 'US'),
+      ('en', 'GB'),
+      ('en', 'DE'),
+      ('en', 'KR'),
+      ('fr', 'CA'),
+      ('de', 'CH'),
+      ('es', 'MX'),
+      ('pt', 'PT'),
+      ('zh', 'HK'),
+    ]) {
+      final l = lookupAppLocalizations(Locale(code));
+      final device = [Locale(code, region)];
+      final material = await GlobalMaterialLocalizations.delegate.load(
+        datePickerLocale(l, device),
+      );
+      expect(
+        material.formatCompactDate(day),
+        DateFormat.yMd(dateLocaleName(l, device)).format(day),
+        reason: '$code-$region',
+      );
+    }
   });
 
   test('아랍어 날짜도 0~9 숫자로 표시한다', () async {
