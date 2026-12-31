@@ -41,11 +41,7 @@ class _TagManageScreenState extends ConsumerState<TagManageScreen>
     if (target == null || target == usage.name) return;
     // 같은 이름(대소문자 무시)의 다른 태그가 있으면 병합임을 확인받는다.
     final existing = all
-        .where(
-          (u) =>
-              u.name != usage.name &&
-              u.name.toLowerCase() == target.toLowerCase(),
-        )
+        .where((u) => u.name != usage.name && isSameTag(u.name, target))
         .firstOrNull;
     if (existing != null) {
       final ok = await showDialog<bool>(

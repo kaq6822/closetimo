@@ -3,6 +3,8 @@
 // • "M/d"                          — 8~30일
 // • "yyyy.MM.dd"                   — 30일 초과 또는 정확 날짜 표기
 
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
@@ -40,17 +42,47 @@ void useLatinDateDigits() =>
 // 다른 언어의 날짜 기호는 GlobalMaterialLocalizations가 그 언어를 읽을 때 준비한다.
 bool _isKo(AppLocalizations l) => l.localeName == 'ko';
 
+/// 월/일/년 순서로 쓰는 영어권. 그 밖의 지역은 일/월/년(영국식)으로 쓴다.
+const _monthFirstRegions = {'US', 'PH', 'PR', 'GU', 'AS', 'VI', 'MP', 'UM'};
+
+/// 날짜 형식에 쓸 locale 이름. 앱 언어에는 지역이 없으므로 기기 언어 목록([device])에서
+/// 같은 언어의 지역을 찾아 붙인다(예: 영국 `en_GB`는 일/월/년). 없으면 앱 언어 그대로다.
+String dateLocaleName(AppLocalizations l, [List<Locale>? device]) {
+  final language = l.localeName.split('_').first;
+  // 아랍어는 지역별 형식이 아랍 숫자를 쓰므로 지역을 붙이지 않는다([useLatinDateDigits]).
+  if (language == 'ko' || language == 'ar') return l.localeName;
+  final region = (device ?? PlatformDispatcher.instance.locales)
+      .where((d) => d.languageCode == language)
+      .firstOrNull
+      ?.countryCode;
+  if (region == null || region.isEmpty) return l.localeName;
+  final name = '${language}_$region';
+  if (DateFormat.localeExists(name)) return name;
+  if (language == 'en' && !_monthFirstRegions.contains(region)) return 'en_GB';
+  return l.localeName;
+}
+
+/// 날짜 선택기에 줄 locale. 직접 입력하는 날짜도 화면과 같은 순서로 읽게 한다.
+Locale datePickerLocale(AppLocalizations l, [List<Locale>? device]) {
+  final app = l.localeName.split('_');
+  final date = dateLocaleName(l, device).split('_');
+  return Locale.fromSubtags(
+    languageCode: app.first,
+    scriptCode: app.length > 1 ? app[1] : null,
+    countryCode: date.length > 1 && date[1].length == 2 ? date[1] : null,
+  );
+}
+
 String formatMonthDay(DateTime when, AppLocalizations l) =>
-    (_isKo(l) ? _monthDayKo : DateFormat.Md(l.localeName)).format(when);
+    (_isKo(l) ? _monthDayKo : DateFormat.Md(dateLocaleName(l))).format(when);
 
 String formatFullDate(DateTime when, AppLocalizations l) =>
-    (_isKo(l) ? _fullDateKo : DateFormat.yMd(l.localeName)).format(when);
+    (_isKo(l) ? _fullDateKo : DateFormat.yMd(dateLocaleName(l))).format(when);
 
 /// 날짜와 시각. 백업을 만든 때 표시에 쓴다.
 String formatDateTime(DateTime when, AppLocalizations l) =>
-    (_isKo(l) ? _dateTimeKo : DateFormat.yMd(l.localeName).add_jm()).format(
-      when,
-    );
+    (_isKo(l) ? _dateTimeKo : DateFormat.yMd(dateLocaleName(l)).add_jm())
+        .format(when);
 
 /// 착용 날짜 표기(#39): "오늘" / "어제" / "M/d". 착용 기록 시트 제목과 토스트에 쓴다.
 String formatWearDay(

@@ -48,13 +48,15 @@ class SoftButton extends StatelessWidget {
                 ),
                 const SizedBox(width: ClosetimoSpacing.sm),
               ],
-              Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: ClosetimoColors.ink,
+              Flexible(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: ClosetimoColors.ink,
+                  ),
                 ),
               ),
             ],

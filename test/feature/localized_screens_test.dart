@@ -9,7 +9,11 @@ import 'package:closetimo/data/repositories/archive_repository.dart';
 import 'package:closetimo/features/home/home_screen.dart';
 import 'package:closetimo/features/wardrobe/widgets/garment_tile.dart';
 import 'package:closetimo/core/widgets/bottom_nav.dart';
+import 'package:closetimo/core/widgets/soft_button.dart';
 import 'package:closetimo/core/widgets/status_label.dart';
+import 'package:closetimo/core/widgets/wear_record_sheet.dart';
+import 'package:closetimo/features/add_item/widgets/wash_cycle_stepper.dart';
+import 'package:closetimo/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -164,6 +168,71 @@ void main() {
       expect(failures, isEmpty);
     });
   }
+
+  // 옷 상세 버튼, 등록 폼 스테퍼, 여러 벌 착용 기록 시트. 큰 글꼴에서 긴 번역이 버튼을 밀어냈다.
+  testWidgets('모든 언어에서 조작부가 좁은 화면·큰 글꼴에 넘치지 않는다', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final failures = <String>[];
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l = lookupAppLocalizations(locale);
+      Future<void> check(
+        String where,
+        double width,
+        double scale,
+        Widget child,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            theme: buildClosetimoTheme(),
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery.withClampedTextScaling(
+              minScaleFactor: scale,
+              maxScaleFactor: scale,
+              child: Scaffold(body: child),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final error = tester.takeException();
+        if (error != null) {
+          failures.add('$locale $where: ${error.toString().split('\n').first}');
+        }
+      }
+
+      await check(
+        'stepper',
+        320,
+        2,
+        WashCycleStepper(value: 5, onChanged: (_) {}),
+      );
+      for (final label in [l.laundryBasket, l.removeFromBasketShort]) {
+        await check(
+          label,
+          320,
+          2,
+          SoftButton(
+            label: label,
+            leading: const Icon(Icons.local_laundry_service_rounded),
+            onPressed: () {},
+          ),
+        );
+      }
+      for (final scale in [1.0, 1.3]) {
+        await check(
+          'wear sheet x$scale',
+          360,
+          scale,
+          WearRecordSheet(today: DateTime(2026, 11, 2), count: 25),
+        );
+      }
+    }
+    expect(failures, isEmpty);
+  });
 
   // 실기기(iPhone 15 Pro, 393dp)에서 정렬 버튼이 잘려 화살표가 보이지 않던 언어가 있었다.
   testWidgets('393dp 폭에서 정렬 버튼이 화면 안에 다 보인다', (tester) async {

@@ -3,6 +3,7 @@
 import 'package:closetimo/core/utils/date_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import '../support/l10n.dart';
 
 void main() {
@@ -44,6 +45,45 @@ void main() {
     final sunday = DateTime(2026, 3, 8, 20);
     expect(formatRelative(sunday, koL10n, now: monday), '어제');
     expect(formatWearDay(sunday, koL10n, now: monday), '어제');
+  });
+
+  test('날짜 순서는 기기 지역을 따른다', () async {
+    await initializeDateFormatting();
+    AppLocalizations of(String code) => lookupAppLocalizations(Locale(code));
+    final day = DateTime(2026, 4, 3);
+    String show(String code, List<Locale> device) =>
+        DateFormat.yMd(dateLocaleName(of(code), device)).format(day);
+
+    expect(show('en', const [Locale('en', 'US')]), '4/3/2026');
+    expect(show('en', const [Locale('en', 'GB')]), '03/04/2026');
+    expect(show('en', const [Locale('en', 'AU')]), '03/04/2026');
+    // intl에 형식이 없는 영어권 지역은 영국식, 지역을 모르면 앱 언어 기본값.
+    expect(show('en', const [Locale('en', 'DE')]), '03/04/2026');
+    expect(show('en', const [Locale('th', 'TH')]), '4/3/2026');
+    expect(show('fr', const [Locale('fr', 'CA')]), '2026-04-03');
+    // 앱 언어와 같은 언어의 지역만 쓴다.
+    expect(
+      dateLocaleName(of('en'), const [Locale('th', 'TH'), Locale('en', 'GB')]),
+      'en_GB',
+    );
+    expect(dateLocaleName(of('ar'), const [Locale('ar', 'EG')]), 'ar');
+    expect(dateLocaleName(koL10n, const [Locale('ko', 'KR')]), 'ko');
+
+    expect(
+      datePickerLocale(of('en'), const [Locale('en', 'GB')]),
+      const Locale('en', 'GB'),
+    );
+    const hant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    expect(
+      datePickerLocale(lookupAppLocalizations(hant), const [
+        Locale('zh', 'TW'),
+      ]),
+      const Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+        countryCode: 'TW',
+      ),
+    );
   });
 
   test('아랍어 날짜도 0~9 숫자로 표시한다', () async {

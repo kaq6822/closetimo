@@ -7,6 +7,7 @@
 import 'package:characters/characters.dart';
 
 import 'item.dart';
+import 'item_attributes.dart' show foldCase;
 
 /// 태그 1개의 최대 길이(정규화 후 글자 수). 사용자가 보는 글자(grapheme cluster) 단위라
 /// 이모지·결합 문자도 1글자로 세며, 입력창 `maxLength`와 같은 기준이다.
@@ -34,13 +35,15 @@ List<String> normalizeTags(Iterable<String> raw) {
   for (final r in raw) {
     final tag = normalizeTag(r);
     if (tag == null) continue;
-    if (seen.add(tag.toLowerCase())) result.add(tag);
+    if (seen.add(foldCase(tag))) result.add(tag);
   }
   return result;
 }
 
 /// 사용자가 한 번에 입력한 문자열("여름, 검정")을 쉼표로 나눠 태그 목록으로 만든다.
-List<String> parseTagInput(String input) => normalizeTags(input.split(','));
+/// 일본어·중국어(、，)와 아랍어(،) 키보드의 쉼표도 받는다(007).
+List<String> parseTagInput(String input) =>
+    normalizeTags(input.split(RegExp('[,，、،]')));
 
 /// 태그 1개의 사용 현황. 저장하지 않는 집계 값이다.
 class TagUsage {
@@ -73,7 +76,7 @@ class TagUsage {
 }
 
 /// 두 태그가 같은 태그인가(대소문자 무시). 필터·집계·일괄 편집이 같은 기준을 쓴다.
-bool isSameTag(String a, String b) => a.toLowerCase() == b.toLowerCase();
+bool isSameTag(String a, String b) => foldCase(a) == foldCase(b);
 
 /// 옷 목록에서 태그 사용 현황을 집계한다. 대소문자만 다른 표기는 하나로 모으고,
 /// 이름은 가장 많이 쓰인 표기(같으면 사전순 앞)를 쓴다. 많이 쓴 순, 같으면 이름순.
@@ -85,7 +88,7 @@ List<TagUsage> summarizeTags(Iterable<Item> items) {
     // 한 옷 안의 대소문자 중복은 한 번만 센다.
     final seen = <String>{};
     for (final tag in item.tags) {
-      final key = tag.toLowerCase();
+      final key = foldCase(tag);
       if (!seen.add(key)) continue;
       total[key] = (total[key] ?? 0) + 1;
       if (!item.isArchived) active[key] = (active[key] ?? 0) + 1;

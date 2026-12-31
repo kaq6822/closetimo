@@ -490,6 +490,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen>
       initialDate: _draft.purchasedAt ?? now,
       firstDate: DateTime(2000),
       lastDate: now,
+      locale: datePickerLocale(context.l10n),
     );
     if (picked != null) {
       setState(() => _draft = _draft.copyWith(purchasedAt: picked));

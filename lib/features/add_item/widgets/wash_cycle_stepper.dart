@@ -32,16 +32,17 @@ class WashCycleStepper extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(
-            context.l10n.wearCount,
-            style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: ClosetimoColors.ink,
+          Expanded(
+            child: Text(
+              context.l10n.wearCount,
+              style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: ClosetimoColors.ink,
+              ),
             ),
           ),
-          const Spacer(),
           _RoundButton(
             icon: Icons.remove_rounded,
             semanticLabel: context.l10n.decreaseWearCount,

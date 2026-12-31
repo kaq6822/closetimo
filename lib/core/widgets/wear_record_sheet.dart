@@ -42,6 +42,7 @@ Future<DateTime?> pickWearDate(
     initialDate: init,
     firstDate: first,
     lastDate: last,
+    locale: datePickerLocale(context.l10n),
     helpText: context.l10n.wearDate,
     cancelText: context.l10n.cancel,
     confirmText: context.l10n.ok,

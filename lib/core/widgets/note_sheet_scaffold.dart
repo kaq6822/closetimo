@@ -167,13 +167,18 @@ class _NoteSheetScaffoldState extends State<NoteSheetScaffold> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(context.l10n.cancel),
                   ),
-                  const Spacer(),
-                  PrimaryButton(
-                    label: widget.confirmLabel,
-                    leading: widget.confirmIcon != null
-                        ? Icon(widget.confirmIcon)
-                        : null,
-                    onPressed: _confirm,
+                  // 긴 번역(예: 루마니아어 여러 벌 기록)은 버튼 안에서 줄바꿈한다.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PrimaryButton(
+                        label: widget.confirmLabel,
+                        leading: widget.confirmIcon != null
+                            ? Icon(widget.confirmIcon)
+                            : null,
+                        onPressed: _confirm,
+                      ),
+                    ),
                   ),
                 ],
               ),

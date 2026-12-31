@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/widgets/chip_filter.dart';
+import '../../../data/models/item_attributes.dart' show foldCase;
 import '../../../data/models/item_tags.dart';
 import '../../../l10n/l10n.dart';
 
@@ -59,11 +60,11 @@ class _TagInputState extends State<TagInput> {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _ctl,
       builder: (context, text, _) {
-        final chosen = {for (final t in widget.value) t.toLowerCase()};
-        final q = text.text.trim().toLowerCase();
+        final chosen = {for (final t in widget.value) foldCase(t)};
+        final q = foldCase(text.text.trim());
         final suggestions = widget.suggestions
-            .where((s) => !chosen.contains(s.toLowerCase()))
-            .where((s) => q.isEmpty || s.toLowerCase().contains(q))
+            .where((s) => !chosen.contains(foldCase(s)))
+            .where((s) => q.isEmpty || foldCase(s).contains(q))
             .take(TagInput.maxSuggestions)
             .toList();
         return Column(

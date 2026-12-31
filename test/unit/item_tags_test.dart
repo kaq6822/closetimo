@@ -61,6 +61,24 @@ void main() {
       expect(parseTagInput('검정, 여름,, 출근 '), ['검정', '여름', '출근']);
       expect(parseTagInput(' , '), isEmpty);
     });
+
+    test('일본어·중국어·아랍어 쉼표로도 나눈다', () {
+      expect(parseTagInput('黒、夏'), ['黒', '夏']);
+      expect(parseTagInput('黑色，夏天'), ['黑色', '夏天']);
+      expect(parseTagInput('أسود، صيف'), ['أسود', 'صيف']);
+    });
+
+    test('튀르키예어 대소문자(I/ı, İ/i)만 다른 태그는 같은 태그다', () {
+      expect(isSameTag('KIRMIZI', 'kırmızı'), isTrue);
+      expect(normalizeTags(['KIRMIZI', 'kırmızı']), ['KIRMIZI']);
+      expect(
+        summarizeTags([
+          _item(1, 'a', tags: ['KIRMIZI']),
+          _item(2, 'b', tags: ['kırmızı']),
+        ]),
+        hasLength(1),
+      );
+    });
   });
 
   test('summarizeTags는 많이 쓴 순·이름순으로 집계하고 보관한 옷은 활성 수에서 뺀다', () {
