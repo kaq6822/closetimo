@@ -12,6 +12,7 @@ import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/tokens.dart';
 import 'app/vision_refresher.dart';
+import 'core/utils/date_formatter.dart';
 import 'data/providers/app_providers.dart';
 import 'data/providers/isar_provider.dart';
 import 'l10n/l10n.dart';
@@ -21,6 +22,7 @@ Future<void> main() => runClosetimo();
 /// [overrides]는 E2E에서 OS 권한 창처럼 자동화할 수 없는 의존을 바꿀 때만 쓴다.
 Future<void> runClosetimo({List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  useLatinDateDigits();
   // 휴대폰 폼팩터 한정 제품이므로 세로로 고정한다(#20).
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.portraitUp,

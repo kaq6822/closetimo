@@ -1234,7 +1234,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'الموسم: $season';
+    return '$season';
   }
 
   @override

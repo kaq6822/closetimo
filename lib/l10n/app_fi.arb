@@ -299,7 +299,7 @@
   "change": "Nimeä",
   "bucketAll": "Kaikki: {bucket}",
   "readyToWear": "Käyttövalmiit",
-  "seasonItems": "Kausi: {season}",
+  "seasonItems": "{season}",
   "all": "Kaikki",
   "noTagToRemove": "Tunnistetta ei ollut missään näistä vaatteista",
   "tagAlreadyAttached": "Tunniste on jo kaikissa vaatteissa",

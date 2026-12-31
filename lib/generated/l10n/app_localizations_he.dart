@@ -1180,7 +1180,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'לעונה: $season';
+    return '$season';
   }
 
   @override

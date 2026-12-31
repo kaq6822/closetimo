@@ -299,7 +299,7 @@
   "change": "Redenumește",
   "bucketAll": "Toate: {bucket}",
   "readyToWear": "Gata de purtat",
-  "seasonItems": "Sezon: {season}",
+  "seasonItems": "{season}",
   "all": "Toate",
   "noTagToRemove": "Niciunul dintre articole nu avea eticheta",
   "tagAlreadyAttached": "Toate articolele o au deja",

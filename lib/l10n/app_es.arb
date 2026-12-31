@@ -299,7 +299,7 @@
   "change": "Cambiar",
   "bucketAll": "Todo: {bucket}",
   "readyToWear": "Listas para usar",
-  "seasonItems": "Temporada: {season}",
+  "seasonItems": "{season}",
   "all": "Todo",
   "noTagToRemove": "Ninguna de estas prendas tenía la etiqueta",
   "tagAlreadyAttached": "Todas las prendas ya la tienen",

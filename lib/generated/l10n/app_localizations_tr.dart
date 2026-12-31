@@ -1181,7 +1181,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'Mevsim: $season';
+    return '$season';
   }
 
   @override

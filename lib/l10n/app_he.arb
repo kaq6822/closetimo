@@ -299,7 +299,7 @@
   "change": "שינוי",
   "bucketAll": "הכול: {bucket}",
   "readyToWear": "מוכן ללבישה",
-  "seasonItems": "לעונה: {season}",
+  "seasonItems": "{season}",
   "all": "הכול",
   "noTagToRemove": "התגית לא הייתה באף אחד מהפריטים",
   "tagAlreadyAttached": "התגית כבר נמצאת בכל הפריטים",

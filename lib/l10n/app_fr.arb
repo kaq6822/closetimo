@@ -299,7 +299,7 @@
   "change": "Renommer",
   "bucketAll": "Tout : {bucket}",
   "readyToWear": "Prêtes à porter",
-  "seasonItems": "Saison : {season}",
+  "seasonItems": "{season}",
   "all": "Tout",
   "noTagToRemove": "Aucune de ces pièces n’avait ce tag",
   "tagAlreadyAttached": "Toutes les pièces l’ont déjà",

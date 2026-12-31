@@ -46,6 +46,21 @@ void main() {
     expect(formatWearDay(sunday, koL10n, now: monday), '어제');
   });
 
+  test('아랍어 날짜도 0~9 숫자로 표시한다', () async {
+    await initializeDateFormatting('ar');
+    useLatinDateDigits();
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final day = DateTime(2026, 12, 1, 20, 5);
+    for (final text in [
+      formatMonthDay(day, ar),
+      formatFullDate(day, ar),
+      formatDateTime(day, ar),
+    ]) {
+      expect(text, contains('12'));
+      expect(text, isNot(matches(RegExp('[٠-٩]'))));
+    }
+  });
+
   test('미래 시각은 M/d 폴백', () {
     expect(formatRelative(DateTime(2026, 5, 25), koL10n, now: now), '5/25');
   });

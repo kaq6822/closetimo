@@ -1184,7 +1184,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'Säsong: $season';
+    return '$season';
   }
 
   @override
@@ -1537,7 +1537,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subTypeLeggings => 'Leggings';
 
   @override
-  String get subTypeCoat => 'Kappa eller rock';
+  String get subTypeCoat => 'Kappa/rock';
 
   @override
   String get subTypePadding => 'Dunjacka';

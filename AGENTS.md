@@ -56,7 +56,10 @@ AGENTS.md가 별도로 있으므로, 그 디렉토리에서 작업할 때 함께
   - `integration_test/` — 실기기(시뮬레이터) E2E. `flutter drive`로 실행하며
     단계별 스크린샷을 남긴다. 실제 Isar를 쓰므로 실행 전 앱 삭제로 초기화한다.
     스크린샷·비동기 대기는 `integration_test/support/e2e_helpers.dart`(`takeShot`, `pumpUntilFound`)를 쓴다
-    — Android 촬영과 실기기 Isar 스트림 지연을 처리한다.
+    — Android 촬영과 실기기 Isar 스트림 지연을 처리한다. 앱을 시작하기 전에 `useKoreanApp`을 부른다
+    (한국어 고정, profile 빌드에서 `enterText`가 무시되는 문제 처리).
+  - iPhone 실기기에 개발용 빌드를 새로 설치하면 로컬 네트워크 허용 창이 뜬다. 닫기 전에는 앱이 스플래시로 보이고
+    스크린샷도 스플래시로 찍힌다(릴리스 빌드에는 없음).
 - **Android QA(출시 전·회귀)는 [docs/qa/android-qa-runbook.md](docs/qa/android-qa-runbook.md)를 따른다.**
   실기기 우선, 없으면 에뮬레이터. 결과는 `docs/qa/reports/`에 남기고, 시작 전 최신 리포트의 미해결 항목을 확인한다.
 - Isar 의존 테스트는 in-memory 인스턴스로 격리한다. 시간 의존 로직은 `lib/core/utils/clock.dart`를 주입해 고정한다.

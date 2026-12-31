@@ -165,6 +165,31 @@ void main() {
     });
   }
 
+  // 실기기(iPhone 15 Pro, 393dp)에서 정렬 버튼이 잘려 화살표가 보이지 않던 언어가 있었다.
+  testWidgets('393dp 폭에서 정렬 버튼이 화면 안에 다 보인다', (tester) async {
+    tester.view
+      ..physicalSize = const Size(393, 852)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final clipped = <String>[];
+    for (final locale in AppLocalizations.supportedLocales) {
+      await tester.pumpWidget(
+        testApp(items: FakeItemRepo(items()), locale: locale),
+      );
+      await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(HomeScreen))).go('/wardrobe');
+      await tester.pumpAndSettle();
+      final arrow = tester.getRect(
+        find.byIcon(Icons.keyboard_arrow_down_rounded),
+      );
+      if (arrow.left < 0 || arrow.right > 393) {
+        clipped.add('${locale.toLanguageTag()} $arrow');
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    expect(clipped, isEmpty);
+  });
+
   testWidgets('아랍어·히브리어는 오른쪽에서 왼쪽으로 배치한다', (tester) async {
     for (final code in ['ar', 'he']) {
       await tester.pumpWidget(

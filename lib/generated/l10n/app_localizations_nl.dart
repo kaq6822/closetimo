@@ -1195,7 +1195,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'Seizoen: $season';
+    return '$season';
   }
 
   @override

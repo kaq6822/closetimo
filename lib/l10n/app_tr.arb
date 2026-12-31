@@ -299,7 +299,7 @@
   "change": "Değiştir",
   "bucketAll": "Tümü: {bucket}",
   "readyToWear": "Giymeye hazır",
-  "seasonItems": "Mevsim: {season}",
+  "seasonItems": "{season}",
   "all": "Tümü",
   "noTagToRemove": "Bu parçaların hiçbirinde bu etiket yoktu",
   "tagAlreadyAttached": "Tüm parçalarda zaten var",

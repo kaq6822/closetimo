@@ -299,7 +299,7 @@
   "change": "Wijzigen",
   "bucketAll": "{bucket}",
   "readyToWear": "Klaar om te dragen",
-  "seasonItems": "Seizoen: {season}",
+  "seasonItems": "{season}",
   "all": "Alles",
   "noTagToRemove": "Geen van deze items had de tag",
   "tagAlreadyAttached": "Alle items hebben deze tag al",

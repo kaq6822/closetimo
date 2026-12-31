@@ -117,9 +117,11 @@ class WardrobeFilterBar extends StatelessWidget {
         const SizedBox(height: ClosetimoSpacing.space12),
         // '입을 수 있음' + 정렬 한 줄. 정렬 버튼이 남는 폭을 채우고, 큰 글꼴로 자리가
         // 모자라면 버튼이 찌그러지지 않게 가로로 스크롤한다.
+        // 넘칠 때 화면 끝까지 이어 보여 스크롤할 수 있음을 드러낸다(위 칩 줄과 같다).
         LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: constraints.maxWidth),
               child: IntrinsicWidth(

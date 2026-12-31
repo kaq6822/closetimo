@@ -1,6 +1,6 @@
 # Feature Specification: 다국어 지원
 
-**Feature Branch**: `feat/localization` | **Created**: 2026-12-31 | **Status**: 구현 완료, 원어민 검수 전
+**Feature Branch**: `feat/localization` | **Created**: 2026-12-31 | **Status**: 구현 완료, AI 최종 검수·실기기 확인 완료
 
 **Input**: 결제 가능성이 사실상 없는 곳을 제외하고 가능한 한 많은 언어를 지원한다. 헌법의 "다국어는 별도 spec으로 도입한다"를 따른다.
 

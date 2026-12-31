@@ -299,7 +299,7 @@
   "change": "Přejmenovat",
   "bucketAll": "Vše: {bucket}",
   "readyToWear": "K nošení",
-  "seasonItems": "Sezóna: {season}",
+  "seasonItems": "{season}",
   "all": "Vše",
   "noTagToRemove": "Žádný z kousků tento štítek neměl",
   "tagAlreadyAttached": "Všechny kousky už ho mají",

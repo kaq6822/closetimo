@@ -299,7 +299,7 @@
   "change": "Omdøb",
   "bucketAll": "Alle: {bucket}",
   "readyToWear": "Klar til brug",
-  "seasonItems": "Sæson: {season}",
+  "seasonItems": "{season}",
   "all": "Alle",
   "noTagToRemove": "Intet af tøjet havde tagget",
   "tagAlreadyAttached": "Alt tøjet har det allerede",

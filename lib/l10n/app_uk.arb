@@ -299,7 +299,7 @@
   "change": "Змінити",
   "bucketAll": "Усе: {bucket}",
   "readyToWear": "Можна вдягати",
-  "seasonItems": "Сезон: {season}",
+  "seasonItems": "{season}",
   "all": "Усі",
   "noTagToRemove": "На жодній із речей не було цього тегу",
   "tagAlreadyAttached": "Цей тег уже є на всіх речах",

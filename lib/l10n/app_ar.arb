@@ -299,7 +299,7 @@
   "change": "تغيير",
   "bucketAll": "الكل: {bucket}",
   "readyToWear": "جاهزة للارتداء",
-  "seasonItems": "الموسم: {season}",
+  "seasonItems": "{season}",
   "all": "الكل",
   "noTagToRemove": "لا تحمل أي من هذه القطع الوسم",
   "tagAlreadyAttached": "كل القطع تحمله بالفعل",

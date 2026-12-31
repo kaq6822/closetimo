@@ -1173,7 +1173,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String seasonItems(String season) {
-    return 'Sæson: $season';
+    return '$season';
   }
 
   @override

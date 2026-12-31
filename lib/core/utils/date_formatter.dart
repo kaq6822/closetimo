@@ -32,6 +32,11 @@ final _monthDayKo = DateFormat('M/d');
 final _fullDateKo = DateFormat('yyyy.MM.dd');
 final _dateTimeKo = DateFormat('yyyy.MM.dd HH:mm');
 
+/// 날짜에도 앱의 다른 숫자와 같은 0~9를 쓴다(007). 아랍어는 기본값이 아랍 숫자(١٢)라
+/// 횟수(1/3)와 한 화면에 섞인다. 날짜 선택기에도 적용되도록 앱을 시작할 때 한 번 부른다.
+void useLatinDateDigits() =>
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
+
 // 다른 언어의 날짜 기호는 GlobalMaterialLocalizations가 그 언어를 읽을 때 준비한다.
 bool _isKo(AppLocalizations l) => l.localeName == 'ko';
 
